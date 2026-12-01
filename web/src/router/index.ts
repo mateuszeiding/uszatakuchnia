@@ -12,6 +12,8 @@ import AdminIngredients from '@/views/admin/AdminIngredients.vue';
 import AdminLayout from '@/views/admin/AdminLayout.vue';
 import AdminRecipes from '@/views/admin/AdminRecipes.vue';
 import AdminTaxonomy from '@/views/admin/AdminTaxonomy.vue';
+import IdeaDetail from '@/views/admin/ideas/IdeaDetail.vue';
+import IdeasList from '@/views/admin/ideas/IdeasList.vue';
 import ChallengesView from '@/views/challenges/ChallengesView.vue';
 import ChallengeView from '@/views/challenges/ChallengeView.vue';
 import NotFoundView from '@/views/errors/NotFoundView.vue';
@@ -23,7 +25,7 @@ import ShoppingListView from '@/views/recipies/shopping/ShoppingListView.vue';
 const ownerGuard = () => (isOwner.value ? true : '/recipes');
 const adminGuards = [authGuard, ownerGuard];
 
-/** Waits (up to ~3 s) for the condition: the view's content loads after navigation (skeleton → data).
+/** Waits (up to ~3 s) for the condition: the view's content loads after navigation (skeleton â data).
  *  setTimeout, not requestAnimationFrame: rAF doesn't tick in a background tab. */
 function waitFor(ok: () => boolean, ms = 3000): Promise<void> {
     const end = performance.now() + ms;
@@ -68,7 +70,7 @@ const router = createRouter({
             name: 'recipe-shopping',
             component: ShoppingListView,
             props: true,
-            meta: { title: 'Lista zakupów' },
+            meta: { title: 'Lista zakupÃ³w' },
         },
         {
             path: '/recipes/:id/edit',
@@ -91,6 +93,9 @@ const router = createRouter({
             beforeEnter: adminGuards,
             children: [
                 { path: '', redirect: '/admin/recipes' },
+                // the only admin pages that work on a phone (≤ 900 px)
+                { path: 'ideas', component: IdeasList, meta: { title: 'Pomysły' } },
+                { path: 'ideas/:id(\\d+)', component: IdeaDetail, props: true },
                 { path: 'recipes', component: AdminRecipes },
                 { path: 'ingredients', component: AdminIngredients },
                 { path: 'ingredients/new', component: AdminIngredientEdit },

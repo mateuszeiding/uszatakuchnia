@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 const MODULES = [
+    { to: '/admin/ideas', label: 'Pomysły' },
     { to: '/admin/recipes', label: 'Przepisy' },
     { to: '/admin/ingredients', label: 'Składniki' },
     { to: '/admin/challenges', label: 'Wyzwania' },
@@ -90,5 +91,18 @@ const MODULES = [
     padding: 32px 40px 64px;
     max-width: 1040px;
     width: 100%;
+}
+/* Phone: only the ideas pages are made for it; the way in is the bulb in the top bar, so no side menu. */
+@media (max-width: 900px) {
+    .admin {
+        display: block;
+        min-height: 0;
+    }
+    .admin__nav {
+        display: none;
+    }
+    .admin__main {
+        padding: 16px 16px 32px;
+    }
 }
 </style>

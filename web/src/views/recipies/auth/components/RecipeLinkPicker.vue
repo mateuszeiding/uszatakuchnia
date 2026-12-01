@@ -12,6 +12,9 @@ const props = defineProps<{
     recipes: RecipeBaseDto[];
     /** The edited recipe: it can't link to itself. */
     currentId: number | null;
+    /** Other uses (ideas): their own label and hint instead of the ingredient ones. */
+    label?: string;
+    hint?: string;
 }>();
 const emit = defineEmits<{ select: [r: ILinkedRef]; close: [] }>();
 
@@ -81,7 +84,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown));
             :for="`${id}-q`"
             class="lpick__label"
         >
-            Przepis dla „{{ ingredientName || 'składnika' }}”
+            {{ label ?? `Przepis dla „${ingredientName || 'składnika'}”` }}
         </label>
         <div class="lpick__search">
             <svg
@@ -164,7 +167,10 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown));
             </li>
         </ul>
         <div class="lpick__hint">
-            ↑ ↓ wybór · Enter zatwierdza · Esc zamyka. Bieżącego przepisu nie ma na liście.
+            {{
+                hint ??
+                '↑ ↓ wybór · Enter zatwierdza · Esc zamyka. Bieżącego przepisu nie ma na liście.'
+            }}
         </div>
     </div>
 </template>

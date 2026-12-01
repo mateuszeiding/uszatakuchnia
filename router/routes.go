@@ -54,6 +54,14 @@ var Routes = []Route{
 	{http.MethodGet, "/api/glossary/{id}/usage", h.GlossaryUsage}, // owner
 	{http.MethodDelete, "/api/glossary/{id}", h.GlossaryDelete}, // ?replaceWith= | ?removeMarks=true
 
+	// Ideas (owner only, reads too)
+	{http.MethodGet, "/api/ideas", h.IdeaList},
+	{http.MethodPost, "/api/ideas", h.IdeaCreate},
+	{http.MethodGet, "/api/ideas/{id}", h.IdeaGet},
+	{http.MethodPatch, "/api/ideas/{id}", h.IdeaPatch},
+	{http.MethodDelete, "/api/ideas/{id}", h.IdeaDelete},
+	{http.MethodPost, "/api/ideas/{id}/draft", h.IdeaDraft},
+
 	// Photos
 	{http.MethodPost, "/api/photos", h.PhotoUpload},
 	{http.MethodGet, "/api/photos/{id}", h.PhotoGet},

@@ -2,9 +2,12 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 
+import BulbIcon from './BulbIcon.vue';
+
 import { isOwner } from '@/auth/createAuth';
 
 const route = useRoute();
+const onIdeas = computed(() => route.path.startsWith('/admin/ideas'));
 // Link active for the whole section: /challenges and /challenges/:id (RouterLink marks only nested routes).
 const LINKS = [
     { to: '/recipes', label: 'Przepisy' },
@@ -48,7 +51,10 @@ function toggleTheme() {
 </script>
 
 <template>
-    <header class="topbar">
+    <header
+        class="topbar"
+        :class="{ 'topbar--owner': isOwner }"
+    >
         <div class="topbar__inner">
             <div class="topbar__left">
                 <RouterLink
@@ -76,6 +82,18 @@ function toggleTheme() {
             </div>
 
             <div class="topbar__right">
+                <!-- the owner's only way into the panel on a phone: the ideas list -->
+                <RouterLink
+                    v-if="isOwner"
+                    to="/admin/ideas"
+                    class="topbar__ideas topbar__mobile"
+                    :class="{ 'is-active': onIdeas }"
+                    aria-label="Pomysły"
+                    title="Pomysły"
+                    :aria-current="onIdeas ? 'page' : undefined"
+                >
+                    <BulbIcon :size="18" />
+                </RouterLink>
                 <button
                     type="button"
                     class="topbar__theme"
@@ -194,6 +212,26 @@ function toggleTheme() {
     font-size: 12px;
 }
 
+.topbar__ideas {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--r-md);
+    color: var(--ink-dim);
+}
+.topbar__ideas:hover {
+    color: var(--ink);
+}
+.topbar__ideas.is-active {
+    color: var(--accent);
+    background: var(--accent-soft);
+}
+.topbar__mobile {
+    display: none;
+}
+
 .topbar__admin-badge {
     font-family: var(--font-mono);
     font-size: 12px;
@@ -231,6 +269,21 @@ function toggleTheme() {
     }
     .topbar__desktop {
         display: none;
+    }
+    .topbar__mobile {
+        display: inline-flex;
+    }
+    /* the owner's second 44 px button has to fit at 375 px: tighter gaps, the two icons side by side */
+    .topbar--owner .topbar__inner {
+        padding-right: 4px;
+        gap: 8px;
+    }
+    .topbar--owner .topbar__left,
+    .topbar--owner .topbar__nav {
+        gap: 10px;
+    }
+    .topbar--owner .topbar__right {
+        gap: 0;
     }
 }
 </style>
