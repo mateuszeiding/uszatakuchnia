@@ -13,14 +13,15 @@ const busy = ref(false);
 const status = ref<{ text: string; error?: boolean } | null>(null);
 
 async function add() {
-    const t = title.value.trim();
+    const typed = title.value;
+    const t = typed.trim();
     if (!t || busy.value) return;
     busy.value = true;
     try {
         const idea = await createIdea(t);
         emit('added', idea);
         // the field stays editable during the request: keep what was typed after Enter
-        if (title.value.trim() === t) title.value = '';
+        if (title.value === typed) title.value = '';
         status.value = { text: `Dodano „${idea.title}” — pole gotowe na kolejny.` };
     } catch {
         status.value = { text: 'Nie udało się dodać — spróbuj ponownie.', error: true };

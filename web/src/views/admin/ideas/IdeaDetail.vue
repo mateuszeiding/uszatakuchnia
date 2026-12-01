@@ -53,11 +53,22 @@ onBeforeRouteLeave(async () => {
     await notes.value?.flush();
 });
 
+// Requests can overlap (title on blur, then a status click): each answer updates only the fields its request
+// changed, so a late answer can't put back an older status or title.
 async function patch(body: IIdeaPatch, fail: string) {
     if (!idea.value) return;
     busy.value = true;
     try {
-        idea.value = { ...(await patchIdea(idea.value.id, body)), notes: idea.value.notes };
+        const res = await patchIdea(idea.value.id, body);
+        const cur = idea.value;
+        if (!cur || cur.id !== res.id) return;
+        idea.value = {
+            ...cur,
+            ...(body.title !== undefined ? { title: res.title } : {}),
+            ...(body.status !== undefined ? { status: res.status, doneAt: res.doneAt } : {}),
+            ...(body.recipeId !== undefined ? { recipe: res.recipe } : {}),
+            updatedAt: res.updatedAt,
+        };
     } catch {
         showToast(fail);
     } finally {
@@ -67,13 +78,15 @@ async function patch(body: IIdeaPatch, fail: string) {
 
 // Title edited in place: saved on blur / Enter; empty or unchanged goes back to the saved one.
 async function saveTitle() {
-    const t = title.value.trim().replace(/\s+/g, ' ');
+    const typed = title.value;
+    const t = typed.trim().replace(/\s+/g, ' ');
     if (!idea.value || !t || t === idea.value.title) {
         title.value = idea.value?.title ?? '';
         return;
     }
     await patch({ title: t }, 'Nie udało się zapisać tytułu — spróbuj ponownie.');
-    title.value = idea.value.title;
+    // typed on during the request: keep it for its own save
+    if (title.value === typed) title.value = idea.value.title;
 }
 
 const toggleDone = () =>

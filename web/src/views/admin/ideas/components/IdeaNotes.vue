@@ -23,19 +23,28 @@ let cancelled = false;
 function backup() {
     try {
         if (text.value === saved) localStorage.removeItem(key);
-        else localStorage.setItem(key, JSON.stringify({ text: text.value, at: Date.now() }));
+        // base: the server notes this edit started from (restore() tells from it whether they changed since)
+        else
+            localStorage.setItem(
+                key,
+                JSON.stringify({ text: text.value, base: saved, at: Date.now() })
+            );
     } catch {
         /* private window: the field itself still holds the text */
     }
 }
 
-// A backup newer than the server copy wins: it's what was typed when the last save didn't make it.
+// The backup wins when the server notes are still the ones it was typed over: a save didn't make it. Compared by
+// the notes, not updatedAt, which any change of the idea (a title) moves. If the notes changed elsewhere since,
+// the server copy stays.
 function restore() {
     try {
         const raw = localStorage.getItem(key);
         if (!raw) return;
-        const b = JSON.parse(raw) as { text: string; at: number };
-        if (b.text !== saved && b.at > Date.parse(props.idea.updatedAt)) {
+        const b = JSON.parse(raw) as { text: string; base?: string; at: number };
+        const untouched =
+            b.base !== undefined ? b.base === saved : b.at > Date.parse(props.idea.updatedAt);
+        if (b.text !== saved && untouched) {
             text.value = b.text;
             schedule();
         } else localStorage.removeItem(key);
