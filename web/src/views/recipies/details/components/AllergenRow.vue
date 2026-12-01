@@ -32,7 +32,7 @@ function toSources(e: MouseEvent) {
                 v-if="!summary.main.length"
                 class="alg__none"
             >
-                brak z 14 alergenów UE
+                brak wpisanych alergenów
             </span>
             <span
                 v-else

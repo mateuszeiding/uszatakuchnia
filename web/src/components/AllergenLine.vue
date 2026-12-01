@@ -13,7 +13,7 @@ const opt = computed(() => props.summary.optionalOnly.map((a) => a.label));
     <div class="alline">
         <p class="alline__main">
             <strong class="alline__label">Alergeny:</strong>
-            {{ main.length ? main.join(' · ') : 'brak z 14 alergenów UE' }}
+            {{ main.length ? main.join(' · ') : 'brak wpisanych alergenów' }}
         </p>
         <p
             v-if="opt.length"

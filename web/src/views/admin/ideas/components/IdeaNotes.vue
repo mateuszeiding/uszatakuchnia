@@ -2,6 +2,7 @@
 import { onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 
 import { type IIdea, patchIdea, patchIdeaKeepalive } from '@/data/api/ideas/fetch';
+import { notesKey } from '@/data/api/ideas/notesBackup';
 
 // Notes save themselves (unlike the recipe form): 1 s after the last keystroke, on leaving the view and when the
 // tab goes away. Until a save succeeds the text also sits in localStorage, so a failed request loses nothing.
@@ -9,7 +10,7 @@ const props = defineProps<{ idea: IIdea }>();
 const emit = defineEmits<{ saved: [idea: IIdea] }>();
 
 const DELAY = 1000;
-const key = `uk:idea-notes:${props.idea.id}`;
+const key = notesKey(props.idea.id);
 const id = useId();
 
 const text = ref(props.idea.notes);
