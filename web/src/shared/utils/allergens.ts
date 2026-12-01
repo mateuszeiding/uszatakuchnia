@@ -46,14 +46,26 @@ export function allergenSummary(
     const req = codes(chosen, false);
     const opt = codes(chosen, true);
 
+    // Each side is judged by the row that counted: "added" by the substitute's row in the chosen variant,
+    // "removed" by the main row as written (keep may take one and not the other, e.g. skipShopping).
     const active = [...activeSubs(items, subs)]
-        .map(([sortOrder, sub]) => ({ ing: items.find((i) => i.sortOrder === sortOrder)!, sub }))
-        .filter(({ ing }) => !ing.optional && keep(ing));
+        .map(([sortOrder, sub]) => {
+            const ing = items.find((i) => i.sortOrder === sortOrder)!;
+            // the substitute's row is the last one (a mix is main + substitute)
+            const lines = effectiveLines([ing], { [sortOrder]: subs[sortOrder]! });
+            const alt = lines[lines.length - 1]!;
+            return { ing, sub, altKept: keep(alt), mainKept: keep(ing) };
+        })
+        .filter(({ ing }) => !ing.optional);
     const addedBy = (code: string) =>
-        active.filter(({ sub }) => sub.allergens.includes(code)).map(({ sub }) => sub.name);
+        active
+            .filter(({ sub, altKept }) => altKept && sub.allergens.includes(code))
+            .map(({ sub }) => sub.name);
     const removedBy = (code: string) =>
         active
-            .filter(({ ing, sub }) => !sub.mix && ing.allergens.includes(code))
+            .filter(
+                ({ ing, sub, mainKept }) => mainKept && !sub.mix && ing.allergens.includes(code)
+            )
             .map(({ sub }) => sub.name);
 
     const main: IAllergenItem[] = [];

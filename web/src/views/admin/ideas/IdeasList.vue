@@ -18,11 +18,19 @@ const failed = ref(false);
 const topIds = ref(new Set<number>());
 const doneOpen = ref(false);
 
+// Quick add works while the list loads: those ideas are merged into the response, not lost.
+const addedHere: IIdea[] = [];
+
 async function load() {
     failed.value = false;
     try {
-        const list = await fetchIdeas();
-        topIds.value = new Set(list.filter((i) => i.status === 'todo').map((i) => i.id));
+        const fetched = await fetchIdeas();
+        const known = new Set(fetched.map((i) => i.id));
+        const list = [...addedHere.filter((i) => !known.has(i.id)), ...fetched];
+        topIds.value = new Set([
+            ...list.filter((i) => i.status === 'todo').map((i) => i.id),
+            ...addedHere.map((i) => i.id),
+        ]);
         ideas.value = list;
     } catch {
         failed.value = true;
@@ -38,11 +46,17 @@ const done = computed(() => (ideas.value ?? []).filter((i) => !topIds.value.has(
 const todoN = computed(() => (ideas.value ?? []).filter((i) => i.status === 'todo').length);
 
 function onAdded(idea: IIdea) {
+    addedHere.push(idea);
     topIds.value.add(idea.id);
-    ideas.value = [idea, ...(ideas.value ?? [])];
+    if (ideas.value) ideas.value = [idea, ...ideas.value];
 }
 
+// One status request per idea at a time: a second tap waits out the first, so answers can't land out of order.
+const pending = ref(new Set<number>());
+
 async function toggle(idea: IIdea) {
+    if (pending.value.has(idea.id)) return;
+    pending.value.add(idea.id);
     const prev = idea.status;
     idea.status = prev === 'done' ? 'todo' : 'done';
     try {
@@ -50,6 +64,8 @@ async function toggle(idea: IIdea) {
     } catch {
         idea.status = prev;
         showToast('Nie udało się zmienić statusu — spróbuj ponownie.');
+    } finally {
+        pending.value.delete(idea.id);
     }
 }
 </script>
@@ -108,6 +124,7 @@ async function toggle(idea: IIdea) {
                     v-for="i in top"
                     :key="i.id"
                     :idea="i"
+                    :busy="pending.has(i.id)"
                     @toggle="toggle(i)"
                 />
             </ul>
@@ -148,6 +165,7 @@ async function toggle(idea: IIdea) {
                         v-for="i in done"
                         :key="i.id"
                         :idea="i"
+                        :busy="pending.has(i.id)"
                         @toggle="toggle(i)"
                     />
                 </ul>

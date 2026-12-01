@@ -87,10 +87,21 @@ watch(text, () => {
 /** Saves now (leaving the view); resolves after the request, also when it fails. */
 const flush = () => save();
 
-/** The idea is being deleted: no more saves. */
+/** The idea is being deleted: no more saves (the backup stays until the delete succeeds). */
 function cancel() {
     cancelled = true;
     clearTimeout(timer);
+}
+
+/** The delete failed: save again, including what was typed meanwhile. */
+function resume() {
+    cancelled = false;
+    backup();
+    if (text.value !== saved) schedule();
+}
+
+/** The idea is gone: drop its backup. */
+function forget() {
     try {
         localStorage.removeItem(key);
     } catch {
@@ -117,7 +128,7 @@ onBeforeUnmount(() => {
     void save();
 });
 
-defineExpose({ flush, cancel });
+defineExpose({ flush, cancel, resume, forget });
 </script>
 
 <template>

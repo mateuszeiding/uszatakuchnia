@@ -19,7 +19,8 @@ async function add() {
     try {
         const idea = await createIdea(t);
         emit('added', idea);
-        title.value = '';
+        // the field stays editable during the request: keep what was typed after Enter
+        if (title.value.trim() === t) title.value = '';
         status.value = { text: `Dodano „${idea.title}” — pole gotowe na kolejny.` };
     } catch {
         status.value = { text: 'Nie udało się dodać — spróbuj ponownie.', error: true };

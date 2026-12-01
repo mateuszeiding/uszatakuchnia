@@ -210,7 +210,8 @@ onBeforeUnmount(() => mq.removeEventListener('change', onMq));
         >
             <div class="nutri__cols">
                 <div class="nutri__col">
-                    <div v-if="kcal">
+                    <!-- the weight shows also when kcal is missing (an ingredient without energy data) -->
+                    <div v-if="kcal || weight">
                         <div class="nutri__per-head">
                             <span class="nutri__label">{{ labels.per }}</span>
                             <span
@@ -221,28 +222,30 @@ onBeforeUnmount(() => mq.removeEventListener('change', onMq));
                                 <b class="nutri__weight-num">≈ {{ fmtWeight(weight.per) }}</b>
                             </span>
                         </div>
-                        <div class="nutri__kcal">
-                            <span class="sr-only">około {{ kcalAvg }}</span>
-                            <span
-                                class="nutri__kcal-num"
-                                aria-hidden="true"
+                        <template v-if="kcal">
+                            <div class="nutri__kcal">
+                                <span class="sr-only">około {{ kcalAvg }}</span>
+                                <span
+                                    class="nutri__kcal-num"
+                                    aria-hidden="true"
+                                >
+                                    {{ `~${kcalAvg}` }}
+                                </span>
+                                <span class="nutri__kcal-unit">kcal</span>
+                            </div>
+                            <div
+                                v-if="!kcal.single"
+                                class="nutri__range"
                             >
-                                {{ `~${kcalAvg}` }}
+                                zakres {{ nf(kcal.a) }} – {{ nf(kcal.b) }} kcal
+                            </div>
+                            <span
+                                v-if="incomplete.kcal?.length"
+                                class="nutri__without"
+                            >
+                                bez: {{ incomplete.kcal.join(', ') }}
                             </span>
-                            <span class="nutri__kcal-unit">kcal</span>
-                        </div>
-                        <div
-                            v-if="!kcal.single"
-                            class="nutri__range"
-                        >
-                            zakres {{ nf(kcal.a) }} – {{ nf(kcal.b) }} kcal
-                        </div>
-                        <span
-                            v-if="incomplete.kcal?.length"
-                            class="nutri__without"
-                        >
-                            bez: {{ incomplete.kcal.join(', ') }}
-                        </span>
+                        </template>
                     </div>
 
                     <dl class="nutri__rows">

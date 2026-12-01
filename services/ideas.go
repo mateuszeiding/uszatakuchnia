@@ -11,6 +11,7 @@ import (
 	"uszatakuchnia/dtos"
 
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 // Notes are free text typed on the go; the cap only stops a runaway paste.
@@ -112,35 +113,74 @@ func ApplyIdeaPatch(i *entities.Idea, req dtos.PatchIdeaRequest, now time.Time) 
 	return errs
 }
 
-// PatchIdea applies the fields present in the request and saves them.
-func PatchIdea(tx *gorm.DB, id uint, req dtos.PatchIdeaRequest, now time.Time) (entities.Idea, []dtos.FieldError, error) {
-	i, err := GetIdea(tx, id)
-	if err != nil {
-		return i, nil, err
+// PatchColumns: the columns a request changes. Only these are written, so a notes autosave and a status
+// click that overlap don't put back each other's old values.
+func PatchColumns(req dtos.PatchIdeaRequest) []string {
+	cols := []string{}
+	if req.Title != nil {
+		cols = append(cols, "title")
 	}
-	errs := ApplyIdeaPatch(&i, req, now)
-	if i.RecipeID != nil && req.RecipeID.Set {
-		var r entities.Recipe
-		if err := tx.Select("id", "name", "status").First(&r, *i.RecipeID).Error; err != nil {
-			if !errors.Is(err, gorm.ErrRecordNotFound) {
-				return i, nil, err
-			}
-			errs = append(errs, dtos.FieldError{Field: "recipeId", Message: "Nie ma takiego przepisu"})
-		} else {
-			i.Recipe = &r
-		}
+	if req.Notes != nil {
+		cols = append(cols, "notes")
 	}
-	if len(errs) > 0 {
-		return i, errs, ErrIdeaInvalid
+	if req.Status != nil {
+		cols = append(cols, "status", "done_at")
 	}
-	err = tx.Model(&i).Select("title", "notes", "status", "done_at", "recipe_id", "updated_at").Updates(&i).Error
-	return i, nil, err
+	if req.RecipeID.Set {
+		cols = append(cols, "recipe_id")
+	}
+	return append(cols, "updated_at")
 }
 
-// IdeaDraft creates a recipe draft named after the idea and links it, in one transaction.
+// lockIdea takes the idea's row lock for the rest of the transaction; a missing idea is left to GetIdea.
+func lockIdea(tx *gorm.DB, id uint) error {
+	return tx.Clauses(clause.Locking{Strength: "UPDATE"}).Select("id").Find(&entities.Idea{}, id).Error
+}
+
+// PatchIdea applies the fields present in the request and saves only those, under the row lock
+// (status → done_at depends on the stored status). Returns the idea as stored.
+func PatchIdea(db *gorm.DB, id uint, req dtos.PatchIdeaRequest, now time.Time) (entities.Idea, []dtos.FieldError, error) {
+	var out entities.Idea
+	var fields []dtos.FieldError
+	err := db.Transaction(func(tx *gorm.DB) error {
+		if err := lockIdea(tx, id); err != nil {
+			return err
+		}
+		i, err := GetIdea(tx, id)
+		if err != nil {
+			return err
+		}
+		errs := ApplyIdeaPatch(&i, req, now)
+		if i.RecipeID != nil && req.RecipeID.Set {
+			var r entities.Recipe
+			if err := tx.Select("id").First(&r, *i.RecipeID).Error; err != nil {
+				if !errors.Is(err, gorm.ErrRecordNotFound) {
+					return err
+				}
+				errs = append(errs, dtos.FieldError{Field: "recipeId", Message: "Nie ma takiego przepisu"})
+			}
+		}
+		if len(errs) > 0 {
+			fields = errs
+			return ErrIdeaInvalid
+		}
+		if err := tx.Model(&i).Select(PatchColumns(req)).Updates(&i).Error; err != nil {
+			return err
+		}
+		out, err = GetIdea(tx, id)
+		return err
+	})
+	return out, fields, err
+}
+
+// IdeaDraft creates a recipe draft named after the idea and links it, in one transaction. The row lock makes a
+// second, overlapping request wait and then see the link (409) instead of creating another draft.
 func IdeaDraft(tx *gorm.DB, id uint) (entities.Idea, error) {
 	var out entities.Idea
 	err := tx.Transaction(func(tx *gorm.DB) error {
+		if err := lockIdea(tx, id); err != nil {
+			return err
+		}
 		i, err := GetIdea(tx, id)
 		if err != nil {
 			return err

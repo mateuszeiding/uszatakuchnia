@@ -22,11 +22,10 @@ import (
 //	DELETE /api/ideas/{id}
 //	POST   /api/ideas/{id}/draft      a recipe draft named after the idea, linked to it
 //
-// Writes pass the owner gate in resp.Begin; unlike other reads these aren't public, so they check it here.
+// Writes pass the owner gate in resp.Begin; unlike other reads these aren't public, so they check it here (401 / 403 like the gate).
 
 func IdeaList(w http.ResponseWriter, r *http.Request) {
-	if !resp.IsOwner(r) {
-		resp.Error(w, http.StatusUnauthorized, "unauthorized")
+	if !resp.RequireOwner(w, r) {
 		return
 	}
 	list, err := services.ListIdeas(db.DB())
@@ -42,8 +41,7 @@ func IdeaList(w http.ResponseWriter, r *http.Request) {
 }
 
 func IdeaGet(w http.ResponseWriter, r *http.Request) {
-	if !resp.IsOwner(r) {
-		resp.Error(w, http.StatusUnauthorized, "unauthorized")
+	if !resp.RequireOwner(w, r) {
 		return
 	}
 	i, err := services.GetIdea(db.DB(), pathID(r))

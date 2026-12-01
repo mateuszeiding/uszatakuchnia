@@ -2,6 +2,7 @@ package services
 
 import (
 	"encoding/json"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -78,5 +79,20 @@ func TestApplyIdeaPatch(t *testing.T) {
 	errs := ApplyIdeaPatch(&i, patch(t, `{"title":" ","status":"maybe"}`), now)
 	if len(errs) != 2 {
 		t.Errorf("want title + status errors, got %v", errs)
+	}
+}
+
+func TestPatchColumnsOnlyWhatTheRequestSets(t *testing.T) {
+	cases := map[string][]string{
+		`{"notes":""}`:               {"notes", "updated_at"},
+		`{"status":"done"}`:          {"status", "done_at", "updated_at"},
+		`{"recipeId":null}`:          {"recipe_id", "updated_at"},
+		`{"title":"x","recipeId":3}`: {"title", "recipe_id", "updated_at"},
+		`{}`:                         {"updated_at"},
+	}
+	for body, want := range cases {
+		if got := PatchColumns(patch(t, body)); !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: %v, want %v", body, got, want)
+		}
 	}
 }

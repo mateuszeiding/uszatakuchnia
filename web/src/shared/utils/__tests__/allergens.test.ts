@@ -98,3 +98,16 @@ describe('allergenSummary', () => {
         expect(s.main.map((a) => a.code)).toEqual(['GLUTEN']);
     });
 });
+
+describe('allergenSummary with a row filter and substitutes', () => {
+    it('a bought substitute of a skipped main row still names its source', () => {
+        const water = row(9, [], { skipShopping: true, substitutes: [sub(91, 'mleko', ['MILK'])] });
+        const s = allergenSummary(
+            [water],
+            { 9: { ingredientId: 91, mix: false } },
+            DICT,
+            (l) => !l.skipShopping
+        );
+        expect(s.main).toEqual([{ code: 'MILK', label: 'mleko', state: 'added', by: 'mleko' }]);
+    });
+});

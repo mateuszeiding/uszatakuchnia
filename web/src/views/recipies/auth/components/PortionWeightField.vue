@@ -58,13 +58,12 @@ let seq = 0;
 watch(
     () => JSON.stringify(lines.value),
     () => {
+        // an edit makes the shown estimate and any answer still on the way stale ("Użyj" must not copy it)
         clearTimeout(timer);
+        const mine = ++seq;
+        raw.value = null;
         timer = setTimeout(async () => {
-            const mine = ++seq;
-            if (!lines.value.length) {
-                raw.value = null;
-                return;
-            }
+            if (!lines.value.length) return;
             try {
                 const res = await fetchRawWeight(lines.value);
                 if (mine === seq) raw.value = res;
@@ -86,7 +85,8 @@ const rawText = computed(() => {
         mode.value === 'servings' ? ' na porcję' : mode.value === 'sized' ? ' na sztukę' : '';
     return `ok. ${fmtWeight(rawG.value)}${per}`;
 });
-const use = () => (weight.value = String(Math.round(rawG.value! / 10) * 10));
+// to 10 g like the hint, never below the 10 g it shows
+const use = () => (weight.value = String(Math.max(10, Math.round(rawG.value! / 10) * 10)));
 </script>
 
 <template>

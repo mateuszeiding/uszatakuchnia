@@ -1,11 +1,18 @@
 <script lang="ts" setup>
+import { computed } from 'vue';
+
 import SwapIcon from '@/components/SwapIcon.vue';
-import type { IAllergenSummary } from '@/shared/utils/allergens';
+import { type IAllergenSummary, presentLabels } from '@/shared/utils/allergens';
 
 // Hero: allergens right under the meta line, before Uwagi. "skąd ↓" leads to the list with sources at the bottom of
 // the ingredients panel (#alergeny).
-defineProps<{ summary: IAllergenSummary; subsCount: number }>();
+const props = defineProps<{ summary: IAllergenSummary; subsCount: number }>();
 const emit = defineEmits<{ restore: [] }>();
+
+// the list with sources shows only allergens that are in (removed ones aren't), so the link needs one of those
+const hasSources = computed(
+    () => presentLabels(props.summary.main).length > 0 || props.summary.optionalOnly.length > 0
+);
 
 function toSources(e: MouseEvent) {
     const el = document.getElementById('alergeny');
@@ -69,7 +76,7 @@ function toSources(e: MouseEvent) {
                 </template>
             </span>
             <a
-                v-if="summary.main.length || summary.optionalOnly.length"
+                v-if="hasSources"
                 href="#alergeny"
                 class="alg__from"
                 @click="toSources"

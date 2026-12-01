@@ -25,7 +25,7 @@ import ShoppingListView from '@/views/recipies/shopping/ShoppingListView.vue';
 const ownerGuard = () => (isOwner.value ? true : '/recipes');
 const adminGuards = [authGuard, ownerGuard];
 
-/** Waits (up to ~3 s) for the condition: the view's content loads after navigation (skeleton â data).
+/** Waits (up to ~3 s) for the condition: the view's content loads after navigation (skeleton → data).
  *  setTimeout, not requestAnimationFrame: rAF doesn't tick in a background tab. */
 function waitFor(ok: () => boolean, ms = 3000): Promise<void> {
     const end = performance.now() + ms;
@@ -70,7 +70,7 @@ const router = createRouter({
             name: 'recipe-shopping',
             component: ShoppingListView,
             props: true,
-            meta: { title: 'Lista zakupÃ³w' },
+            meta: { title: 'Lista zakupów' },
         },
         {
             path: '/recipes/:id/edit',

@@ -105,8 +105,15 @@ async function makeDraft() {
                 action: { label: 'Otwórz', run: () => router.push(url) },
             });
         }
-    } catch {
+    } catch (e) {
         win?.close();
+        // 409: an earlier attempt did make the draft (its answer got lost) — show the link it left
+        if (isAxiosError(e) && e.response?.status === 409) {
+            const fresh = await fetchIdea(Number(props.id)).catch(() => null);
+            if (fresh && idea.value) idea.value = { ...fresh, notes: idea.value.notes };
+            showToast('Ten pomysł ma już szkic — link jest niżej.');
+            return;
+        }
         showToast('Nie udało się zrobić szkicu — spróbuj ponownie.');
     } finally {
         busy.value = false;
@@ -119,12 +126,15 @@ async function remove() {
     notes.value?.cancel();
     try {
         await deleteIdea(idea.value.id);
-        await router.push('/admin/ideas');
     } catch {
         showToast('Nie udało się usunąć — spróbuj ponownie.');
+        notes.value?.resume();
         deleting.value = false;
         askDelete.value = false;
+        return;
     }
+    notes.value?.forget();
+    await router.push('/admin/ideas');
 }
 </script>
 

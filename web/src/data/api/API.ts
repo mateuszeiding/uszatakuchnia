@@ -16,7 +16,8 @@ let lastToken: string | null = null;
 // Every request from a logged-in user carries the Auth0 token (writes and drafts require the owner).
 http.interceptors.request.use(async (config) => {
     const token = await accessToken();
-    lastToken = token;
+    // a passing failure (null) keeps the last good token; signing out leaves the page, which resets it
+    if (token) lastToken = token;
     if (token) config.headers.Authorization = `Bearer ${token}`;
     // The owner still looks logged in (id token cached) but the refresh token is gone, so the
     // request goes out anonymously. A draft read then gets 404 rather than 401.

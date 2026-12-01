@@ -5,7 +5,8 @@ import { RouterLink } from 'vue-router';
 import type { IIdea } from '@/data/api/ideas/fetch';
 import { firstLine, ideaDate } from '@/shared/utils/ideas';
 
-const props = defineProps<{ idea: IIdea }>();
+// busy: its status request is still on the way (the tap is ignored, the list waits for the answer)
+const props = defineProps<{ idea: IIdea; busy?: boolean }>();
 const emit = defineEmits<{ toggle: [] }>();
 
 const done = computed(() => props.idea.status === 'done');
@@ -22,6 +23,7 @@ const line = computed(() => firstLine(props.idea.notes));
             role="checkbox"
             class="irow__check"
             :aria-checked="done"
+            :aria-disabled="busy || undefined"
             :aria-label="`Zrobione: ${idea.title}`"
             @click="emit('toggle')"
         >
