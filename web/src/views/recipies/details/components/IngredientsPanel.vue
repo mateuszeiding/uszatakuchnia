@@ -299,9 +299,12 @@ onBeforeUnmount(() => ro?.disconnect());
                     </ul>
                 </div>
 
+                <!-- target of "skąd ↓" in the hero -->
                 <div
                     v-if="allergens.length"
+                    id="alergeny"
                     class="allergens"
+                    tabindex="-1"
                 >
                     <h3 class="allergens__title">Alergeny</h3>
                     <ul class="allergens__list">

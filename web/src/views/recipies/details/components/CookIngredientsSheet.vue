@@ -8,6 +8,7 @@ import IngGroupHeader from './IngGroupHeader.vue';
 import IngRow from './IngRow.vue';
 import ServingsStepper from './ServingsStepper.vue';
 
+import AllergenLine from '@/components/AllergenLine.vue';
 import PortionControl from '@/components/portion/PortionControl.vue';
 import RescaledNote from '@/components/portion/RescaledNote.vue';
 import SwapIcon from '@/components/SwapIcon.vue';
@@ -15,6 +16,7 @@ import type { ISubChoice } from '@/composables/useCookingProgress';
 import { useNarrow } from '@/composables/useNarrow';
 import type { RecipeDto } from '@/data/dtos/recipe/RecipeDto';
 import type { IDictionaries } from '@/data/dtos/taxonomy/DictionariesDto';
+import { allergenSummary } from '@/shared/utils/allergens';
 import {
     defaultSize,
     effectiveMode,
@@ -54,6 +56,11 @@ const changed = computed(
 );
 const hasLinks = computed(() => props.recipe.ingredients.some((x) => publicLink(x)));
 const subsCount = computed(() => activeSubs(props.recipe.ingredients, props.subs).size);
+const allergens = computed(() =>
+    props.dicts
+        ? allergenSummary(props.recipe.ingredients, props.subs, props.dicts.allergens)
+        : null
+);
 const allergenLabel = (code: string) =>
     props.dicts?.allergens.find((a) => a.code === code)?.label ?? code;
 const amount = (ing: RecipeDto['ingredients'][number], factor = 1) =>
@@ -181,6 +188,11 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
             </div>
 
             <div class="cis__body">
+                <AllergenLine
+                    v-if="allergens"
+                    class="cis__allergens"
+                    :summary="allergens"
+                />
                 <ServingsStepper
                     v-if="mode === 'servings'"
                     :value="servings"
@@ -326,6 +338,10 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
     align-items: center;
     justify-content: center;
     cursor: pointer;
+}
+.cis__allergens {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--rule);
 }
 .cis__body {
     flex: 1;

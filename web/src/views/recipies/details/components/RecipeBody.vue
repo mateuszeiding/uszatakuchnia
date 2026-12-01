@@ -75,6 +75,9 @@ const swapNote = computed(() =>
         :nutrition="nutrition"
         :servings="progress.servings"
         :size="size"
+        :dicts="dicts"
+        :subs="progress.subs"
+        @restore="clearSubs"
     />
     <div class="recipe-grid">
         <div class="recipe-grid__side">
