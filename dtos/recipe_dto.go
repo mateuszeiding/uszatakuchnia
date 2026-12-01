@@ -5,21 +5,23 @@ import "uszatakuchnia/db/entities"
 type RecipeTaxonomyDto map[string][]TaxonomyValueDto
 
 type RecipeDto struct {
-	ID          uint              `json:"id"`
-	Name        string            `json:"name"`
-	Servings    int               `json:"servings"`
-	Portion     PortionDto        `json:"portion"`
-	Description *string           `json:"description,omitempty"`
-	Tagline     *string           `json:"tagline,omitempty"`
-	Tip         *string           `json:"tip,omitempty"`
-	Cautions    []string          `json:"cautions"`
-	TimeMin     int               `json:"timeMin"`
-	TimeMax     *int              `json:"timeMax,omitempty"`
-	Difficulty  *int              `json:"difficulty,omitempty"`
-	Status      string            `json:"status"`
-	NeedsPrep   bool              `json:"needsPrep"`
-	Taxonomy    RecipeTaxonomyDto `json:"taxonomy"`
-	Allergens   []string          `json:"allergens"`
+	ID       uint       `json:"id"`
+	Name     string     `json:"name"`
+	Servings int        `json:"servings"`
+	Portion  PortionDto `json:"portion"`
+	// Cooked weight per portion unit (see entities.Recipe.PortionWeightG); null = not given.
+	PortionWeightG *int              `json:"portionWeightG"`
+	Description    *string           `json:"description,omitempty"`
+	Tagline        *string           `json:"tagline,omitempty"`
+	Tip            *string           `json:"tip,omitempty"`
+	Cautions       []string          `json:"cautions"`
+	TimeMin        int               `json:"timeMin"`
+	TimeMax        *int              `json:"timeMax,omitempty"`
+	Difficulty     *int              `json:"difficulty,omitempty"`
+	Status         string            `json:"status"`
+	NeedsPrep      bool              `json:"needsPrep"`
+	Taxonomy       RecipeTaxonomyDto `json:"taxonomy"`
+	Allergens      []string          `json:"allergens"`
 	// Per-serving macros computed from the ingredients; null = no data.
 	Nutrition   *entities.RecipeNutrition `json:"nutrition"`
 	Photo       *RecipePhotoDto           `json:"photo,omitempty"`
@@ -74,6 +76,8 @@ type UpsertRecipeRequest struct {
 	Cautions *[]string `json:"cautions"`
 	// nil = unchanged (older client, content/ scripts); on create nil = "servings".
 	Portion *UpsertPortionRequest `json:"portion"`
+	// Missing = unchanged (content/ scripts, older clients); null = no weight.
+	PortionWeightG Optional[int] `json:"portionWeightG"`
 
 	TaxonomyValueIDs []uint `json:"taxonomyValueIds"`
 

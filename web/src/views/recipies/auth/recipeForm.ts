@@ -28,6 +28,8 @@ export function newRowKey(): string {
 
 /** Longest step hint (as in the API). */
 export const MAX_HINT_LEN = 300;
+/** services.MaxPortionWeightG */
+export const MAX_PORTION_WEIGHT_G = 20000;
 
 export const PREP_LEADS = ['30 min', '1 h', '2 h', '4 h', '12 h', 'dzień wcześniej'];
 
@@ -94,6 +96,8 @@ export interface IRecipeForm {
     servings: string;
     /** "Czym jest porcja": mode + the fields of every mode (portionForm.ts). */
     portion: IPortionForm;
+    /** Cooked weight in grams as typed; '' = not given. */
+    portionWeight: string;
     ingGroups: IGroup<IIngItem>[];
     stepGroups: IGroup<IStepItem>[];
     equipment: IEquipItem[];
@@ -143,6 +147,7 @@ export const newForm = (): IRecipeForm => ({
     timeUnit: 'min',
     servings: '4',
     portion: newPortion(),
+    portionWeight: '',
     ingGroups: [{ id: uid(), label: '', items: [blankIng()] }],
     stepGroups: [{ id: uid(), label: '', items: [blankStep()] }],
     equipment: [],
@@ -228,6 +233,7 @@ export function fromRecipe(r: RecipeDto): IRecipeForm {
         ...timeFields(r.timeMin, r.timeMax),
         servings: r.servings ? String(r.servings) : '',
         portion: portionFromRecipe(r),
+        portionWeight: r.portionWeightG ? String(r.portionWeightG) : '',
         ingGroups: ingGroups.length ? ingGroups : newForm().ingGroups,
         stepGroups: stepGroups.length ? stepGroups : newForm().stepGroups,
         equipment: r.equipment.map((e) => ({
@@ -257,6 +263,8 @@ export function toRequest(f: IRecipeForm, status: RecipeStatus): IUpsertRecipeRe
         cautions: cautionTexts(f.cautions),
         servings: toInt(f.servings) ?? 0,
         portion: portionToRequest(f.portion),
+        // a typo ("35a") must not save as 35: anything but whole grams goes as "no weight"
+        portionWeightG: /^\d+$/.test(f.portionWeight.trim()) ? toInt(f.portionWeight) : null,
         timeMin: toMinutes(f.time, f.timeUnit),
         timeMax: f.timeMax.trim() ? toMinutes(f.timeMax, f.timeUnit) || null : null,
         difficulty: f.difficulty,
@@ -339,6 +347,7 @@ export type FormErrors = Partial<
         | 'time'
         | 'servings'
         | 'portion'
+        | 'portionWeight'
         | 'equipment'
         | `taxonomy.${string}`,
         string
@@ -376,6 +385,9 @@ export function validate(
         errors.servings = 'Podaj liczbę porcji.';
     const portionErr = portionError(f.portion, !!toInt(f.servings));
     if (portionErr) errors.portion = portionErr;
+    const w = f.portionWeight.trim();
+    if (w && !(/^\d+$/.test(w) && Number(w) >= 1 && Number(w) <= MAX_PORTION_WEIGHT_G))
+        errors.portionWeight = 'Podaj wagę w pełnych gramach, od 1 do 20 000.';
     const tMin = toMinutes(f.time, f.timeUnit);
     const tMax = f.timeMax.trim() ? toMinutes(f.timeMax, f.timeUnit) : null;
     if (!tMin) errors.time = 'Podaj czas (np. 40 albo 2,5).';
@@ -456,4 +468,5 @@ export const ERROR_ORDER: [keyof FormErrors | string, string][] = [
     ['difficulty', 'f-difficulty'],
     ['time', 'f-time'],
     ['servings', 'f-servings'],
+    ['portionWeight', 'f-weight'],
 ];

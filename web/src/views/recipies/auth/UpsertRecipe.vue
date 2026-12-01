@@ -9,6 +9,7 @@ import FormSection from './components/FormSection.vue';
 import IngredientsEditor from './components/IngredientsEditor.vue';
 import PhotoField from './components/PhotoField.vue';
 import PortionFields from './components/PortionFields.vue';
+import PortionWeightField from './components/PortionWeightField.vue';
 import StepsEditor from './components/StepsEditor.vue';
 import TaxonomyField from './components/TaxonomyField.vue';
 import TimeField from './components/TimeField.vue';
@@ -456,6 +457,14 @@ const prepSummary = computed(() => {
                         v-model:servings="form.servings"
                         :units="units"
                         :error="errors.portion"
+                    />
+                    <PortionWeightField
+                        v-model="form.portionWeight"
+                        :portion="form.portion"
+                        :servings="form.servings"
+                        :ingredients="form.ingGroups.flatMap((g) => g.items)"
+                        :units="units"
+                        :error="errors.portionWeight"
                     />
                 </FormSection>
 

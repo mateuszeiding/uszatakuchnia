@@ -46,4 +46,18 @@ export const createRecipe = (body: IUpsertRecipeRequest) =>
 export const updateRecipe = (id: number, body: IUpsertRecipeRequest) =>
     API.Client.put<{ id: number }>(`recipes/${id}`, body);
 
+export interface IRawWeightLine {
+    ingredientId: number;
+    quantity: string | null;
+    unitId: number | null;
+    optional: boolean;
+}
+
+/** Raw ingredients in grams (same conversions as the macros); rows that don't convert by name. Owner only. */
+export const fetchRawWeight = (ingredients: IRawWeightLine[]) =>
+    API.Client.post<{ grams: { min: number; max: number } | null; missing: string[] }>(
+        'recipes/raw-weight',
+        { ingredients }
+    );
+
 export const deleteRecipe = (id: number) => API.Client.delete<{ deleted: number }>(`recipes/${id}`);

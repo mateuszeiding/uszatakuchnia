@@ -160,3 +160,28 @@ describe('kroki opcjonalne w formularzu', () => {
         expect(blankStep().optional).toBe(false);
     });
 });
+
+describe('waga porcji w formularzu', () => {
+    it('round trip: null ↔ empty field, number ↔ text', () => {
+        const none = fromRecipe(new RecipeDto({ name: 'x' } as Partial<RecipeDto>));
+        expect(none.portionWeight).toBe('');
+        expect(toRequest(none, 'draft').portionWeightG).toBeNull();
+        const f = fromRecipe(
+            new RecipeDto({ name: 'x', portionWeightG: 350 } as Partial<RecipeDto>)
+        );
+        expect(f.portionWeight).toBe('350');
+        expect(toRequest(f, 'draft').portionWeightG).toBe(350);
+    });
+
+    it('only whole grams 1–20 000; a typo is not saved as a number', () => {
+        const f = newForm();
+        f.portionWeight = '35a';
+        expect(validate(f, undefined).errors.portionWeight).toBeTruthy();
+        expect(toRequest(f, 'draft').portionWeightG).toBeNull();
+        f.portionWeight = '20001';
+        expect(validate(f, undefined).errors.portionWeight).toBeTruthy();
+        f.portionWeight = ' 420 ';
+        expect(validate(f, undefined).errors.portionWeight).toBeUndefined();
+        expect(toRequest(f, 'draft').portionWeightG).toBe(420);
+    });
+});

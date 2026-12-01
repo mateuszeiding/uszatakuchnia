@@ -13,6 +13,7 @@ var Routes = []Route{
 	// Recipes
 	{http.MethodGet, "/api/recipes/list", h.RecipeList}, // ?admin=true also returns drafts (owner)
 	{http.MethodPost, "/api/recipes", h.RecipeCreate},
+	{http.MethodPost, "/api/recipes/raw-weight", h.RecipeRawWeight}, // form hint, owner
 	{http.MethodGet, "/api/recipes/{id}", h.RecipeGet}, // draft: 404 for non-owners
 	{http.MethodPut, "/api/recipes/{id}", h.RecipeUpdate},
 	{http.MethodDelete, "/api/recipes/{id}", h.RecipeDelete},

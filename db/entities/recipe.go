@@ -34,6 +34,9 @@ type Recipe struct {
 	FormACm     *int
 	FormBCm     *int
 	FormPieces  *int
+	// Weight of the cooked dish in grams: one serving (servings), one base-size piece (sized) or the whole form
+	// (form); nil = not given, the page shows no weight.
+	PortionWeightG *int
 
 	Photo       *RecipePhoto       `gorm:"foreignKey:RecipeID;references:ID"`
 	Steps       []RecipeStep       `gorm:"foreignKey:RecipeID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE"`
