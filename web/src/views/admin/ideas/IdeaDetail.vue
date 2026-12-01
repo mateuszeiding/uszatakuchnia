@@ -58,9 +58,11 @@ onBeforeRouteLeave(async () => {
 // updates only the fields its request changed. True when the change was saved.
 const inOrder = serialQueue();
 
-function patch(body: IIdeaPatch, fail: string): Promise<boolean> {
+// make: the change, worked out when its turn comes (a toggle reads the status the previous answer left)
+function patch(make: IIdeaPatch | (() => IIdeaPatch), fail: string): Promise<boolean> {
     return inOrder(async () => {
         if (!idea.value) return false;
+        const body = typeof make === 'function' ? make() : make;
         busy.value = true;
         try {
             const res = await patchIdea(idea.value.id, body);
@@ -85,21 +87,29 @@ function patch(body: IIdeaPatch, fail: string): Promise<boolean> {
 
 // Title edited in place: saved on blur / Enter; empty or unchanged goes back to the saved one.
 // A failed save keeps the typed title, so it can be saved again.
+// The title a queued save will leave; "unchanged" is judged against it, so going back to the stored title while
+// another title is still on its way saves it again.
+let queuedTitle: string | null = null;
+
 async function saveTitle() {
     const typed = title.value;
     const t = typed.trim().replace(/\s+/g, ' ');
-    if (!idea.value || !t || t === idea.value.title) {
-        title.value = idea.value?.title ?? '';
+    const current = queuedTitle ?? idea.value?.title ?? '';
+    if (!idea.value || !t || t === current) {
+        title.value = current;
         return;
     }
+    queuedTitle = t;
     const ok = await patch({ title: t }, 'Nie udało się zapisać tytułu — spróbuj ponownie.');
+    if (queuedTitle === t) queuedTitle = null;
     // typed on during the request: keep it for its own save
     if (ok && title.value === typed && idea.value) title.value = idea.value.title;
 }
 
+// each click toggles the status the previous click's answer left, not the one shown when it was clicked
 const toggleDone = () =>
     patch(
-        { status: idea.value?.status === 'done' ? 'todo' : 'done' },
+        () => ({ status: idea.value?.status === 'done' ? 'todo' : 'done' }),
         'Nie udało się zmienić statusu — spróbuj ponownie.'
     );
 
