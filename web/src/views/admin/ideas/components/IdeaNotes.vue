@@ -2,7 +2,13 @@
 import { onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 
 import { type IIdea, patchIdea, patchIdeaKeepalive } from '@/data/api/ideas/fetch';
-import { notesKey } from '@/data/api/ideas/notesBackup';
+import {
+    notesKey,
+    readBackup,
+    removeBackup,
+    typedOver,
+    writeBackup,
+} from '@/data/api/ideas/notesBackup';
 
 // Notes save themselves (unlike the recipe form): 1 s after the last keystroke, on leaving the view and when the
 // tab goes away. Until a save succeeds the text also sits in localStorage, so a failed request loses nothing.
@@ -20,37 +26,28 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let running: Promise<void> | null = null;
 let cancelled = false;
 
+// Texts sent since the last confirmed save: one may have landed without an answer (see notesBackup.ts).
+let sent: string[] = [];
+
 function backup() {
-    try {
-        if (text.value === saved) localStorage.removeItem(key);
-        // base: the server notes this edit started from (restore() tells from it whether they changed since)
-        else
-            localStorage.setItem(
-                key,
-                JSON.stringify({ text: text.value, base: saved, at: Date.now() })
-            );
-    } catch {
-        /* private window: the field itself still holds the text */
-    }
+    if (text.value === saved) removeBackup(key);
+    else writeBackup(key, { text: text.value, base: saved, sent, at: Date.now() });
 }
 
-// The backup wins when the server notes are still the ones it was typed over: a save didn't make it. Compared by
-// the notes, not updatedAt, which any change of the idea (a title) moves. If the notes changed elsewhere since,
-// the server copy stays.
+function markSent(t: string) {
+    if (!sent.includes(t)) sent = [...sent, t];
+    backup();
+}
+
+// The backup wins when the server notes are ones it was typed over (base, or a text it already sent): a save
+// didn't make it or its answer got lost. Compared by the notes, not updatedAt, which a title save moves too.
+// If the notes changed elsewhere since, the server copy stays.
 function restore() {
-    try {
-        const raw = localStorage.getItem(key);
-        if (!raw) return;
-        const b = JSON.parse(raw) as { text: string; base?: string; at: number };
-        const untouched =
-            b.base !== undefined ? b.base === saved : b.at > Date.parse(props.idea.updatedAt);
-        if (b.text !== saved && untouched) {
-            text.value = b.text;
-            schedule();
-        } else localStorage.removeItem(key);
-    } catch {
-        /* a broken backup is ignored */
-    }
+    const b = readBackup(key);
+    if (b && b.text !== saved && typedOver(b, saved)) {
+        text.value = b.text;
+        schedule();
+    } else removeBackup(key);
 }
 
 function schedule() {
@@ -60,9 +57,11 @@ function schedule() {
 
 /** One request; true when it saved. */
 async function send(sending: string): Promise<boolean> {
+    markSent(sending);
     try {
         const idea = await patchIdea(props.idea.id, { notes: sending });
         saved = sending;
+        sent = [];
         state.value = 'saved';
         backup();
         emit('saved', idea);
@@ -111,18 +110,13 @@ function resume() {
 }
 
 /** The idea is gone: drop its backup. */
-function forget() {
-    try {
-        localStorage.removeItem(key);
-    } catch {
-        /* nothing to clean */
-    }
-}
+const forget = () => removeBackup(key);
 
 // The tab closes or goes to the background (phone): a normal request may not finish, keepalive does.
 function onHide() {
     if (cancelled || text.value === saved) return;
     clearTimeout(timer);
+    markSent(text.value);
     patchIdeaKeepalive(props.idea.id, { notes: text.value });
 }
 const onVisibility = () => document.visibilityState === 'hidden' && onHide();

@@ -18,6 +18,7 @@ import {
     patchIdea,
 } from '@/data/api/ideas/fetch';
 import { ideaDate } from '@/shared/utils/ideas';
+import { serialQueue } from '@/shared/utils/serialQueue';
 import { setTitle } from '@/shared/utils/title';
 
 const props = defineProps<{ id: string }>();
@@ -53,30 +54,37 @@ onBeforeRouteLeave(async () => {
     await notes.value?.flush();
 });
 
-// Requests can overlap (title on blur, then a status click): each answer updates only the fields its request
-// changed, so a late answer can't put back an older status or title.
-async function patch(body: IIdeaPatch, fail: string) {
-    if (!idea.value) return;
-    busy.value = true;
-    try {
-        const res = await patchIdea(idea.value.id, body);
-        const cur = idea.value;
-        if (!cur || cur.id !== res.id) return;
-        idea.value = {
-            ...cur,
-            ...(body.title !== undefined ? { title: res.title } : {}),
-            ...(body.status !== undefined ? { status: res.status, doneAt: res.doneAt } : {}),
-            ...(body.recipeId !== undefined ? { recipe: res.recipe } : {}),
-            updatedAt: res.updatedAt,
-        };
-    } catch {
-        showToast(fail);
-    } finally {
-        busy.value = false;
-    }
+// Changes go out one at a time, in the order they were made, so answers can't arrive reversed; each answer
+// updates only the fields its request changed. True when the change was saved.
+const inOrder = serialQueue();
+
+function patch(body: IIdeaPatch, fail: string): Promise<boolean> {
+    return inOrder(async () => {
+        if (!idea.value) return false;
+        busy.value = true;
+        try {
+            const res = await patchIdea(idea.value.id, body);
+            const cur = idea.value;
+            if (!cur || cur.id !== res.id) return false;
+            idea.value = {
+                ...cur,
+                ...(body.title !== undefined ? { title: res.title } : {}),
+                ...(body.status !== undefined ? { status: res.status, doneAt: res.doneAt } : {}),
+                ...(body.recipeId !== undefined ? { recipe: res.recipe } : {}),
+                updatedAt: res.updatedAt,
+            };
+            return true;
+        } catch {
+            showToast(fail);
+            return false;
+        } finally {
+            busy.value = false;
+        }
+    });
 }
 
 // Title edited in place: saved on blur / Enter; empty or unchanged goes back to the saved one.
+// A failed save keeps the typed title, so it can be saved again.
 async function saveTitle() {
     const typed = title.value;
     const t = typed.trim().replace(/\s+/g, ' ');
@@ -84,9 +92,9 @@ async function saveTitle() {
         title.value = idea.value?.title ?? '';
         return;
     }
-    await patch({ title: t }, 'Nie udało się zapisać tytułu — spróbuj ponownie.');
+    const ok = await patch({ title: t }, 'Nie udało się zapisać tytułu — spróbuj ponownie.');
     // typed on during the request: keep it for its own save
-    if (title.value === typed) title.value = idea.value.title;
+    if (ok && title.value === typed && idea.value) title.value = idea.value.title;
 }
 
 const toggleDone = () =>

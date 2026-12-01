@@ -18,7 +18,7 @@ async function signOut() {
         if (failed) {
             const ok = await confirmAction({
                 title: 'Notatki nie są zapisane',
-                body: 'Nie udało się zapisać notatek z pomysłów. Po wylogowaniu znikną z tej przeglądarki.',
+                body: 'Części notatek z pomysłów nie udało się zapisać (brak połączenia albo zmieniły się w innym miejscu). Po wylogowaniu znikną z tej przeglądarki.',
                 confirmLabel: 'Wyloguj mimo to',
                 danger: true,
             });

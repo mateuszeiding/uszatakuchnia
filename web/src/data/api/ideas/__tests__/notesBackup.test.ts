@@ -2,9 +2,13 @@ import { AxiosError, type AxiosResponse } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const patchIdea = vi.fn();
-vi.mock('../fetch', () => ({ patchIdea: (...a: unknown[]) => patchIdea(...a) }));
+const fetchIdea = vi.fn();
+vi.mock('../fetch', () => ({
+    patchIdea: (...a: unknown[]) => patchIdea(...a),
+    fetchIdea: (...a: unknown[]) => fetchIdea(...a),
+}));
 
-import { clearNoteBackups, flushNoteBackups, notesKey } from '../notesBackup';
+import { clearNoteBackups, flushNoteBackups, notesKey, typedOver } from '../notesBackup';
 
 // node has no localStorage: a plain object with the same methods (Object.keys lists the stored keys)
 function fakeStorage() {
@@ -18,29 +22,54 @@ function fakeStorage() {
     return store;
 }
 
+const backup = (text: string, base: string, sent: string[] = []) =>
+    JSON.stringify({ text, base, sent, at: 1 });
 const notFound = () =>
     new AxiosError('nf', '404', undefined, undefined, { status: 404 } as AxiosResponse);
 
-describe('flushNoteBackups', () => {
-    beforeEach(() => patchIdea.mockReset());
+describe('typedOver', () => {
+    it('the base or a text this edit already sent (saved without an answer)', () => {
+        const b = { text: 'B', base: 'S', sent: ['A'], at: 1 };
+        expect(typedOver(b, 'S')).toBe(true);
+        expect(typedOver(b, 'A')).toBe(true);
+        expect(typedOver(b, 'X')).toBe(false);
+    });
+});
 
-    it('sends each backup and removes the saved ones and those of deleted ideas', async () => {
+describe('flushNoteBackups', () => {
+    beforeEach(() => {
+        patchIdea.mockReset();
+        fetchIdea.mockReset();
+    });
+
+    it('sends backups typed over the server notes; drops those of deleted ideas and already saved ones', async () => {
         const s = fakeStorage();
-        s[notesKey(1)] = JSON.stringify({ text: 'a', at: 1 });
-        s[notesKey(2)] = JSON.stringify({ text: 'b', at: 1 });
+        s[notesKey(1)] = backup('B', 'S', ['A']);
+        s[notesKey(2)] = backup('b', 's');
+        s[notesKey(3)] = backup('c', 's');
         s['theme'] = 'dark';
-        patchIdea.mockResolvedValueOnce({}).mockRejectedValueOnce(notFound());
+        fetchIdea
+            .mockResolvedValueOnce({ notes: 'A' }) // 1: an earlier send landed → still ours
+            .mockRejectedValueOnce(notFound()) // 2: idea gone
+            .mockResolvedValueOnce({ notes: 'c' }); // 3: already saved
+        patchIdea.mockResolvedValueOnce({});
         expect(await flushNoteBackups()).toBe(0);
-        expect(patchIdea).toHaveBeenCalledWith(1, { notes: 'a' });
+        expect(patchIdea).toHaveBeenCalledTimes(1);
+        expect(patchIdea).toHaveBeenCalledWith(1, { notes: 'B' });
         expect(Object.keys(s)).toEqual(['theme']);
     });
 
-    it('a failed save stays until the owner chooses to clear it', async () => {
+    it('notes changed elsewhere or a failed save: kept, counted, cleared only on request', async () => {
         const s = fakeStorage();
-        s[notesKey(3)] = JSON.stringify({ text: 'c', at: 1 });
+        s[notesKey(4)] = backup('mine', 'old');
+        s[notesKey(5)] = backup('e', 'f');
+        fetchIdea
+            .mockResolvedValueOnce({ notes: 'newer elsewhere' })
+            .mockResolvedValueOnce({ notes: 'f' });
         patchIdea.mockRejectedValueOnce(new Error('offline'));
-        expect(await flushNoteBackups()).toBe(1);
-        expect(s[notesKey(3)]).toBeTruthy();
+        expect(await flushNoteBackups()).toBe(2);
+        expect(patchIdea).toHaveBeenCalledTimes(1);
+        expect(Object.keys(s).sort()).toEqual([notesKey(4), notesKey(5)]);
         clearNoteBackups();
         expect(Object.keys(s)).toEqual([]);
     });
