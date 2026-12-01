@@ -53,6 +53,28 @@ export function removeBackup(key: string) {
 export const typedOver = (b: INotesBackup, serverNotes: string) =>
     serverNotes === b.base || b.sent.includes(serverNotes);
 
+/** A backup over notes that changed elsewhere waits here until the owner inserts or drops it. */
+export const otherKey = (id: number) => `${notesKey(id)}:inna`;
+
+/**
+ * Opening the editor: `load` is a backup to put back on its own (typed over these server notes); `other` is a
+ * backup over notes changed elsewhere, offered to the owner and never applied by itself.
+ */
+export function planRestore(
+    b: INotesBackup | null,
+    waiting: INotesBackup | null,
+    serverNotes: string
+): { load: string | null; other: INotesBackup | null } {
+    if (b && b.text !== serverNotes) {
+        if (typedOver(b, serverNotes)) return { load: b.text, other: pick(waiting, serverNotes) };
+        return { load: null, other: b };
+    }
+    return { load: null, other: pick(waiting, serverNotes) };
+}
+
+const pick = (w: INotesBackup | null, serverNotes: string) =>
+    w && w.text !== serverNotes ? w : null;
+
 function backupKeys(): string[] {
     try {
         return Object.keys(localStorage).filter((k) => k.startsWith(NOTES_KEY_PREFIX));
@@ -68,7 +90,8 @@ function backupKeys(): string[] {
 export async function flushNoteBackups(): Promise<number> {
     let failed = 0;
     for (const key of backupKeys()) {
-        const id = Number(key.slice(NOTES_KEY_PREFIX.length));
+        // "12" or "12:inna" (a copy over notes changed elsewhere: never replayed, so it counts as unsaved)
+        const id = Number.parseInt(key.slice(NOTES_KEY_PREFIX.length), 10);
         const b = readBackup(key);
         if (!id || !b) {
             removeBackup(key);
@@ -80,7 +103,7 @@ export async function flushNoteBackups(): Promise<number> {
                 removeBackup(key);
                 continue;
             }
-            if (!typedOver(b, server.notes)) {
+            if (key.endsWith(':inna') || !typedOver(b, server.notes)) {
                 failed++; // changed elsewhere: the owner decides on sign-out
                 continue;
             }

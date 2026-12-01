@@ -4,9 +4,10 @@ import { onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import { type IIdea, patchIdea, patchIdeaKeepalive } from '@/data/api/ideas/fetch';
 import {
     notesKey,
+    otherKey,
+    planRestore,
     readBackup,
     removeBackup,
-    typedOver,
     writeBackup,
 } from '@/data/api/ideas/notesBackup';
 
@@ -39,15 +40,33 @@ function markSent(t: string) {
     backup();
 }
 
-// The backup wins when the server notes are ones it was typed over (base, or a text it already sent): a save
-// didn't make it or its answer got lost. Compared by the notes, not updatedAt, which a title save moves too.
-// If the notes changed elsewhere since, the server copy stays.
+// The backup comes back on its own when the server notes are ones it was typed over (base, or a text it already
+// sent): a save didn't make it or its answer got lost. If the notes changed elsewhere since, the server copy stays
+// and the backup waits under its own key for the owner to insert or drop it.
+const othersKey = otherKey(props.idea.id);
+const other = ref<string | null>(null);
+
 function restore() {
-    const b = readBackup(key);
-    if (b && b.text !== saved && typedOver(b, saved)) {
-        text.value = b.text;
+    const plan = planRestore(readBackup(key), readBackup(othersKey), saved);
+    if (plan.other) writeBackup(othersKey, plan.other);
+    else removeBackup(othersKey);
+    other.value = plan.other?.text ?? null;
+    if (plan.load !== null) {
+        text.value = plan.load;
         schedule();
     } else removeBackup(key);
+}
+
+/** "Wstaw ją": the other version replaces the field and is saved like typing. */
+function useOther() {
+    if (other.value === null) return;
+    text.value = other.value;
+    dropOther();
+}
+
+function dropOther() {
+    other.value = null;
+    removeBackup(othersKey);
 }
 
 function schedule() {
@@ -110,7 +129,10 @@ function resume() {
 }
 
 /** The idea is gone: drop its backup. */
-const forget = () => removeBackup(key);
+const forget = () => {
+    removeBackup(key);
+    removeBackup(othersKey);
+};
 
 // The tab closes or goes to the background (phone): a normal request may not finish, keepalive does.
 function onHide() {
@@ -170,10 +192,77 @@ defineExpose({ flush, cancel, resume, forget });
             rows="7"
             placeholder="Link, źródło, co zmienić następnym razem…"
         />
+        <div
+            v-if="other !== null"
+            class="notes__other"
+            role="status"
+        >
+            <p class="notes__other-text">
+                W tej przeglądarce jest inna, niezapisana wersja notatek. Notatki zmieniły się w
+                innym miejscu, więc nie wstawiamy jej sami.
+            </p>
+            <details class="notes__other-preview">
+                <summary>Pokaż tę wersję</summary>
+                <p class="notes__other-body">{{ other }}</p>
+            </details>
+            <div class="notes__other-actions">
+                <button
+                    type="button"
+                    class="btn btn--secondary btn--sm"
+                    @click="useOther"
+                >
+                    Wstaw ją
+                </button>
+                <button
+                    type="button"
+                    class="btn btn--ghost btn--sm"
+                    @click="dropOther"
+                >
+                    Odrzuć
+                </button>
+            </div>
+        </div>
     </div>
 </template>
 
 <style scoped>
+.notes__other {
+    margin-top: 8px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border: 1px solid var(--prep-line);
+    border-radius: var(--r-md);
+    background: var(--prep-soft);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink);
+}
+.notes__other-text {
+    margin: 0;
+}
+.notes__other-preview summary {
+    cursor: pointer;
+    color: var(--ink-dim);
+}
+.notes__other-body {
+    margin: 6px 0 0;
+    white-space: pre-wrap;
+    color: var(--ink-dim);
+}
+.notes__other-actions {
+    display: flex;
+    gap: 8px;
+}
+.notes__other-actions .btn {
+    min-height: 36px;
+}
+@media (max-width: 900px) {
+    .notes__other-actions .btn {
+        min-height: 44px;
+    }
+}
 .notes__head {
     display: flex;
     justify-content: space-between;

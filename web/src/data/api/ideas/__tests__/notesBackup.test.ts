@@ -8,7 +8,14 @@ vi.mock('../fetch', () => ({
     fetchIdea: (...a: unknown[]) => fetchIdea(...a),
 }));
 
-import { clearNoteBackups, flushNoteBackups, notesKey, typedOver } from '../notesBackup';
+import {
+    clearNoteBackups,
+    flushNoteBackups,
+    notesKey,
+    otherKey,
+    planRestore,
+    typedOver,
+} from '../notesBackup';
 
 // node has no localStorage: a plain object with the same methods (Object.keys lists the stored keys)
 function fakeStorage() {
@@ -72,5 +79,38 @@ describe('flushNoteBackups', () => {
         expect(Object.keys(s).sort()).toEqual([notesKey(4), notesKey(5)]);
         clearNoteBackups();
         expect(Object.keys(s)).toEqual([]);
+    });
+});
+
+describe('planRestore (opening the editor)', () => {
+    const b = (text: string, base: string, sent: string[] = []) => ({ text, base, sent, at: 1 });
+    it('a backup typed over these notes comes back on its own', () => {
+        expect(planRestore(b('B', 'S', ['A']), null, 'A')).toEqual({ load: 'B', other: null });
+    });
+    it('a backup over notes changed elsewhere is offered, not applied', () => {
+        const mine = b('mine', 'old');
+        expect(planRestore(mine, null, 'newer elsewhere')).toEqual({ load: null, other: mine });
+    });
+    it('a waiting other version stays offered until it matches the server', () => {
+        const w = b('mine', 'old');
+        expect(planRestore(null, w, 'x')).toEqual({ load: null, other: w });
+        expect(planRestore(null, w, 'mine')).toEqual({ load: null, other: null });
+    });
+    it('a backup equal to the server notes needs nothing', () => {
+        expect(planRestore(b('S', 'S'), null, 'S')).toEqual({ load: null, other: null });
+    });
+});
+
+describe('flushNoteBackups and the other version', () => {
+    it('is never replayed on sign-out: counted as unsaved', async () => {
+        patchIdea.mockReset();
+        fetchIdea.mockReset();
+        const s = fakeStorage();
+        s[otherKey(7)] = backup('mine', 'S');
+        fetchIdea.mockResolvedValueOnce({ notes: 'S' });
+        expect(await flushNoteBackups()).toBe(1);
+        expect(fetchIdea).toHaveBeenCalledWith(7);
+        expect(patchIdea).not.toHaveBeenCalled();
+        expect(s[otherKey(7)]).toBeTruthy();
     });
 });
