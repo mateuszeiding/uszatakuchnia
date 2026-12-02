@@ -25,6 +25,7 @@ import {
     portionOf,
     type SizeChoice,
 } from '@/shared/utils/portion';
+import { fmtWeight, portionWeight } from '@/shared/utils/portionWeight';
 
 // Per-serving macros (computed in the API; with chosen substitutes, the sum of the variant's shares).
 // The servings counter changes only "Całe danie".
@@ -33,7 +34,7 @@ import {
 const props = defineProps<{
     nutrition: IRecipeNutrition;
     servings: number;
-    recipe?: IPortionRecipe;
+    recipe?: IPortionRecipe & { portionWeightG?: number | null };
     size?: SizeChoice | null;
     /** "wieprzowina mielona zamiast: wołowina" when substitutes are chosen; '' = the recipe as is. */
     swapNote?: string;
@@ -101,6 +102,12 @@ const labels = computed(() => {
         showWhole: true,
     };
 });
+// Cooked weight (if the author gave it): per the same unit as the macros, the whole with the same count.
+const weight = computed(() =>
+    props.recipe ? portionWeight(props.recipe, props.size ?? null, wholeN.value) : null
+);
+/** "porcja" / "placek" / "kawałek" / "forma": what one "per" is. */
+const perUnit = computed(() => labels.value.peek.slice('kcal/'.length));
 const incomplete = computed(() => props.nutrition.incomplete ?? {});
 const hasIncomplete = computed(() => Object.values(incomplete.value).some((v) => v?.length));
 const kcal = computed(() => fmt(pp.value.kcal, 'kcal', 'recipe'));
@@ -163,7 +170,10 @@ onBeforeUnmount(() => mq.removeEventListener('change', onMq));
                         class="nutri__peek"
                     >
                         <span class="nutri__peek-num">~{{ kcalAvg }}</span>
-                        {{ labels.peek }}
+                        <template v-if="weight">
+                            kcal · ≈ {{ fmtWeight(weight.per) }} / {{ perUnit }}
+                        </template>
+                        <template v-else>{{ labels.peek }}</template>
                     </span>
                     <svg
                         class="nutri__chev"
@@ -200,30 +210,42 @@ onBeforeUnmount(() => mq.removeEventListener('change', onMq));
         >
             <div class="nutri__cols">
                 <div class="nutri__col">
-                    <div v-if="kcal">
-                        <div class="nutri__label">{{ labels.per }}</div>
-                        <div class="nutri__kcal">
-                            <span class="sr-only">około {{ kcalAvg }}</span>
+                    <!-- the weight shows also when kcal is missing (an ingredient without energy data) -->
+                    <div v-if="kcal || weight">
+                        <div class="nutri__per-head">
+                            <span class="nutri__label">{{ labels.per }}</span>
                             <span
-                                class="nutri__kcal-num"
-                                aria-hidden="true"
+                                v-if="weight"
+                                class="nutri__weight"
                             >
-                                {{ `~${kcalAvg}` }}
+                                {{ perUnit === 'forma' ? '' : `1 ${perUnit} ` }}
+                                <b class="nutri__weight-num">≈ {{ fmtWeight(weight.per) }}</b>
                             </span>
-                            <span class="nutri__kcal-unit">kcal</span>
                         </div>
-                        <div
-                            v-if="!kcal.single"
-                            class="nutri__range"
-                        >
-                            zakres {{ nf(kcal.a) }} – {{ nf(kcal.b) }} kcal
-                        </div>
-                        <span
-                            v-if="incomplete.kcal?.length"
-                            class="nutri__without"
-                        >
-                            bez: {{ incomplete.kcal.join(', ') }}
-                        </span>
+                        <template v-if="kcal">
+                            <div class="nutri__kcal">
+                                <span class="sr-only">około {{ kcalAvg }}</span>
+                                <span
+                                    class="nutri__kcal-num"
+                                    aria-hidden="true"
+                                >
+                                    {{ `~${kcalAvg}` }}
+                                </span>
+                                <span class="nutri__kcal-unit">kcal</span>
+                            </div>
+                            <div
+                                v-if="!kcal.single"
+                                class="nutri__range"
+                            >
+                                zakres {{ nf(kcal.a) }} – {{ nf(kcal.b) }} kcal
+                            </div>
+                            <span
+                                v-if="incomplete.kcal?.length"
+                                class="nutri__without"
+                            >
+                                bez: {{ incomplete.kcal.join(', ') }}
+                            </span>
+                        </template>
                     </div>
 
                     <dl class="nutri__rows">
@@ -289,6 +311,7 @@ onBeforeUnmount(() => mq.removeEventListener('change', onMq));
                             <span class="nutri__label">{{ labels.whole }}</span>
                             <span class="nutri__dish-count">
                                 {{ labels.count }}
+                                <template v-if="weight">· ≈ {{ fmtWeight(weight.whole) }}</template>
                             </span>
                         </div>
                         <dl class="nutri__dish-rows">
@@ -312,6 +335,12 @@ onBeforeUnmount(() => mq.removeEventListener('change', onMq));
                 </div>
             </div>
 
+            <p
+                v-if="weight"
+                class="nutri__weight-note"
+            >
+                Waga gotowego dania, orientacyjnie — nałóż tyle, żeby wartości się zgadzały.
+            </p>
             <p
                 v-if="swapNote"
                 class="nutri__swap"
@@ -438,6 +467,32 @@ onBeforeUnmount(() => mq.removeEventListener('change', onMq));
     text-transform: uppercase;
     color: var(--ink-muted);
     margin-bottom: 6px;
+}
+.nutri__per-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+.nutri__per-head .nutri__label {
+    margin-bottom: 0;
+}
+.nutri__weight {
+    font-size: 13px;
+    color: var(--ink-dim);
+    white-space: nowrap;
+}
+.nutri__weight-num {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--ink);
+}
+.nutri__weight-note {
+    margin: 12px 0 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-muted);
 }
 .nutri__kcal {
     display: flex;

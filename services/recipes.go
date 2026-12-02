@@ -39,6 +39,9 @@ func ValidateRecipe(tx *gorm.DB, req dtos.UpsertRecipeRequest, selfID uint) ([]d
 	if req.Difficulty != nil && (*req.Difficulty < 1 || *req.Difficulty > 3) {
 		add("difficulty", "Trudność musi być w zakresie 1–3")
 	}
+	if w := req.PortionWeightG.Value; w != nil && (*w < 1 || *w > MaxPortionWeightG) {
+		add("portionWeightG", "Waga: od 1 do 20 000 g")
+	}
 
 	// Ingredients: a parsable quantity, an existing unit, "do smaku" without a quantity.
 	units := map[uint]entities.Unit{}
@@ -202,6 +205,9 @@ func ApplyRecipeRequest(e *entities.Recipe, req dtos.UpsertRecipeRequest) {
 		e.Cautions = CleanCautions(*req.Cautions)
 	}
 	applyPortion(e, req.Portion)
+	if req.PortionWeightG.Set {
+		e.PortionWeightG = req.PortionWeightG.Value
+	}
 }
 
 // ReplaceRecipeChildren replaces the recipe's photo, steps, ingredients and classification. Call inside a transaction.

@@ -3,11 +3,14 @@ import { computed } from 'vue';
 
 import { DIFFICULTY, prepRows } from '../recipeView';
 
+import AllergenRow from './AllergenRow.vue';
 import UsefulRecipes from './UsefulRecipes.vue';
 
 import CautionsBlock from '@/components/CautionsBlock.vue';
 import USpinner from '@/components/USpinner.vue';
 import type { RecipeDto } from '@/data/dtos/recipe/RecipeDto';
+import type { IDictionaries } from '@/data/dtos/taxonomy/DictionariesDto';
+import { allergenSummary } from '@/shared/utils/allergens';
 import { avg, fmt, type IRecipeNutrition, nf, scaleRange } from '@/shared/utils/nutrition';
 import {
     effectiveMode,
@@ -20,6 +23,7 @@ import {
     portionOf,
     type SizeChoice,
 } from '@/shared/utils/portion';
+import { activeSubs, type SubsMap } from '@/shared/utils/substitutes';
 import { formatTime } from '@/shared/utils/time';
 
 // recipe null = loading: skeletons in place of the content.
@@ -32,7 +36,21 @@ const props = defineProps<{
     size?: SizeChoice | null;
     /** Macros of the chosen variant (substitutes); none = the recipe's macros. */
     nutrition?: IRecipeNutrition | null;
+    /** Allergen names; until they load the allergen row waits. */
+    dicts?: IDictionaries;
+    /** Chosen substitutes: the allergen row follows the variant. */
+    subs?: SubsMap;
 }>();
+const emit = defineEmits<{ restore: [] }>();
+
+const allergens = computed(() =>
+    props.recipe && props.dicts
+        ? allergenSummary(props.recipe.ingredients, props.subs ?? {}, props.dicts.allergens)
+        : null
+);
+const subsCount = computed(() =>
+    props.recipe ? activeSubs(props.recipe.ingredients, props.subs ?? {}).size : 0
+);
 
 const dish = computed(() => props.recipe?.taxonomy.dish ?? []);
 const cuisine = computed(() => props.recipe?.taxonomy.cuisine?.[0]?.label);
@@ -193,6 +211,13 @@ function scrollToStep(no: number) {
                     </dd>
                 </div>
             </dl>
+            <AllergenRow
+                v-if="allergens"
+                class="hero__allergens"
+                :summary="allergens"
+                :subs-count="subsCount"
+                @restore="emit('restore')"
+            />
             <CautionsBlock
                 class="hero__cautions"
                 :items="recipe.cautions"

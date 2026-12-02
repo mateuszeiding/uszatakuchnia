@@ -1,11 +1,38 @@
 <script lang="ts" setup>
 import { useAuth0 } from '@auth0/auth0-vue';
+import { ref } from 'vue';
+
+import { confirmAction } from '@/composables/useConfirm';
+import { clearNoteBackups, flushNoteBackups } from '@/data/api/ideas/notesBackup';
 
 // "Zaloguj" only on desktop: the admin works on desktop.
 const { isAuthenticated, isLoading, loginWithRedirect, logout } = useAuth0();
+const leaving = ref(false);
+
+// Sign-out first sends idea notes that are still waiting in the browser, then clears them; if some can't be sent,
+// the owner decides whether to sign out anyway (and lose them) or stay and try again later.
+async function signOut() {
+    leaving.value = true;
+    try {
+        const failed = await flushNoteBackups();
+        if (failed) {
+            const ok = await confirmAction({
+                title: 'Notatki nie są zapisane',
+                body: 'Części notatek z pomysłów nie udało się zapisać (brak połączenia albo zmieniły się w innym miejscu). Po wylogowaniu znikną z tej przeglądarki.',
+                confirmLabel: 'Wyloguj mimo to',
+                danger: true,
+            });
+            if (!ok) return;
+        }
+        clearNoteBackups();
+        await logout({ logoutParams: { returnTo: globalThis.location.origin } });
+    } finally {
+        leaving.value = false;
+    }
+}
 
 function onAuth() {
-    if (isAuthenticated.value) logout({ logoutParams: { returnTo: globalThis.location.origin } });
+    if (isAuthenticated.value) void signOut();
     else loginWithRedirect();
 }
 </script>
@@ -20,7 +47,7 @@ function onAuth() {
             <button
                 type="button"
                 class="footer__auth"
-                :disabled="isLoading"
+                :disabled="isLoading || leaving"
                 @click="onAuth"
             >
                 {{ isAuthenticated ? 'Wyloguj' : 'Zaloguj' }}

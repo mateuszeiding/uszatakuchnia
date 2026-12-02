@@ -13,6 +13,7 @@ var Routes = []Route{
 	// Recipes
 	{http.MethodGet, "/api/recipes/list", h.RecipeList}, // ?admin=true also returns drafts (owner)
 	{http.MethodPost, "/api/recipes", h.RecipeCreate},
+	{http.MethodPost, "/api/recipes/raw-weight", h.RecipeRawWeight}, // form hint, owner
 	{http.MethodGet, "/api/recipes/{id}", h.RecipeGet}, // draft: 404 for non-owners
 	{http.MethodPut, "/api/recipes/{id}", h.RecipeUpdate},
 	{http.MethodDelete, "/api/recipes/{id}", h.RecipeDelete},
@@ -53,6 +54,14 @@ var Routes = []Route{
 	{http.MethodPut, "/api/glossary/{id}", h.GlossaryUpdate},
 	{http.MethodGet, "/api/glossary/{id}/usage", h.GlossaryUsage}, // owner
 	{http.MethodDelete, "/api/glossary/{id}", h.GlossaryDelete}, // ?replaceWith= | ?removeMarks=true
+
+	// Ideas (owner only, reads too)
+	{http.MethodGet, "/api/ideas", h.IdeaList},
+	{http.MethodPost, "/api/ideas", h.IdeaCreate},
+	{http.MethodGet, "/api/ideas/{id}", h.IdeaGet},
+	{http.MethodPatch, "/api/ideas/{id}", h.IdeaPatch},
+	{http.MethodDelete, "/api/ideas/{id}", h.IdeaDelete},
+	{http.MethodPost, "/api/ideas/{id}/draft", h.IdeaDraft},
 
 	// Photos
 	{http.MethodPost, "/api/photos", h.PhotoUpload},

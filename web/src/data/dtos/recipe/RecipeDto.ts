@@ -75,6 +75,8 @@ export class RecipeDto extends RecipeBaseDto {
     tip: string | null = null;
     cautions: string[] = [];
     nutrition: IRecipeNutrition | null = null;
+    /** Cooked weight (g) of a serving / a base-size piece / the whole form; null = not given. */
+    portionWeightG: number | null = null;
     allergens: string[] = [];
 
     steps: RecipeStepDto[] = [];
@@ -114,6 +116,8 @@ export interface IUpsertRecipeRequest {
         sizes: IPieceSize[];
         form: IFormDto | null;
     };
+    /** Cooked weight in grams; null = none, missing = unchanged. */
+    portionWeightG?: number | null;
     timeMin: number;
     timeMax?: number | null;
     difficulty?: number | null;

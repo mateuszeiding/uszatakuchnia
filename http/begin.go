@@ -27,16 +27,22 @@ func Begin(w http.ResponseWriter, r *http.Request) bool {
 	if r.Method == http.MethodGet || r.Method == http.MethodHead {
 		return false
 	}
+	return !RequireOwner(w, r)
+}
+
+// RequireOwner reports whether the request has owner rights; if not, it has already answered
+// 401 (no token / a bad one) or 403 (someone else's token). For reads that are owner only.
+func RequireOwner(w http.ResponseWriter, r *http.Request) bool {
 	switch auth.Check(r) {
 	case auth.Owner:
-		return false
+		return true
 	case auth.Forbidden:
 		Error(w, http.StatusForbidden, "forbidden")
 	default:
 		w.Header().Set("WWW-Authenticate", `Bearer realm="uszatakuchnia"`)
 		Error(w, http.StatusUnauthorized, "unauthorized")
 	}
-	return true
+	return false
 }
 
 // IsOwner is for reads that show the owner more (drafts).

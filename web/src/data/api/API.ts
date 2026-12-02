@@ -10,9 +10,14 @@ const http = axios.create({
     baseURL: `${import.meta.env.DEV ? 'http://localhost:3000' : ''}/api`,
 });
 
+// The last token sent, for keepalive requests on page exit: there is no time to await a fresh one then.
+let lastToken: string | null = null;
+
 // Every request from a logged-in user carries the Auth0 token (writes and drafts require the owner).
 http.interceptors.request.use(async (config) => {
     const token = await accessToken();
+    // a passing failure (null) keeps the last good token; signing out leaves the page, which resets it
+    if (token) lastToken = token;
     if (token) config.headers.Authorization = `Bearer ${token}`;
     // The owner still looks logged in (id token cached) but the refresh token is gone, so the
     // request goes out anonymously. A draft read then gets 404 rather than 401.
@@ -79,6 +84,23 @@ export class API {
     public async put<T>(endpoint: string, body: unknown) {
         const response = await http.put<T>(endpoint, body);
         return response.data;
+    }
+
+    public async patch<T>(endpoint: string, body: unknown) {
+        const response = await http.patch<T>(endpoint, body);
+        return response.data;
+    }
+
+    /** A PATCH that outlives the page (pagehide): fetch keepalive with the last token, no retry, no answer. */
+    public patchKeepalive(endpoint: string, body: unknown) {
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (lastToken) headers.Authorization = `Bearer ${lastToken}`;
+        void fetch(`${http.defaults.baseURL}/${endpoint}`, {
+            method: 'PATCH',
+            body: JSON.stringify(body),
+            headers,
+            keepalive: true,
+        }).catch(() => undefined);
     }
 
     public async delete<T>(endpoint: string) {

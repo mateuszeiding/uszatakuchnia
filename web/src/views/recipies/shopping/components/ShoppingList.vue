@@ -4,12 +4,14 @@ import { computed } from 'vue';
 import ShoppingHeader from './ShoppingHeader.vue';
 import ShoppingRow from './ShoppingRow.vue';
 
+import AllergenLine from '@/components/AllergenLine.vue';
 import CautionsBlock from '@/components/CautionsBlock.vue';
 import { useCookingProgress } from '@/composables/useCookingProgress';
 import { usePortion } from '@/composables/usePortion';
 import { useShoppingChecks } from '@/composables/useShoppingChecks';
 import type { RecipeDto } from '@/data/dtos/recipe/RecipeDto';
 import type { IDictionaries } from '@/data/dtos/taxonomy/DictionariesDto';
+import { allergenSummary } from '@/shared/utils/allergens';
 import { parseSizeQuery, type SizeChoice, sizeToQuery } from '@/shared/utils/portion';
 import { pluralPL } from '@/shared/utils/quantity';
 import { buildShopping, type IShopItem } from '@/shared/utils/shoppingList';
@@ -84,6 +86,17 @@ const items = computed(() =>
         ratio.value
     )
 );
+// only what gets bought (rows skipped on the list, e.g. water, don't count), in the same variant
+const allergens = computed(() =>
+    props.dicts
+        ? allergenSummary(
+              props.recipe.ingredients,
+              progress.value.subs,
+              props.dicts.allergens,
+              (l) => !l.skipShopping
+          )
+        : null
+);
 const isOn = (it: IShopItem) => checked.value.includes(it.id);
 const done = computed(() => items.value.filter(isOn));
 const optional = computed(() => items.value.filter((x) => x.optional));
@@ -125,6 +138,11 @@ const today = new Date().toLocaleDateString('pl-PL');
         @size="changeSize"
     />
     <div class="shop">
+        <AllergenLine
+            v-if="allergens"
+            class="shop__allergens"
+            :summary="allergens"
+        />
         <CautionsBlock
             class="shop__cautions"
             :items="recipe.cautions"
@@ -213,8 +231,14 @@ const today = new Date().toLocaleDateString('pl-PL');
     flex-direction: column;
     gap: 24px;
 }
+.shop__allergens {
+    margin-top: 14px;
+}
 .shop__cautions {
     margin-top: 14px;
+}
+.shop__allergens + .shop__cautions {
+    margin-top: 0;
 }
 /* the notes take the space under the header, so the hint has no gap of its own */
 .shop__cautions + .shop__hint {

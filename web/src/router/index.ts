@@ -12,6 +12,8 @@ import AdminIngredients from '@/views/admin/AdminIngredients.vue';
 import AdminLayout from '@/views/admin/AdminLayout.vue';
 import AdminRecipes from '@/views/admin/AdminRecipes.vue';
 import AdminTaxonomy from '@/views/admin/AdminTaxonomy.vue';
+import IdeaDetail from '@/views/admin/ideas/IdeaDetail.vue';
+import IdeasList from '@/views/admin/ideas/IdeasList.vue';
 import ChallengesView from '@/views/challenges/ChallengesView.vue';
 import ChallengeView from '@/views/challenges/ChallengeView.vue';
 import NotFoundView from '@/views/errors/NotFoundView.vue';
@@ -91,6 +93,9 @@ const router = createRouter({
             beforeEnter: adminGuards,
             children: [
                 { path: '', redirect: '/admin/recipes' },
+                // the only admin pages that work on a phone (≤ 900 px)
+                { path: 'ideas', component: IdeasList, meta: { title: 'Pomysły' } },
+                { path: 'ideas/:id(\\d+)', component: IdeaDetail, props: true },
                 { path: 'recipes', component: AdminRecipes },
                 { path: 'ingredients', component: AdminIngredients },
                 { path: 'ingredients/new', component: AdminIngredientEdit },

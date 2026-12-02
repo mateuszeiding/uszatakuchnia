@@ -36,6 +36,8 @@ var models = []any{
 
 	&entities.GlossaryTerm{},
 
+	&entities.Idea{},
+
 	&entities.Image{},
 	&entities.Photo{},
 }
@@ -58,6 +60,7 @@ var migrateLock sync.Mutex
 
 // devResetTables lists every app table, retired ones included, so a reset leaves no leftovers.
 var devResetTables = []string{
+	"ideas",
 	"glossary_terms",
 	"challenge_ingredients",
 	"challenges",
