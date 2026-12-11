@@ -5,7 +5,6 @@ import { ref } from 'vue';
 import { confirmAction } from '@/composables/useConfirm';
 import { clearNoteBackups, flushNoteBackups } from '@/data/api/ideas/notesBackup';
 
-// "Zaloguj" only on desktop: the admin works on desktop.
 const { isAuthenticated, isLoading, loginWithRedirect, logout } = useAuth0();
 const leaving = ref(false);
 
@@ -98,9 +97,6 @@ function onAuth() {
     }
     .footer__inner {
         padding: 24px 20px 32px;
-    }
-    .footer__auth {
-        display: none;
     }
 }
 </style>

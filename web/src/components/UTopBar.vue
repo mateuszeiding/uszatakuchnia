@@ -109,7 +109,7 @@ function toggleTheme() {
                     </span>
                 </button>
 
-                <!-- the admin works on desktop: "Panel" on desktop only; "Zaloguj" is in the footer -->
+                <!-- "Panel" on desktop only; "Zaloguj" is in the footer on every screen size -->
                 <template v-if="isOwner">
                     <RouterLink
                         to="/admin"
