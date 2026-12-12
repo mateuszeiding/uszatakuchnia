@@ -8,6 +8,7 @@ import {
     sourceRows,
     sourcesPayload,
     sourceStartTime,
+    sourceView,
     validateSources,
 } from '../sources';
 
@@ -46,6 +47,10 @@ describe('źródła — minuta filmu', () => {
         ['https://www.youtube.com/watch?v=abc&t=0', null],
         ['https://www.youtube.com/watch?v=abc&start=12', null],
         ['https://example.com/?at=12', null],
+        ['https://www.kwestiasmaku.com/przepis?t=1700000000', null],
+        ['https://blog.example.com/x?t=754', null],
+        ['https://www.tiktok.com/@kucharz/video/123#t=95', '1:35'],
+        ['https://www.instagram.com/reel/abc?t=12', '0:12'],
         [null, null],
     ])('%s → %s', (url, t) => {
         expect(sourceStartTime(url)).toBe(t);
@@ -89,5 +94,41 @@ describe('źródła — formularz', () => {
             { name: 'Kenji', url: 'https://youtu.be/x', note: 'ciasto' },
         ]);
         expect(new Set(rows.map((r) => r.id)).size).toBe(3);
+    });
+});
+
+describe('źródła — widok na stronie', () => {
+    it('link http(s): rodzaj, domena, minuta, tekst dla czytnika', () => {
+        expect(
+            sourceView({
+                name: 'Kenji',
+                url: ' https://www.youtube.com/watch?v=a&t=754 ',
+                note: null,
+            })
+        ).toEqual({
+            name: 'Kenji',
+            url: 'https://www.youtube.com/watch?v=a&t=754',
+            note: null,
+            kind: 'yt',
+            domain: 'youtube.com',
+            start: '12:34',
+            srText: 'film na YouTube (otwiera się w nowej karcie)',
+        });
+    });
+
+    it.each([
+        'javascript:alert(1)',
+        'data:text/html,x',
+        'www.example.com',
+        'ftp://example.com',
+        '',
+    ])('adres %s spoza http(s) → źródło bez linku', (url) => {
+        expect(sourceView({ name: 'X', url, note: 'n' })).toMatchObject({
+            url: null,
+            kind: 'none',
+            domain: '',
+            start: null,
+            srText: 'bez linku',
+        });
     });
 });

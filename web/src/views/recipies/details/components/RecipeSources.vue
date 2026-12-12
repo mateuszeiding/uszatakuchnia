@@ -3,30 +3,14 @@ import { computed } from 'vue';
 
 import SourceKindIcon from '@/components/SourceKindIcon.vue';
 import type { IRecipeSource } from '@/data/dtos/recipe/RecipeDto';
-import {
-    SOURCE_KIND_LABEL,
-    sourceDomain,
-    sourceKind,
-    sourceStartTime,
-} from '@/shared/utils/sources';
+import { sourceView } from '@/shared/utils/sources';
 
 // "Na podstawie": under the steps. A row with a link is a link as a whole (new tab); hover and focus colour
-// the name only, nothing moves. The kind icon and the domain come from the URL.
+// the name only, nothing moves. The kind icon and the domain come from the URL. A row whose address
+// isn't http(s) is shown without a link (sourceView).
 const props = defineProps<{ sources: IRecipeSource[] }>();
 
-const rows = computed(() =>
-    props.sources.map((s, i) => {
-        const kind = sourceKind(s.url);
-        return {
-            key: i,
-            ...s,
-            kind,
-            domain: sourceDomain(s.url),
-            start: sourceStartTime(s.url),
-            srText: SOURCE_KIND_LABEL[kind] + (s.url ? ' (otwiera się w nowej karcie)' : ''),
-        };
-    })
-);
+const rows = computed(() => props.sources.map((s, i) => ({ key: i, ...sourceView(s) })));
 </script>
 
 <template>

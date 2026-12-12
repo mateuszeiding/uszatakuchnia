@@ -47,10 +47,13 @@ function parseT(v: string): number | null {
 
 /**
  * Start time of a video link, as "m:ss" (or "h:mm:ss" from an hour): `?t=` / `&t=` in the query or
- * `#t=` in the fragment (YouTube takes both). null when there is none or it is 0.
+ * `#t=` in the fragment (YouTube takes both). Only for video links (YouTube, Instagram / TikTok): on other
+ * pages `t=` is often a timestamp or a cache-buster. null when there is none or it is 0.
  */
 export function sourceStartTime(url: string | null | undefined): string | null {
     if (!url) return null;
+    const kind = sourceKind(url);
+    if (kind !== 'yt' && kind !== 'short') return null;
     const m = url.match(/[?&#]t=([0-9hms]+)/i);
     if (!m) return null;
     const s = parseT(m[1]!.toLowerCase());
@@ -123,4 +126,31 @@ export function validateSources(rows: ISourceRow[]): Record<string, string> {
             errs[`${f}.note`] = `„Co stąd jest” może mieć najwyżej ${MAX_SOURCE_NOTE_LEN} znaków`;
     });
     return errs;
+}
+
+// ─── Page ────────────────────────────────────────────────────────────
+
+export interface ISourceView extends IRecipeSource {
+    kind: SourceKind;
+    domain: string;
+    start: string | null;
+    /** Kind for screen readers, plus "(otwiera się w nowej karcie)" for a link. */
+    srText: string;
+}
+
+/**
+ * A source as the page shows it. An address that isn't http(s) (a row inserted around the API, e.g. by
+ * restore-recipe or by hand) is shown as a source without a link: no href, no domain, the "no link" icon.
+ */
+export function sourceView(s: IRecipeSource): ISourceView {
+    const url = s.url && isValidSourceUrl(s.url) ? s.url.trim() : null;
+    const kind = sourceKind(url);
+    return {
+        ...s,
+        url,
+        kind,
+        domain: sourceDomain(url),
+        start: sourceStartTime(url),
+        srText: SOURCE_KIND_LABEL[kind] + (url ? ' (otwiera się w nowej karcie)' : ''),
+    };
 }
