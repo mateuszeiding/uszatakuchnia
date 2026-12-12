@@ -8,7 +8,7 @@
 // Target database: the -to flag, or DB_DATABASE_URL without it.
 //
 // What it does (in one transaction): inserts or overwrites the `recipes` row (same id); deletes
-// the recipe's steps, ingredients, substitutes, tags, equipment and photo link and inserts them from
+// the recipe's steps, ingredients, substitutes, tags, equipment, sources and photo link and inserts them from
 // the backup; adds the photo (`photos`) if it's missing. Other recipes stay untouched. Columns are
 // matched by name, so a backup taken before a schema change works too (new columns get NULL).
 // Ingredients, units, tags and equipment must exist in the target database; if any is missing,
@@ -40,6 +40,7 @@ var childTables = []string{
 	"recipe_ingredient_substitutes",
 	"recipe_taxonomy",
 	"recipe_equipment",
+	"recipe_sources",
 	"recipe_photos",
 }
 
