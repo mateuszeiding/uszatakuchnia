@@ -12,6 +12,7 @@ import PortionFields from './components/PortionFields.vue';
 import PortionWeightField from './components/PortionWeightField.vue';
 import SourcesEditor from './components/SourcesEditor.vue';
 import StepsEditor from './components/StepsEditor.vue';
+import StrainedNotice from './components/StrainedNotice.vue';
 import TaxonomyField from './components/TaxonomyField.vue';
 import TimeField from './components/TimeField.vue';
 import TipMove from './components/TipMove.vue';
@@ -29,6 +30,7 @@ import {
     validate,
 } from './recipeForm';
 import { formRefContext, overusedKeys, refRows } from './stepRefsForm';
+import { useRawWeight } from './useRawWeight';
 
 import CautionsEditor from '@/components/CautionsEditor.vue';
 import UFieldError from '@/components/form/UFieldError.vue';
@@ -69,6 +71,8 @@ const loading = ref(true);
 const recipeId = ref<number | null>(props.id ? Number(props.id) : null);
 const isNew = computed(() => recipeId.value == null);
 const form = ref<IRecipeForm>(newForm());
+// raw ingredients from the API: the portion weight hint and the "niemiarodajne" notice under Składniki
+const raw = useRawWeight(() => form.value.ingGroups.flatMap((g) => g.items));
 const saved = ref(JSON.stringify(form.value));
 const status = ref<RecipeStatus>('draft');
 const lastSaved = ref<Date | null>(null);
@@ -469,7 +473,7 @@ const prepSummary = computed(() => {
                         v-model="form.portionWeight"
                         :portion="form.portion"
                         :servings="form.servings"
-                        :ingredients="form.ingGroups.flatMap((g) => g.items)"
+                        :raw="raw"
                         :units="units"
                         :error="errors.portionWeight"
                     />
@@ -503,6 +507,10 @@ const prepSummary = computed(() => {
                         :current-id="recipeId"
                         :step-texts="stepTexts"
                         @add-new="(name, item) => (addIng = { name, item })"
+                    />
+                    <StrainedNotice
+                        v-if="raw?.unreliable"
+                        :pct="raw.strainedKcalPct"
                     />
                 </FormSection>
 

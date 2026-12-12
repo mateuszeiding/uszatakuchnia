@@ -112,6 +112,8 @@ type UpsertIngredientRequest struct {
 	UnitId       *uint   `json:"unitId"`
 	Note         *string `json:"note"`
 	Optional     bool    `json:"optional"`
+	// How much of the row we eat, in % (0–100); nil = 100. Macros and the portion weight hint only.
+	EatenPct *int `json:"eatenPct"`
 	// Link to the recipe for this ingredient; nil = none.
 	LinkedRecipeId *uint `json:"linkedRecipeId"`
 	// Substitutes in order; nil / [] = none.

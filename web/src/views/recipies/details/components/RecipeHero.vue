@@ -62,7 +62,7 @@ const prep = computed(() => prepRows(props.recipe?.steps ?? []));
 const mode = computed(() => (props.recipe ? effectiveMode(props.recipe) : 'servings'));
 const kcal = computed(() => {
     const n = props.nutrition !== undefined ? props.nutrition : props.recipe?.nutrition;
-    if (!props.recipe) return null;
+    if (!props.recipe || n?.unreliable) return null;
     // per piece of the chosen size / form; a form without pieces has no "per piece"
     if (mode.value === 'form' && !portionOf(props.recipe).form?.pieces) return null;
     const k = pieceMacroFactor(props.recipe, props.size ?? null);

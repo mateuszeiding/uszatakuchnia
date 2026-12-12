@@ -51,13 +51,21 @@ export interface IRawWeightLine {
     quantity: string | null;
     unitId: number | null;
     optional: boolean;
+    /** How much of the row we eat, in % (100 = all, 0 = strained). */
+    eatenPct: number;
+}
+
+export interface IRawWeight {
+    grams: { min: number; max: number } | null;
+    missing: string[];
+    /** Strained rows' share of the raw kcal, in %. */
+    strainedKcalPct: number;
+    /** Over the threshold: the recipe page will show "niemiarodajne". */
+    unreliable: boolean;
 }
 
 /** Raw ingredients in grams (same conversions as the macros); rows that don't convert by name. Owner only. */
 export const fetchRawWeight = (ingredients: IRawWeightLine[]) =>
-    API.Client.post<{ grams: { min: number; max: number } | null; missing: string[] }>(
-        'recipes/raw-weight',
-        { ingredients }
-    );
+    API.Client.post<IRawWeight>('recipes/raw-weight', { ingredients });
 
 export const deleteRecipe = (id: number) => API.Client.delete<{ deleted: number }>(`recipes/${id}`);

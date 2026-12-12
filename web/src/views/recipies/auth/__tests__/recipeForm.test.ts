@@ -217,3 +217,20 @@ describe('źródła w formularzu', () => {
         expect(Object.keys(v.sources)).toEqual(['sources[0].name', 'sources[1].url']);
     });
 });
+
+describe('ile zjadamy w formularzu', () => {
+    it('round trip: odcedzany i część zostają, nowy wiersz = całość', () => {
+        const r = new RecipeDto({
+            name: 'x',
+            ingredients: [
+                { sortOrder: 1, key: 'a', ingredientId: 1, ingredientName: 'Kości', eatenPct: 0 },
+                { sortOrder: 2, key: 'b', ingredientId: 2, ingredientName: 'Olej', eatenPct: 15 },
+                { sortOrder: 3, key: 'c', ingredientId: 3, ingredientName: 'Sos sojowy' },
+            ],
+        } as unknown as Partial<RecipeDto>);
+        const f = fromRecipe(r);
+        expect(f.ingGroups[0]!.items.map((i) => i.eatenPct)).toEqual([0, 15, 100]);
+        expect(toRequest(f, 'draft').ingredients.map((i) => i.eatenPct)).toEqual([0, 15, 100]);
+        expect(newForm().ingGroups[0]!.items[0]!.eatenPct).toBe(100);
+    });
+});

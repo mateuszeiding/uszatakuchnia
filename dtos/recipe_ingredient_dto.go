@@ -16,6 +16,8 @@ type RecipeIngredientDto struct {
 	Unit     *string `json:"unit,omitempty"` // unit name (dictionary form); the frontend inflects it
 	Note     *string `json:"note,omitempty"`
 	Optional bool    `json:"optional"`
+	// How much of the row we eat, in % (100 all, 0 strained, 1–99 a part); substitutes inherit it.
+	EatenPct int `json:"eatenPct"`
 
 	Allergens []string `json:"allergens"`
 

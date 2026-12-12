@@ -32,6 +32,28 @@ type RecipeNutrition struct {
 	Missing    []string            `json:"missing"` // skipped entirely (no macros or no conversion)
 	// Counted in the sums but missing a value: nutrient → ingredient names ("bez: tofu naturalne").
 	Incomplete map[string][]string `json:"incomplete"`
+
+	// Rows left out because they are strained (eaten_pct = 0), in recipe order, with their raw kcal.
+	Strained []StrainedLine `json:"strained,omitempty"`
+	// Rows counted in part (eaten_pct 1–99).
+	Partial []PartialLine `json:"partial,omitempty"`
+	// Average kcal per serving before eaten_pct: of all rows with data, and of the strained ones. Shares add
+	// up like PerPortion, so the frontend can apply the threshold to a variant with substitutes too.
+	KcalRaw      float64 `json:"kcalRaw,omitempty"`
+	KcalStrained float64 `json:"kcalStrained,omitempty"`
+	// Most of the raw kcal is strained (services.IsUnreliable): the page shows no numbers. Recipe totals only.
+	Unreliable bool `json:"unreliable,omitempty"`
+}
+
+type StrainedLine struct {
+	Name string `json:"name"`
+	// Average raw kcal per serving; 0 when the ingredient has no data.
+	Kcal float64 `json:"kcal"`
+}
+
+type PartialLine struct {
+	Name string `json:"name"`
+	Pct  int    `json:"pct"`
 }
 
 // Value returns a string, not []byte: pgx sends a []byte parameter as bytea, which a

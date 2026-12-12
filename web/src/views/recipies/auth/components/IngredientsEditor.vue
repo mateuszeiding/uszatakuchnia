@@ -10,6 +10,7 @@ import {
     uid,
 } from '../recipeForm';
 
+import EatenPicker from './EatenPicker.vue';
 import GroupShell from './GroupShell.vue';
 import IngAutosuggest from './IngAutosuggest.vue';
 import RecipeLinkPicker from './RecipeLinkPicker.vue';
@@ -18,12 +19,14 @@ import SubstitutePicker from './SubstitutePicker.vue';
 
 import BookIcon from '@/components/BookIcon.vue';
 import UFieldError from '@/components/form/UFieldError.vue';
+import SieveIcon from '@/components/SieveIcon.vue';
 import SwapIcon from '@/components/SwapIcon.vue';
 import { confirmAction } from '@/composables/useConfirm';
 import { useListDnd } from '@/composables/useListDnd';
 import type { IngredientDto } from '@/data/dtos/ingredients/IngredientDto';
 import type { RecipeBaseDto } from '@/data/dtos/recipe/RecipeDto';
 import type { IUnit } from '@/data/dtos/taxonomy/DictionariesDto';
+import { EATEN_ALL, EATEN_STRAINED, eatenChip } from '@/shared/utils/eaten';
 import { parseQty, unitLabel } from '@/shared/utils/quantity';
 import { stepRefs } from '@/shared/utils/stepRefs';
 
@@ -135,6 +138,7 @@ function unlink(it: IIngItem) {
 }
 const togglePicker = (it: IIngItem) => {
     subPicking.value = null;
+    eatPicking.value = null;
     picking.value = picking.value === it.id ? null : it.id;
 };
 
@@ -146,6 +150,7 @@ async function focusSubBtn(it: IIngItem) {
 }
 const toggleSubPicker = (it: IIngItem) => {
     picking.value = null;
+    eatPicking.value = null;
     subPicking.value = subPicking.value === it.id ? null : it.id;
 };
 function closeSubPicker(it: IIngItem) {
@@ -161,6 +166,39 @@ function removeSub(it: IIngItem, s: ISubItem) {
     focusSubBtn(it);
 }
 const subLabel = (s: ISubItem) => (s.mix ? `pół na pół z: ${s.name}` : s.name);
+
+// "Zjadamy…": how much of the row we eat (EatenPicker); ≠ 100 shows a chip under the row.
+const eatPicking = ref<number | null>(null);
+
+async function focusEatBtn(it: IIngItem) {
+    await nextTick();
+    document.getElementById(`eat-btn-${it.id}`)?.focus();
+}
+const toggleEatPicker = (it: IIngItem) => {
+    picking.value = null;
+    subPicking.value = null;
+    eatPicking.value = eatPicking.value === it.id ? null : it.id;
+};
+function closeEatPicker(it: IIngItem) {
+    eatPicking.value = null;
+    focusEatBtn(it);
+}
+function resetEaten(it: IIngItem) {
+    it.eatenPct = EATEN_ALL;
+    focusEatBtn(it);
+}
+/** Rows the "whole group" shortcut sets: picked from the database (an empty trailing row doesn't count). */
+const groupRows = (g: IGroup<IIngItem>) => g.items.filter((i) => i.ingredientId > 0);
+/** The shortcut needs a named group with more than this row. */
+function eatGroup(g: IGroup<IIngItem>) {
+    const label = g.label.trim();
+    const count = groupRows(g).length;
+    return label && count > 1 ? { label, count } : null;
+}
+function strainGroup(g: IGroup<IIngItem>, it: IIngItem) {
+    for (const i of groupRows(g)) i.eatenPct = EATEN_STRAINED;
+    closeEatPicker(it);
+}
 </script>
 
 <template>
@@ -319,9 +357,23 @@ const subLabel = (s: ISubItem) => (s.mix ? `pół na pół z: ${s.name}` : s.nam
                         <BookIcon :size="13" />
                         Przepis…
                     </button>
+                    <button
+                        :id="`eat-btn-${it.id}`"
+                        type="button"
+                        class="ing-row__link-btn ing-row__eat-btn"
+                        :class="{ 'is-open': eatPicking === it.id, 'is-set': it.eatenPct !== 100 }"
+                        aria-haspopup="dialog"
+                        :aria-expanded="eatPicking === it.id"
+                        :disabled="!it.ingredientId"
+                        :title="it.ingredientId ? undefined : 'Najpierw wybierz składnik'"
+                        @click="toggleEatPicker(it)"
+                    >
+                        <SieveIcon />
+                        Zjadamy…
+                    </button>
                 </div>
                 <div
-                    v-if="it.substitutes.length || it.linked"
+                    v-if="it.substitutes.length || it.linked || eatenChip(it.eatenPct)"
                     class="ing-row__lines"
                 >
                     <template v-if="it.substitutes.length">
@@ -401,7 +453,47 @@ const subLabel = (s: ISubItem) => (s.mix ? `pół na pół z: ${s.name}` : s.nam
                             </button>
                         </div>
                     </template>
+                    <template v-if="eatenChip(it.eatenPct)">
+                        <span class="ing-row__line-label">Do wartości odżywczych:</span>
+                        <div class="ing-row__line">
+                            <span class="ing-row__chip">
+                                <SieveIcon :size="12" />
+                                <span class="ing-row__chip-title">
+                                    {{ eatenChip(it.eatenPct) }}
+                                </span>
+                                <button
+                                    type="button"
+                                    class="ing-row__chip-x"
+                                    :aria-label="`Wliczaj „${it.name}” w całości`"
+                                    @click="resetEaten(it)"
+                                >
+                                    <svg
+                                        width="11"
+                                        height="11"
+                                        viewBox="0 0 11 11"
+                                        aria-hidden="true"
+                                    >
+                                        <path
+                                            d="M2 2l7 7M9 2L2 9"
+                                            stroke="currentColor"
+                                            stroke-width="1.5"
+                                            stroke-linecap="round"
+                                        />
+                                    </svg>
+                                </button>
+                            </span>
+                        </div>
+                    </template>
                 </div>
+                <EatenPicker
+                    v-if="eatPicking === it.id"
+                    :id="`eat-${it.id}`"
+                    v-model:pct="it.eatenPct"
+                    :trigger-id="`eat-btn-${it.id}`"
+                    :group="eatGroup(g)"
+                    @group="strainGroup(g, it)"
+                    @close="closeEatPicker(it)"
+                />
                 <SubstitutePicker
                     v-if="subPicking === it.id"
                     :id="`sp-${it.id}`"
@@ -493,7 +585,7 @@ const subLabel = (s: ISubItem) => (s.mix ? `pół na pół z: ${s.name}` : s.nam
 }
 .ing-row__extra {
     display: grid;
-    grid-template-columns: 216px minmax(0, 1fr) auto auto 30px;
+    grid-template-columns: 216px minmax(0, 1fr) auto auto auto;
     gap: 8px;
     align-items: center;
     padding-left: 28px;
@@ -543,10 +635,20 @@ const subLabel = (s: ISubItem) => (s.mix ? `pół na pół z: ${s.name}` : s.nam
     color: var(--accent);
     border-color: var(--accent);
 }
+.ing-row__link-btn.ing-row__eat-btn {
+    grid-column: 5;
+}
+.ing-row__eat-btn.is-set {
+    color: var(--accent);
+}
+.ing-row__eat-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
 .ing-row__lines {
     padding-left: 28px;
     display: grid;
-    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-columns: minmax(96px, max-content) minmax(0, 1fr);
     gap: 8px;
     align-items: center;
 }

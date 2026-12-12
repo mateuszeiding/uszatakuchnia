@@ -78,8 +78,9 @@ func MapRecipeBaseToDto(e entities.RecipeBase) dtos.RecipeBaseDto {
 	}
 }
 
+// recipeKcal is nil for an unreliable recipe too: the list card then shows no "~kcal".
 func recipeKcal(n *entities.RecipeNutrition) *entities.SumRange {
-	if n == nil {
+	if n == nil || n.Unreliable {
 		return nil
 	}
 	if k, ok := n.PerPortion["kcal"]; ok {

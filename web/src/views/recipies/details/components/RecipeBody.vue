@@ -17,6 +17,7 @@ import { usePortion } from '@/composables/usePortion';
 import { showToast } from '@/composables/useToast';
 import type { RecipeDto } from '@/data/dtos/recipe/RecipeDto';
 import type { IDictionaries } from '@/data/dtos/taxonomy/DictionariesDto';
+import { wholeNames } from '@/shared/utils/eaten';
 import { uncheckedText } from '@/shared/utils/progress';
 import type { IRefContext } from '@/shared/utils/stepRefs';
 import { activeSubs, swapSummary, variantNutrition } from '@/shared/utils/substitutes';
@@ -65,6 +66,8 @@ const refCtx = computed<IRefContext>(() => ({
     subs: progress.value.subs,
     terms: props.recipe.terms,
 }));
+// rows counted whole in the chosen variant ("niemiarodajne": what does count)
+const whole = computed(() => wholeNames(props.recipe.ingredients, progress.value.subs));
 const swapNote = computed(() =>
     subsActive.value ? swapSummary(props.recipe.ingredients, progress.value.subs) : ''
 );
@@ -133,6 +136,8 @@ const swapNote = computed(() =>
                 :recipe="recipe"
                 :size="size"
                 :swap-note="swapNote"
+                :dish="recipe.taxonomy.dish"
+                :whole="whole"
                 @restore="clearSubs"
             />
         </div>

@@ -39,6 +39,8 @@ export class RecipeIngredientDto {
     unit: string | null = null;
     note: string | null = null;
     optional: boolean = false;
+    /** How much of the row we eat, in % (100 all, 0 strained, 1–99 a part); substitutes inherit it. */
+    eatenPct: number = 100;
     allergens: string[] = [];
     /** Store aisle (ingredient type), for the shopping list. */
     ingredientType: { code: string; label: string } = { code: 'OTHER', label: 'inne' };

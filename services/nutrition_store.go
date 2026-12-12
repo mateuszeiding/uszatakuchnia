@@ -83,20 +83,7 @@ func RecomputeRecipes(tx *gorm.DB, recipeIDs ...uint) error {
 	for _, r := range recipes {
 		lines := make([]NutritionLine, 0, len(r.Ingredients))
 		for _, it := range r.Ingredients {
-			raw := ""
-			if it.Quantity != nil {
-				raw = *it.Quantity
-			}
-			qty, ok := ParseQuantity(raw)
-			if !ok {
-				qty = Quantity{Empty: true}
-			}
-			l := NutritionLine{IngredientID: it.IngredientID, Qty: qty, UnitID: it.UnitID, Optional: it.Optional}
-			if it.Unit != nil {
-				l.UnitName = it.Unit.Name
-				l.NoQty = it.Unit.NoQty
-			}
-			lines = append(lines, l)
+			lines = append(lines, nutritionLineOf(it))
 		}
 		n := ix.Compute(lines, r.NutritionDivisor())
 		if err := tx.Model(&entities.Recipe{}).Where("id = ?", r.ID).Update("nutrition", n).Error; err != nil {

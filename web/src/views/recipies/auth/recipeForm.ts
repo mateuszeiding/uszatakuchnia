@@ -50,6 +50,8 @@ export interface IIngItem {
     unitId: number | null;
     note: string;
     optional: boolean;
+    /** How much of it we eat, in %: 100 all, 0 strained, 1–99 a part (macros and the weight hint only). */
+    eatenPct: number;
     linked: ILinkedRef | null;
     /** Substitutes ("zamiast" or "pół na pół") in the order added. */
     substitutes: ISubItem[];
@@ -122,6 +124,7 @@ export const blankIng = (): IIngItem => ({
     unitId: null,
     note: '',
     optional: false,
+    eatenPct: 100,
     linked: null,
     substitutes: [],
 });
@@ -206,6 +209,7 @@ export function fromRecipe(r: RecipeDto): IRecipeForm {
             unitId: i.unitId,
             note: i.note ?? '',
             optional: i.optional,
+            eatenPct: i.eatenPct ?? 100,
             linked: i.linkedRecipe
                 ? {
                       id: i.linkedRecipe.id,
@@ -306,6 +310,7 @@ export function toRequest(f: IRecipeForm, status: RecipeStatus): IUpsertRecipeRe
                     unitId: i.unitId,
                     note: orNull(i.note),
                     optional: i.optional,
+                    eatenPct: i.eatenPct,
                     linkedRecipeId: i.linked?.id ?? null,
                     // a substitute equal to the main ingredient (the row's ingredient was changed): skipped
                     substitutes: i.substitutes

@@ -22,6 +22,15 @@ export interface IRecipeNutrition {
     missing: string[];
     /** Counted, but missing a value → "bez: tofu naturalne". Absent in the old cache. */
     incomplete?: Partial<Record<NutrientKey, string[]>>;
+    /** Strained rows (eaten 0%), left out, with their raw kcal per serving (average). Absent = none. */
+    strained?: { name: string; kcal: number }[];
+    /** Rows counted in part (eaten 1–99%). */
+    partial?: { name: string; pct: number }[];
+    /** Average kcal per serving before the eaten share: all rows with data / strained ones (threshold). */
+    kcalRaw?: number;
+    kcalStrained?: number;
+    /** Most of the raw kcal is strained: the page shows no numbers (services.IsUnreliable). */
+    unreliable?: boolean;
 }
 
 /** '100g' = ingredient data (kcal step 1, g step 0.1) · 'recipe' = computed (kcal step 10 / 5 below 100, g step 1 / 0.5 below 10). */
@@ -89,3 +98,10 @@ export function energySplit(
         carbs: Math.round((e.carbs / sum) * 100),
     };
 }
+
+/** services.UnreliableShare: above this share of raw kcal in strained rows the macros are "niemiarodajne". */
+export const UNRELIABLE_SHARE = 0.5;
+
+/** services.IsUnreliable — the API decides for the recipe; this one is for a variant with substitutes. */
+export const isUnreliable = (kcalRaw: number, kcalStrained: number) =>
+    kcalRaw > 0 && kcalStrained / kcalRaw > UNRELIABLE_SHARE;

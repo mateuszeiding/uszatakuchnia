@@ -1,8 +1,12 @@
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, ref } from 'vue';
 
+import NutritionStrainedNote from './NutritionStrainedNote.vue';
+import NutritionUnreliable from './NutritionUnreliable.vue';
+
 import MacroValue from '@/components/MacroValue.vue';
 import SwapIcon from '@/components/SwapIcon.vue';
+import type { ITaxonomyValue } from '@/data/dtos/taxonomy/DictionariesDto';
 import {
     avg,
     energySplit,
@@ -38,8 +42,15 @@ const props = defineProps<{
     size?: SizeChoice | null;
     /** "wieprzowina mielona zamiast: wołowina" when substitutes are chosen; '' = the recipe as is. */
     swapNote?: string;
+    /** Dish types: where the fat of strained rows goes ("do wywaru" for a soup). */
+    dish?: ITaxonomyValue[];
+    /** Rows counted whole, for the "niemiarodajne" state. */
+    whole?: string[];
 }>();
 const emit = defineEmits<{ restore: [] }>();
+
+// Most of the raw kcal is strained: no numbers, only why (NutritionUnreliable).
+const unreliable = computed(() => !!props.nutrition.unreliable);
 
 const mode = computed(() => (props.recipe ? effectiveMode(props.recipe) : 'servings'));
 const factor = computed(() =>
@@ -162,11 +173,22 @@ onBeforeUnmount(() => mq.removeEventListener('change', onMq));
             >
                 <span class="nutri__title">
                     Wartości odżywcze
-                    <span class="badge-attr nutri__badge">orientacyjnie</span>
+                    <span
+                        v-if="!unreliable"
+                        class="badge-attr nutri__badge"
+                    >
+                        orientacyjnie
+                    </span>
                 </span>
                 <span class="nutri__toggle-side">
                     <span
-                        v-if="!open && kcalAvg"
+                        v-if="!open && unreliable"
+                        class="nutri__peek nutri__peek--unrel"
+                    >
+                        niemiarodajne — większość jest odcedzana
+                    </span>
+                    <span
+                        v-else-if="!open && kcalAvg"
                         class="nutri__peek"
                     >
                         <span class="nutri__peek-num">~{{ kcalAvg }}</span>
@@ -199,7 +221,12 @@ onBeforeUnmount(() => mq.removeEventListener('change', onMq));
                 class="nutri__title"
             >
                 Wartości odżywcze
-                <span class="badge-attr nutri__badge">orientacyjnie</span>
+                <span
+                    v-if="!unreliable"
+                    class="badge-attr nutri__badge"
+                >
+                    orientacyjnie
+                </span>
             </span>
         </h2>
 
@@ -208,7 +235,28 @@ onBeforeUnmount(() => mq.removeEventListener('change', onMq));
             id="makro-b"
             class="nutri__body"
         >
-            <div class="nutri__cols">
+            <template v-if="unreliable">
+                <!-- the cooked weight stays (decision of 01.12), the numbers go -->
+                <div
+                    v-if="weight"
+                    class="nutri__per-head"
+                >
+                    <span class="nutri__label">{{ labels.per }}</span>
+                    <span class="nutri__weight">
+                        {{ perUnit === 'forma' ? '' : `1 ${perUnit} ` }}
+                        <b class="nutri__weight-num">≈ {{ fmtWeight(weight.per) }}</b>
+                    </span>
+                </div>
+                <NutritionUnreliable
+                    :nutrition="nutrition"
+                    :dish="dish"
+                    :whole="whole ?? []"
+                />
+            </template>
+            <div
+                v-else
+                class="nutri__cols"
+            >
                 <div class="nutri__col">
                     <!-- the weight shows also when kcal is missing (an ingredient without energy data) -->
                     <div v-if="kcal || weight">
@@ -335,8 +383,13 @@ onBeforeUnmount(() => mq.removeEventListener('change', onMq));
                 </div>
             </div>
 
+            <NutritionStrainedNote
+                v-if="!unreliable"
+                :nutrition="nutrition"
+                :dish="dish"
+            />
             <p
-                v-if="weight"
+                v-if="weight && !unreliable"
                 class="nutri__weight-note"
             >
                 Waga gotowego dania, orientacyjnie — nałóż tyle, żeby wartości się zgadzały.
@@ -358,7 +411,7 @@ onBeforeUnmount(() => mq.removeEventListener('change', onMq));
                 </span>
             </p>
             <p
-                v-if="nutrition.missing.length || hasIncomplete"
+                v-if="!unreliable && (nutrition.missing.length || hasIncomplete)"
                 class="nutri__missing"
             >
                 <template v-if="nutrition.missing.length">
@@ -375,7 +428,10 @@ onBeforeUnmount(() => mq.removeEventListener('change', onMq));
                     więc ona może być zaniżona.
                 </span>
             </p>
-            <p class="nutri__note">
+            <p
+                v-if="!unreliable"
+                class="nutri__note"
+            >
                 Wartości orientacyjne, wyliczone ze składników. Produkty różnych marek się różnią —
                 stąd zakres. {{ labels.note }}
             </p>
@@ -438,6 +494,10 @@ onBeforeUnmount(() => mq.removeEventListener('change', onMq));
 .nutri__peek {
     white-space: nowrap;
     font-size: 12px;
+}
+.nutri__peek--unrel {
+    white-space: normal;
+    font-size: 13px;
 }
 .nutri__peek-num {
     font-family: var(--font-mono);

@@ -14,6 +14,7 @@ import type {
     IRecipeSubstitute,
     RecipeIngredientDto,
 } from '@/data/dtos/recipe/RecipeIngredientDto';
+import { eatenTag } from '@/shared/utils/eaten';
 import { optionName } from '@/shared/utils/substitutes';
 
 // After checking, only the quantity and name are struck through, so the note stays readable.
@@ -37,6 +38,8 @@ const link = computed(() => publicLink(props.ing));
 const hasSubs = computed(() => props.ing.substitutes.length > 0);
 const swapped = computed(() => props.sub ?? null);
 const name = computed(() => optionName(props.ing, swapped.value));
+// "(odcedzany)" / "(wchłania się ok. 15%)"; a substitute inherits the row's setting
+const eaten = computed(() => eatenTag(props.ing.eatenPct));
 
 const narrow = useNarrow();
 const open = ref(false);
@@ -106,7 +109,13 @@ async function close() {
                     v-if="ing.optional"
                     class="ing-item__opt"
                 >
-                    (opcjonalnie)
+                    {{ ' (opcjonalnie)' }}
+                </em>
+                <em
+                    v-if="eaten"
+                    class="ing-item__opt"
+                >
+                    {{ ` ${eaten}` }}
                 </em>
                 <span
                     v-if="swapped"

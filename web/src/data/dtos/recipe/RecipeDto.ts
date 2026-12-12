@@ -153,6 +153,8 @@ export interface IUpsertRecipeRequest {
         unitId?: number | null;
         note?: string | null;
         optional: boolean;
+        /** How much of the row we eat, in % (0–100); missing = 100. */
+        eatenPct: number;
         linkedRecipeId?: number | null;
         substitutes: { ingredientId: number; mix: boolean }[];
     }[];

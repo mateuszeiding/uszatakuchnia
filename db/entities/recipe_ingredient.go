@@ -21,6 +21,11 @@ type RecipeIngredient struct {
 	Note     *string `gorm:"type:varchar(255)"`
 	Optional bool    `gorm:"not null;default:false"`
 
+	// How much of the row we eat, in %: 100 = all, 0 = strained (bones, bay leaf), 1–99 = a part (deep-frying oil).
+	// Only the macros and the portion weight hint read it; the shopping list and allergens ignore it. A pointer,
+	// because GORM leaves a zero value of a field with a default out of the INSERT and the row would get 100.
+	EatenPct *int16 `gorm:"type:smallint;not null;default:100;check:chk_recing_eaten_pct,eaten_pct BETWEEN 0 AND 100"`
+
 	// Deleting the linked recipe clears the link.
 	LinkedRecipeID *uint   `gorm:"index:ix_recing_linked_recipe"`
 	LinkedRecipe   *Recipe `gorm:"foreignKey:LinkedRecipeID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL"`
@@ -32,3 +37,11 @@ type RecipeIngredient struct {
 }
 
 func (RecipeIngredient) TableName() string { return "recipe_ingredients" }
+
+// Eaten is EatenPct with the column default for a row not saved yet.
+func (r RecipeIngredient) Eaten() int {
+	if r.EatenPct == nil {
+		return 100
+	}
+	return int(*r.EatenPct)
+}
