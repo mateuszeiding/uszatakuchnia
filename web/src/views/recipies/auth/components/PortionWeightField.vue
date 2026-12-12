@@ -1,11 +1,10 @@
 <script lang="ts" setup>
-import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
+import { computed, useId } from 'vue';
 
 import type { IPortionForm } from '../portionForm';
-import type { IIngItem } from '../recipeForm';
 
 import UFieldError from '@/components/form/UFieldError.vue';
-import { fetchRawWeight } from '@/data/api/recipe/fetch';
+import type { IRawWeight } from '@/data/api/recipe/fetch';
 import type { IUnit } from '@/data/dtos/taxonomy/DictionariesDto';
 import { fmtWeight, rawPerField } from '@/shared/utils/portionWeight';
 
@@ -15,7 +14,8 @@ const weight = defineModel<string>({ required: true });
 const props = defineProps<{
     portion: IPortionForm;
     servings: string;
-    ingredients: IIngItem[];
+    /** The raw ingredients (useRawWeight, in the form); null = no hint. */
+    raw: IRawWeight | null;
     units: IUnit[];
     error?: string;
 }>();
@@ -41,43 +41,8 @@ const after = computed(() =>
           : ''
 );
 
-// The hint follows the ingredient rows (debounced); a failed request just hides it.
-const raw = ref<{ grams: { min: number; max: number } | null; missing: string[] } | null>(null);
-const lines = computed(() =>
-    props.ingredients
-        .filter((i) => i.ingredientId > 0)
-        .map((i) => ({
-            ingredientId: i.ingredientId,
-            quantity: i.qty.trim() || null,
-            unitId: i.unitId,
-            optional: i.optional,
-        }))
-);
-let timer: ReturnType<typeof setTimeout> | undefined;
-let seq = 0;
-watch(
-    () => JSON.stringify(lines.value),
-    () => {
-        // an edit makes the shown estimate and any answer still on the way stale ("Użyj" must not copy it)
-        clearTimeout(timer);
-        const mine = ++seq;
-        raw.value = null;
-        timer = setTimeout(async () => {
-            if (!lines.value.length) return;
-            try {
-                const res = await fetchRawWeight(lines.value);
-                if (mine === seq) raw.value = res;
-            } catch {
-                if (mine === seq) raw.value = null;
-            }
-        }, 600);
-    },
-    { immediate: true }
-);
-onBeforeUnmount(() => clearTimeout(timer));
-
 const rawG = computed(() =>
-    rawPerField(raw.value?.grams ?? null, mode.value, Number.parseInt(props.servings, 10) || 0)
+    rawPerField(props.raw?.grams ?? null, mode.value, Number.parseInt(props.servings, 10) || 0)
 );
 const rawText = computed(() => {
     if (!rawG.value) return '';

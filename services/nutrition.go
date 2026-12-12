@@ -161,14 +161,35 @@ type NutritionLine struct {
 	UnitName     string
 	NoQty        bool // "do smaku" (to taste) unit
 	Optional     bool
+	// How much of the row we eat, in %; nil = 100. 0 = strained (left out of the sums), 1–99 = a part.
+	EatenPct *int
 }
 
-// Compute returns per-serving macros as a sum of ranges (min×min, max×max). Skips optional, "to taste" and quantity-less rows;
-// rows without macros or a conversion go to Missing, and rows counted without some values go to Incomplete.
-// Nil when nothing could be computed.
+// Eaten is the row's eaten share in % (100 when not set).
+func (l NutritionLine) Eaten() int {
+	if l.EatenPct == nil {
+		return 100
+	}
+	return *l.EatenPct
+}
+
+// UnreliableShare: above this share of raw kcal in strained rows, the recipe's macros are "niemiarodajne"
+// (the fat and gelatine that go into the broth depend on the cooking). The frontend mirrors it (nutrition.ts).
+const UnreliableShare = 0.5
+
+// IsUnreliable: strained kcal / raw kcal > UnreliableShare (both averages of the ranges, rows with data only).
+func IsUnreliable(kcalRaw, kcalStrained float64) bool {
+	return kcalRaw > 0 && kcalStrained/kcalRaw > UnreliableShare
+}
+
+// Compute returns per-serving macros as a sum of ranges (min×min, max×max), each row × its eaten share. Skips
+// optional, "to taste" and quantity-less rows; rows without macros or a conversion go to Missing, and rows counted
+// without some values go to Incomplete. Strained rows go to Strained instead (never to Missing). Nil when nothing
+// could be computed and the recipe isn't unreliable either.
 func (ix *NutritionIndex) Compute(lines []NutritionLine, servings int) *entities.RecipeNutrition {
 	n, _, contributed := ix.accumulate(lines, servings)
-	if !contributed {
+	n.Unreliable = IsUnreliable(n.KcalRaw, n.KcalStrained)
+	if !contributed && !n.Unreliable {
 		return nil
 	}
 	return n
@@ -177,7 +198,7 @@ func (ix *NutritionIndex) Compute(lines []NutritionLine, servings int) *entities
 // LineNutrition is a row's (or a "half and half" pair's) share of the per-serving macros, in the same format as Compute.
 // The shares of all rows add up to Compute (the frontend computes the chosen variant's macros from them).
 // A row without macros / conversion: empty PerPortion and its name in Missing. Nil when the row doesn't count
-// (optional, to taste, no quantity).
+// (optional, to taste, no quantity — unless it is strained: then it is listed in Strained).
 func (ix *NutritionIndex) LineNutrition(lines []NutritionLine, servings int) *entities.RecipeNutrition {
 	n, counted, _ := ix.accumulate(lines, servings)
 	if !counted {
@@ -186,24 +207,49 @@ func (ix *NutritionIndex) LineNutrition(lines []NutritionLine, servings int) *en
 	return n
 }
 
-// accumulate is the shared summing for Compute and LineNutrition. counted: some row counts (included or
-// skipped for missing data); contributed: some row added something.
+// accumulate is the shared summing for Compute and LineNutrition. counted: some row counts (included, skipped
+// for missing data, or strained); contributed: some row added something.
 func (ix *NutritionIndex) accumulate(lines []NutritionLine, servings int) (n *entities.RecipeNutrition, counted, contributed bool) {
+	if servings < 1 {
+		servings = 1
+	}
 	sum := map[string]*entities.SumRange{}
 	missing := []string{}
 	seenMissing := map[string]bool{}
 	incomplete := map[string][]string{}
 	seenIncomplete := map[[2]string]bool{} // [value, name]
+	var strained []entities.StrainedLine
+	var partial []entities.PartialLine
+	var kcalRaw, kcalStrained float64
 
 	for _, l := range lines {
-		if l.Optional || l.NoQty || l.Qty.Empty {
+		if l.Optional {
+			continue
+		}
+		eaten := l.Eaten()
+		name := ix.Names[l.IngredientID]
+		grams, okGrams := ix.GramsPerUnit(l.IngredientID, l.UnitID, l.UnitName)
+		macros := ix.ResolveMacros(l.IngredientID)
+		hasData := !l.NoQty && !l.Qty.Empty && okGrams && len(macros) > 0
+		gMin, gMax := l.Qty.Min*grams.Min, l.Qty.Max*grams.Upper()
+		// average raw kcal per serving, for the threshold and the "largest strained" list
+		rawKcal := 0.0
+		if k, ok := macros["kcal"]; ok && hasData {
+			rawKcal = (gMin*k.Min + gMax*k.Upper()) / 200 / float64(servings)
+		}
+
+		if eaten <= 0 {
+			counted = true
+			strained = append(strained, entities.StrainedLine{Name: name, Kcal: rawKcal})
+			kcalRaw += rawKcal
+			kcalStrained += rawKcal
+			continue
+		}
+		if l.NoQty || l.Qty.Empty {
 			continue
 		}
 		counted = true
-		grams, okGrams := ix.GramsPerUnit(l.IngredientID, l.UnitID, l.UnitName)
-		macros := ix.ResolveMacros(l.IngredientID)
-		name := ix.Names[l.IngredientID]
-		if !okGrams || len(macros) == 0 {
+		if !hasData {
 			if !seenMissing[name] {
 				seenMissing[name] = true
 				missing = append(missing, name)
@@ -211,6 +257,12 @@ func (ix *NutritionIndex) accumulate(lines []NutritionLine, servings int) (n *en
 			continue
 		}
 		contributed = true
+		kcalRaw += rawKcal
+		share := 1.0
+		if eaten < 100 {
+			share = float64(eaten) / 100
+			partial = append(partial, entities.PartialLine{Name: name, Pct: eaten})
+		}
 		for _, k := range entities.NutrientKeys {
 			if _, ok := macros[k]; ok || seenIncomplete[[2]string{k, name}] {
 				continue
@@ -218,26 +270,25 @@ func (ix *NutritionIndex) accumulate(lines []NutritionLine, servings int) (n *en
 			seenIncomplete[[2]string{k, name}] = true
 			incomplete[k] = append(incomplete[k], name)
 		}
-		gMin, gMax := l.Qty.Min*grams.Min, l.Qty.Max*grams.Upper()
 		for k, v := range macros {
 			s := sum[k]
 			if s == nil {
 				s = &entities.SumRange{}
 				sum[k] = s
 			}
-			s.Min += gMin * v.Min / 100
-			s.Max += gMax * v.Upper() / 100
+			s.Min += gMin * v.Min / 100 * share
+			s.Max += gMax * v.Upper() / 100 * share
 		}
 	}
 
-	if servings < 1 {
-		servings = 1
-	}
 	per := map[string]entities.SumRange{}
 	for k, s := range sum {
 		per[k] = entities.SumRange{Min: s.Min / float64(servings), Max: s.Max / float64(servings)}
 	}
-	return &entities.RecipeNutrition{PerPortion: per, Missing: missing, Incomplete: incomplete}, counted, contributed
+	return &entities.RecipeNutrition{
+		PerPortion: per, Missing: missing, Incomplete: incomplete,
+		Strained: strained, Partial: partial, KcalRaw: kcalRaw, KcalStrained: kcalStrained,
+	}, counted, contributed
 }
 
 // Half returns the same row with half the quantity ("half and half").

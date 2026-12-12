@@ -74,7 +74,7 @@ func nutritionLineOf(it entities.RecipeIngredient) NutritionLine {
 	if !ok {
 		qty = Quantity{Empty: true}
 	}
-	l := NutritionLine{IngredientID: it.IngredientID, Qty: qty, UnitID: it.UnitID, Optional: it.Optional}
+	l := NutritionLine{IngredientID: it.IngredientID, Qty: qty, UnitID: it.UnitID, Optional: it.Optional, EatenPct: eatenOf(it)}
 	if it.Unit != nil {
 		l.UnitName = it.Unit.Name
 		l.NoQty = it.Unit.NoQty
@@ -130,4 +130,10 @@ func IngredientUsage(tx *gorm.DB) (map[uint]int, error) {
 		out[r.IngredientID] = r.N
 	}
 	return out, nil
+}
+
+// eatenOf: the row's eaten share for NutritionLine (nil for a row not saved yet = 100).
+func eatenOf(it entities.RecipeIngredient) *int {
+	e := it.Eaten()
+	return &e
 }

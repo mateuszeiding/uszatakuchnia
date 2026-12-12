@@ -73,6 +73,9 @@ func ValidateRecipe(tx *gorm.DB, req dtos.UpsertRecipeRequest, selfID uint) ([]d
 				add(f+".quantity", fmt.Sprintf("Jednostka „%s” nie przyjmuje ilości", u.Name))
 			}
 		}
+		if it.EatenPct != nil && (*it.EatenPct < 0 || *it.EatenPct > 100) {
+			add(f+".eatenPct", "Podaj, ile procent zjadamy: od 0 do 100")
+		}
 	}
 
 	// Recipe links: not to itself, only to existing recipes.
@@ -260,7 +263,7 @@ func ReplaceRecipeChildren(tx *gorm.DB, recipeID uint, req dtos.UpsertRecipeRequ
 		item := entities.RecipeIngredient{
 			RecipeID: recipeID, SortOrder: i + 1, Key: keys[i], Section: it.Section,
 			IngredientID: it.IngredientId, Quantity: qty, UnitID: it.UnitId, Note: it.Note,
-			Optional: it.Optional, LinkedRecipeID: it.LinkedRecipeId,
+			Optional: it.Optional, LinkedRecipeID: it.LinkedRecipeId, EatenPct: eatenPctOf(it.EatenPct),
 		}
 		if err := tx.Omit("Substitutes").Create(&item).Error; err != nil {
 			return err
@@ -313,4 +316,13 @@ func CleanHints(in []string) []string {
 		}
 	}
 	return out
+}
+
+// eatenPctOf: the request's eaten share for the row (missing = 100, as the column default; validated to 0–100).
+func eatenPctOf(p *int) *int16 {
+	v := int16(100)
+	if p != nil {
+		v = int16(*p)
+	}
+	return &v
 }

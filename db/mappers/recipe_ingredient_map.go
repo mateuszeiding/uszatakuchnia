@@ -21,6 +21,7 @@ func MapRecipeIngredientToDto(e entities.RecipeIngredient) dtos.RecipeIngredient
 		Unit:           unit,
 		Note:           e.Note,
 		Optional:       e.Optional,
+		EatenPct:       e.Eaten(),
 		Allergens:      mapIngredientAllergenCodes(e.Ingredient.Allergens),
 		IngredientType: dtos.IngredientTypeRefDto{Code: e.Ingredient.Type.Code, Label: e.Ingredient.Type.Name},
 		SkipShopping:   e.Ingredient.SkipShopping,

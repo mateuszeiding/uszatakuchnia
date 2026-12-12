@@ -7,7 +7,12 @@ import type {
     IRecipeSubstitute,
     RecipeIngredientDto,
 } from '@/data/dtos/recipe/RecipeIngredientDto';
-import type { IRecipeNutrition, NutrientKey, SumRange } from '@/shared/utils/nutrition';
+import {
+    type IRecipeNutrition,
+    isUnreliable,
+    type NutrientKey,
+    type SumRange,
+} from '@/shared/utils/nutrition';
 
 export type SubsMap = Record<number, ISubChoice>;
 
@@ -88,11 +93,19 @@ export function variantNutrition(
     const per: Partial<Record<NutrientKey, SumRange>> = {};
     const missing: string[] = [];
     const incomplete: Partial<Record<NutrientKey, string[]>> = {};
+    const strained: NonNullable<IRecipeNutrition['strained']> = [];
+    const partial: NonNullable<IRecipeNutrition['partial']> = [];
+    let kcalRaw = 0;
+    let kcalStrained = 0;
     let contributed = false;
     for (const ing of items) {
         const sub = active.get(ing.sortOrder);
         const n = sub ? sub.nutrition : ing.nutrition;
         if (!n) continue;
+        strained.push(...(n.strained ?? []));
+        partial.push(...(n.partial ?? []));
+        kcalRaw += n.kcalRaw ?? 0;
+        kcalStrained += n.kcalStrained ?? 0;
         for (const name of n.missing) if (!missing.includes(name)) missing.push(name);
         for (const [k, names] of Object.entries(n.incomplete ?? {}) as [NutrientKey, string[]][]) {
             const list = (incomplete[k] ??= []);
@@ -105,7 +118,19 @@ export function variantNutrition(
             s.max += v.max;
         }
     }
-    return contributed ? { perPortion: per, missing, incomplete } : null;
+    const unreliable = isUnreliable(kcalRaw, kcalStrained);
+    return contributed || unreliable
+        ? {
+              perPortion: per,
+              missing,
+              incomplete,
+              strained,
+              partial,
+              kcalRaw,
+              kcalStrained,
+              unreliable,
+          }
+        : null;
 }
 
 /** "wieprzowina mielona zamiast wołowiny", for the sentence in the macro card. */
