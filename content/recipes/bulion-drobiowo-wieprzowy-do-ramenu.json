@@ -1,0 +1,72 @@
+{
+  "name": "Bulion drobiowo-wieprzowy do ramenu",
+  "servings": 3,
+  "timeMin": 270,
+  "timeMax": 300,
+  "difficulty": 2,
+  "status": "draft",
+  "cautions": [],
+  "taxonomy": {
+    "base": ["drób", "mięso"],
+    "cuisine": ["azjatycka"],
+    "dish": ["zupa"]
+  },
+  "equipment": [
+    { "name": "Garnek", "spec": "ok. 4 l" },
+    { "name": "Sito" },
+    { "name": "Termometr kuchenny", "optional": true }
+  ],
+  "ingredients": [
+    { "ingredient": "Korpusy z kurczaka", "quantity": "500", "unit": "g" },
+    { "ingredient": "Łapki kurze", "quantity": "165", "unit": "g", "optional": true },
+    {
+      "ingredient": "Golonka wieprzowa (przednia)",
+      "quantity": "1",
+      "unit": "sztuka",
+      "substitutes": [{ "ingredient": "Kości wieprzowe (szpikowe)" }]
+    },
+    { "ingredient": "Słonina", "quantity": "35", "unit": "g" },
+    { "ingredient": "Cebula", "quantity": "1/3", "unit": "sztuka" },
+    { "ingredient": "Marchew", "quantity": "1/3", "unit": "sztuka" },
+    { "ingredient": "Czosnek", "quantity": "1", "unit": "ząbek" },
+    { "ingredient": "Imbir", "quantity": "8", "unit": "g" },
+    { "ingredient": "Kapusta pekińska", "quantity": "400", "unit": "g", "note": "ok. 1/4–1/2 główki" },
+    { "ingredient": "Por", "quantity": "1/2", "unit": "sztuka" },
+    { "ingredient": "Krewetki suszone", "quantity": "8", "unit": "g", "optional": true },
+    { "ingredient": "Woda", "quantity": "2", "unit": "l" }
+  ],
+  "steps": [
+    { "stepNo": 1, "section": "Przygotowanie mięsa", "text": "Jeśli dajesz łapki, obetnij im pazury i wytnij ciemne miejsca.", "hints": [] },
+    { "stepNo": 2, "section": "Przygotowanie mięsa", "text": "Zdejmij z golonki skórę i przetnij golonkę na pół.", "hints": [] },
+    {
+      "stepNo": 3,
+      "section": "Przygotowanie mięsa",
+      "text": "Zagotuj wodę w garnku i wrzuć korpusy, łapki i golonkę. Gotuj ok. 5 minut od ponownego zagotowania i cały czas zbieraj szumowiny. Potem odcedź i opłucz wszystko pod zimną wodą.",
+      "hints": ["Krew i zanieczyszczenia z mięsa zmętniłyby bulion."]
+    },
+    {
+      "stepNo": 4,
+      "section": "Gotowanie",
+      "text": "Do czystego garnka włóż golonkę, na nią korpusy, a na wierzch łapki. Dorzuć cebulę i marchew w dużych kawałkach, czosnek, imbir w plastrach, kapustę, pora i słoninę.",
+      "hints": []
+    },
+    {
+      "stepNo": 5,
+      "section": "Gotowanie",
+      "text": "Zalej wodą, dodaj krewetki i powoli doprowadź do wrzenia. Po obgotowaniu szumowin powinno być już niewiele, ale jeśli się pojawią, zbierz je.",
+      "hints": []
+    },
+    {
+      "stepNo": 6,
+      "section": "Gotowanie",
+      "text": "Zmniejsz ogień i gotuj 4 godziny tuż poniżej wrzenia, ok. 93°C. Nie dopuść już do wrzenia.",
+      "hints": ["Wrzenie miesza tłuszcz i drobinki z bulionem, przez co robi się mętny."]
+    },
+    {
+      "stepNo": 7,
+      "section": "Cedzenie",
+      "text": "Przelewaj bulion chochlą przez sito, nie ruszając osadu z dna.",
+      "hints": ["Dzięki temu bulion zostaje klarowny."]
+    }
+  ]
+}

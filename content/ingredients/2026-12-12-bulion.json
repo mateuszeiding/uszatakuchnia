@@ -1,0 +1,100 @@
+[
+  {
+    "name": "Korpusy z kurczaka",
+    "typeCode": "MEAT",
+    "allergens": [],
+    "nutrition": {
+      "kcal": { "min": 120, "max": 200 },
+      "protein": { "min": 12, "max": 17 },
+      "fat": { "min": 7, "max": 15 },
+      "carbs": { "min": 0, "max": null },
+      "fiber": { "min": 0, "max": null }
+    },
+    "conversions": [{ "unit": "sztuka", "gramsMin": 250, "gramsMax": 400 }]
+  },
+  {
+    "name": "Łapki kurze",
+    "typeCode": "MEAT",
+    "allergens": [],
+    "nutrition": {
+      "kcal": { "min": 200, "max": 230 },
+      "protein": { "min": 18, "max": 20 },
+      "fat": { "min": 13, "max": 16 },
+      "carbs": { "min": 0, "max": 0.2 },
+      "fiber": { "min": 0, "max": null }
+    },
+    "conversions": []
+  },
+  {
+    "name": "Golonka wieprzowa (przednia)",
+    "typeCode": "MEAT",
+    "allergens": [],
+    "nutrition": {
+      "kcal": { "min": 200, "max": 260 },
+      "protein": { "min": 16, "max": 19 },
+      "fat": { "min": 15, "max": 20 },
+      "carbs": { "min": 0, "max": null },
+      "fiber": { "min": 0, "max": null }
+    },
+    "conversions": [{ "unit": "sztuka", "gramsMin": 800, "gramsMax": 1200 }]
+  },
+  {
+    "name": "Kości wieprzowe (szpikowe)",
+    "typeCode": "MEAT",
+    "allergens": [],
+    "nutrition": {},
+    "conversions": []
+  },
+  {
+    "name": "Słonina",
+    "typeCode": "FAT",
+    "allergens": [],
+    "nutrition": {
+      "kcal": { "min": 750, "max": 815 },
+      "protein": { "min": 2, "max": 4 },
+      "fat": { "min": 80, "max": 89 },
+      "carbs": { "min": 0, "max": null },
+      "fiber": { "min": 0, "max": null }
+    },
+    "conversions": []
+  },
+  {
+    "name": "Kapusta pekińska",
+    "typeCode": "VEGETABLE",
+    "allergens": [],
+    "nutrition": {
+      "kcal": { "min": 13, "max": 16 },
+      "protein": { "min": 1.2, "max": 1.5 },
+      "fat": { "min": 0.2, "max": null },
+      "carbs": { "min": 2.2, "max": 3.2 },
+      "fiber": { "min": 1, "max": 1.2 }
+    },
+    "conversions": [{ "unit": "sztuka", "gramsMin": 800, "gramsMax": 1500 }]
+  },
+  {
+    "name": "Por",
+    "typeCode": "VEGETABLE",
+    "allergens": [],
+    "nutrition": {
+      "kcal": { "min": 31, "max": 61 },
+      "protein": { "min": 1.5, "max": 2.2 },
+      "fat": { "min": 0.3, "max": null },
+      "carbs": { "min": 7, "max": 14 },
+      "fiber": { "min": 1.8, "max": 3 }
+    },
+    "conversions": [{ "unit": "sztuka", "gramsMin": 200, "gramsMax": 300 }]
+  },
+  {
+    "name": "Krewetki suszone",
+    "typeCode": "FISH",
+    "allergens": ["crustaceans"],
+    "nutrition": {
+      "kcal": { "min": 260, "max": 300 },
+      "protein": { "min": 55, "max": 62 },
+      "fat": { "min": 2.5, "max": 4 },
+      "carbs": { "min": 0, "max": 2.5 },
+      "fiber": { "min": 0, "max": null }
+    },
+    "conversions": [{ "unit": "łyżka", "gramsMin": 8, "gramsMax": 10 }]
+  }
+]
