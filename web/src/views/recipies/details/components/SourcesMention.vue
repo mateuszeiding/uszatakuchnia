@@ -1,11 +1,18 @@
 <script lang="ts" setup>
-import type { IRecipeSource } from '@/data/dtos/recipe/RecipeDto';
+import { computed } from 'vue';
 
-// Hero: one line under the tagline, before the meta line. Leads to the "Na podstawie" list under the steps.
-defineProps<{ sources: IRecipeSource[] }>();
+import type { IRecipeSource } from '@/data/dtos/recipe/RecipeDto';
+import { sourceMention } from '@/shared/utils/sources';
+
+// Hero: a "label + value" row like "Alergeny", under the tagline, before the meta line. Based-on sources take
+// precedence ("NA PODSTAWIE  Kenji… · + 2 inspiracje ↓"); the value leads to the sources under the steps.
+// The name truncates, the inspiration count never does. Hover colours the name only, nothing moves.
+const props = defineProps<{ sources: IRecipeSource[] }>();
+
+const m = computed(() => sourceMention(props.sources));
 
 function toList(e: MouseEvent) {
-    const el = document.getElementById('na-podstawie');
+    const el = document.getElementById('zrodla');
     if (!el) return;
     e.preventDefault();
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -14,20 +21,28 @@ function toList(e: MouseEvent) {
 </script>
 
 <template>
-    <p
-        v-if="sources.length"
+    <div
+        v-if="m"
         class="src-mention"
     >
+        <span class="src-mention__label">{{ m.label }}</span>
         <a
-            href="#na-podstawie"
+            href="#zrodla"
             class="src-mention__link"
             @click="toList"
         >
-            <template v-if="sources.length === 1">
-                <span class="src-mention__lead">Na podstawie:</span>
-                <span class="src-mention__name">{{ sources[0]!.name }}</span>
-            </template>
-            <span v-else>Na podstawie {{ sources.length }} źródeł</span>
+            <span
+                class="src-mention__main"
+                :class="{ 'is-strong': m.strong }"
+            >
+                {{ m.main }}
+            </span>
+            <span
+                v-if="m.extra"
+                class="src-mention__extra"
+            >
+                · {{ m.extra }}
+            </span>
             <span
                 class="src-mention__arrow"
                 aria-hidden="true"
@@ -35,48 +50,78 @@ function toList(e: MouseEvent) {
                 ↓
             </span>
         </a>
-    </p>
+    </div>
 </template>
 
 <style scoped>
 .src-mention {
     display: flex;
+    align-items: baseline;
+    gap: 14px;
     min-width: 0;
-    margin: 12px 0 0;
-    font-size: 14px;
-    line-height: 1.5;
+    margin-top: 18px;
+}
+.src-mention__label {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
     color: var(--ink-muted);
 }
 .src-mention__link {
     display: inline-flex;
+    align-items: baseline;
     gap: 6px;
     min-width: 0;
     max-width: 100%;
-    color: var(--ink-muted);
-    text-decoration: underline;
-    text-decoration-color: var(--rule-strong);
-    text-underline-offset: 3px;
+    font-size: 15px;
+    line-height: 1.5;
+    text-decoration: none;
+    border-radius: var(--r-sm);
 }
-.src-mention__lead,
-.src-mention__arrow {
-    flex-shrink: 0;
+.src-mention__link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 }
-.src-mention__name {
+.src-mention__main {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-weight: 500;
     color: var(--ink-dim);
+    text-decoration: underline;
+    text-decoration-color: var(--rule-strong);
+    text-underline-offset: 3px;
+    transition:
+        color 120ms,
+        text-decoration-color 120ms;
+}
+.src-mention__main.is-strong {
+    font-weight: 600;
+    color: var(--ink);
+}
+.src-mention__extra,
+.src-mention__arrow {
+    flex-shrink: 0;
+    white-space: nowrap;
+    color: var(--ink-muted);
+}
+.src-mention__extra {
     font-weight: 500;
 }
 @media (hover: hover) {
-    .src-mention__link:hover {
-        color: var(--ink);
+    .src-mention__link:hover .src-mention__main {
+        color: var(--accent);
+        text-decoration-color: var(--accent);
     }
 }
 
 @media (max-width: 900px) {
     .src-mention {
-        margin-top: 10px;
+        gap: 10px;
+        margin-top: 14px;
     }
 }
 </style>

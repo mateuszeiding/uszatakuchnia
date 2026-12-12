@@ -111,7 +111,7 @@ export interface IRecipeForm {
     equipment: IEquipItem[];
     /** "Don't mess this up" notes; empty rows are skipped on save. */
     cautions: ICautionRow[];
-    /** "Na podstawie"; blank rows are skipped on save. */
+    /** Sources; blank rows are skipped on save. */
     sources: ISourceRow[];
 }
 

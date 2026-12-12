@@ -69,11 +69,16 @@ export interface IRecipeEquipment {
     optional: boolean;
 }
 
-/** One "Na podstawie" entry; the kind (YouTube, web, ...) comes from the URL (shared/utils/sources). */
+/** "Na podstawie" (practically the same recipe) or "Inspiracja" (an idea taken; the recipe is our own). */
+export type SourceRelation = 'based_on' | 'inspiration';
+
+/** One source entry; the kind (YouTube, web, ...) comes from the URL (shared/utils/sources). */
 export interface IRecipeSource {
     name: string;
     url: string | null;
     note: string | null;
+    /** Missing = 'based_on' (as in the API). */
+    relation?: SourceRelation;
 }
 
 export class RecipeDto extends RecipeBaseDto {
@@ -89,7 +94,7 @@ export class RecipeDto extends RecipeBaseDto {
     steps: RecipeStepDto[] = [];
     ingredients: RecipeIngredientDto[] = [];
     equipment: IRecipeEquipment[] = [];
-    /** "Na podstawie" list in the author's order. */
+    /** Sources ("Na podstawie" / "Inspiracja") in the author's order. */
     sources: IRecipeSource[] = [];
     /** Glossary terms marked in the steps and hints. */
     terms: ITerm[] = [];

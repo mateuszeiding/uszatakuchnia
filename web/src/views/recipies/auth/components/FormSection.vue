@@ -28,10 +28,10 @@ defineProps<{
             </span>
         </div>
         <p
-            v-if="hint"
+            v-if="hint || $slots.hint"
             class="form-section__hint"
         >
-            {{ hint }}
+            <slot name="hint">{{ hint }}</slot>
         </p>
         <UFieldError
             v-if="error"

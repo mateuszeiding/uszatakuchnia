@@ -1,4 +1,6 @@
-import type { IRecipeSource } from '@/data/dtos/recipe/RecipeDto';
+import { pluralPL } from './quantity';
+
+import type { IRecipeSource, SourceRelation } from '@/data/dtos/recipe/RecipeDto';
 
 /** Limits of a source (characters), same as in the API (services/sources.go). */
 export const MAX_SOURCE_NAME_LEN = 200;
@@ -75,18 +77,81 @@ export function isValidSourceUrl(raw: string): boolean {
     }
 }
 
+// ─── Relation: "Na podstawie" / "Inspiracja" ─────────────────────────
+
+export const relationOf = (s: { relation?: SourceRelation | null }): SourceRelation =>
+    s.relation === 'inspiration' ? 'inspiration' : 'based_on';
+
+/** Group heading under the steps (and the header label for inspirations only). */
+export const inspirationTitle = (n: number) => (n === 1 ? 'Inspiracja' : 'Inspiracje');
+
+/** Sources split by relation, each group in the author's order. */
+export function sourceGroups<T extends { relation?: SourceRelation | null }>(
+    list: T[]
+): { basedOn: T[]; inspiration: T[] } {
+    return {
+        basedOn: list.filter((s) => relationOf(s) === 'based_on'),
+        inspiration: list.filter((s) => relationOf(s) === 'inspiration'),
+    };
+}
+
+export interface ISourceMention {
+    /** "Na podstawie" / "Inspiracja" / "Inspiracje". */
+    label: string;
+    /** The name of the only source of that relation, or "{n} źródeł|źródła". */
+    main: string;
+    /** true = based on something: the value is stronger (--ink 600) than for inspirations only. */
+    strong: boolean;
+    /** "+ {n} inspiracja|inspiracje|inspiracji" next to a based-on value; never truncated. */
+    extra: string | null;
+}
+
+/**
+ * The header row (and the form preview): based-on sources take precedence, inspirations are added as a count.
+ * After "Na podstawie" the count is always genitive ("3 źródeł"); after "Inspiracje" it agrees ("3 źródła").
+ * null = no sources, nothing to show.
+ */
+export function sourceMention(
+    list: Pick<IRecipeSource, 'name' | 'relation'>[]
+): ISourceMention | null {
+    const { basedOn, inspiration } = sourceGroups(list);
+    const nb = basedOn.length;
+    const ni = inspiration.length;
+    if (nb)
+        return {
+            label: 'Na podstawie',
+            main: nb === 1 ? basedOn[0]!.name : `${nb} źródeł`,
+            strong: true,
+            extra: ni ? `+ ${ni} ${pluralPL(ni, 'inspiracja', 'inspiracje', 'inspiracji')}` : null,
+        };
+    if (ni)
+        return {
+            label: inspirationTitle(ni),
+            main:
+                ni === 1
+                    ? inspiration[0]!.name
+                    : `${ni} ${pluralPL(ni, 'źródło', 'źródła', 'źródeł')}`,
+            strong: false,
+            extra: null,
+        };
+    return null;
+}
+
 // ─── Form ────────────────────────────────────────────────────────────
 
 export interface ISourceRow {
     id: number;
+    relation: SourceRelation;
     name: string;
     url: string;
     note: string;
 }
 
 let seq = 0;
+/** A form row; a new one is "Na podstawie". */
 export const blankSource = (s?: Partial<IRecipeSource>): ISourceRow => ({
     id: ++seq,
+    relation: relationOf(s ?? {}),
     name: s?.name ?? '',
     url: s?.url ?? '',
     note: s?.note ?? '',
@@ -105,6 +170,7 @@ export const sourcesPayload = (rows: ISourceRow[]): IRecipeSource[] =>
             name: r.name.trim(),
             url: r.url.trim() || null,
             note: r.note.trim() || null,
+            relation: r.relation,
         }));
 
 /** Field errors keyed `sources[i].name` / `.url` / `.note` (i = row index, blank rows included, like the API). */
