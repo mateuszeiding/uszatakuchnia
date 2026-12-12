@@ -29,6 +29,7 @@ var models = []any{
 
 	&entities.Equipment{},
 	&entities.RecipeEquipment{},
+	&entities.RecipeSource{},
 
 	&entities.ChallengeFormat{},
 	&entities.Challenge{},
@@ -65,6 +66,7 @@ var devResetTables = []string{
 	"challenge_ingredients",
 	"challenges",
 	"challenge_formats",
+	"recipe_sources",
 	"recipe_equipment",
 	"equipment",
 	"recipe_taxonomy",

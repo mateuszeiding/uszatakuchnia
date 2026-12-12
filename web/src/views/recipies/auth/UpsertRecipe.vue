@@ -10,6 +10,7 @@ import IngredientsEditor from './components/IngredientsEditor.vue';
 import PhotoField from './components/PhotoField.vue';
 import PortionFields from './components/PortionFields.vue';
 import PortionWeightField from './components/PortionWeightField.vue';
+import SourcesEditor from './components/SourcesEditor.vue';
 import StepsEditor from './components/StepsEditor.vue';
 import TaxonomyField from './components/TaxonomyField.vue';
 import TimeField from './components/TimeField.vue';
@@ -139,10 +140,15 @@ const stepsOverused = computed(() => overusedKeys(form.value));
 const stepTexts = computed(() => form.value.stepGroups.flatMap((g) => g.items.map((s) => s.text)));
 const errors = computed<FormErrors>(() => {
     if (showErrors.value === 'full') return validation.value.errors;
-    if (showErrors.value === 'draft' && validation.value.errors.name)
-        return { name: validation.value.errors.name };
+    if (showErrors.value === 'draft') return draftErrors.value;
     return {};
 });
+// A draft needs a name and valid data: sources with a link but no name or a bad address block it too.
+const draftErrors = computed<FormErrors>(() => {
+    const { name, sources } = validation.value.errors;
+    return { ...(name && { name }), ...(sources && { sources }) };
+});
+const sourceErrors = computed(() => (showErrors.value ? validation.value.sources : {}));
 const rowErrors = computed(() => (showErrors.value ? validation.value.rows : {}));
 const errorCount = computed(() =>
     showErrors.value === 'full' ? Object.keys(validation.value.errors).length : 0
@@ -159,9 +165,10 @@ async function scrollToFirstError() {
     });
     setTimeout(
         () =>
-            el
-                .querySelector<HTMLElement>('input,textarea,select,button')
-                ?.focus({ preventScroll: true }),
+            (
+                el.querySelector<HTMLElement>('[aria-invalid="true"]') ??
+                el.querySelector<HTMLElement>('input,textarea,select,button')
+            )?.focus({ preventScroll: true }),
         350
     );
 }
@@ -202,7 +209,7 @@ async function submit(
 }
 
 function saveDraft() {
-    if (validation.value.errors.name) {
+    if (Object.keys(draftErrors.value).length) {
         showErrors.value = 'draft';
         scrollToFirstError();
         return;
@@ -215,7 +222,7 @@ function saveDraft() {
  * and opens the recipe page in a new tab; the form stays. A new recipe is created as a draft first.
  */
 async function preview() {
-    if (validation.value.errors.name) {
+    if (Object.keys(draftErrors.value).length) {
         showErrors.value = 'draft';
         scrollToFirstError();
         return;
@@ -532,6 +539,20 @@ const prepSummary = computed(() => {
                         :terms="knownTerms"
                         :missing-terms="stepsMissingTerms"
                         @term-created="addTerm"
+                    />
+                </FormSection>
+
+                <FormSection
+                    id="f-sources"
+                    n="06"
+                    title="Na podstawie"
+                    optional
+                    hint="Skąd jest przepis: film, blog, książka, program, osoba. Link do filmu może wskazywać minutę (…&t=754). Kolejność przeciąganiem."
+                    :error="errors.sources"
+                >
+                    <SourcesEditor
+                        v-model="form.sources"
+                        :errors="sourceErrors"
                     />
                 </FormSection>
             </div>

@@ -159,6 +159,7 @@ func RecipeGet(w http.ResponseWriter, r *http.Request) {
 		Preload("Taxonomy.Value.Axis").
 		Preload("Equipment", func(tx *gorm.DB) *gorm.DB { return tx.Order("sort_order") }).
 		Preload("Equipment.Equipment").
+		Preload("Sources", func(tx *gorm.DB) *gorm.DB { return tx.Order("sort_order") }).
 		Find(&entity, id).Error; err != nil {
 		resp.Error(w, http.StatusInternalServerError, err.Error())
 		return
