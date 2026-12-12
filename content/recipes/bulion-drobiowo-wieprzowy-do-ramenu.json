@@ -6,43 +6,139 @@
   "difficulty": 2,
   "status": "draft",
   "cautions": [],
+  "sources": [
+    {
+      "name": "Way of Ramen",
+      "url": "https://www.youtube.com/watch?v=ZxK75gWowZk",
+      "note": "metoda i proporcje"
+    }
+  ],
   "taxonomy": {
-    "base": ["drób", "mięso"],
-    "cuisine": ["azjatycka"],
-    "dish": ["zupa"]
+    "base": [
+      "drób",
+      "mięso"
+    ],
+    "cuisine": [
+      "azjatycka"
+    ],
+    "dish": [
+      "zupa"
+    ]
   },
   "equipment": [
-    { "name": "Garnek", "spec": "ok. 4 l" },
-    { "name": "Sito" },
-    { "name": "Termometr kuchenny", "optional": true }
+    {
+      "name": "Garnek",
+      "spec": "ok. 4 l"
+    },
+    {
+      "name": "Sito"
+    },
+    {
+      "name": "Termometr kuchenny",
+      "optional": true
+    }
   ],
   "ingredients": [
-    { "ingredient": "Korpusy z kurczaka", "quantity": "500", "unit": "g" },
-    { "ingredient": "Łapki kurze", "quantity": "165", "unit": "g", "optional": true },
+    {
+      "ingredient": "Korpusy z kurczaka",
+      "quantity": "500",
+      "unit": "g",
+      "eatenPct": 10
+    },
+    {
+      "ingredient": "Łapki kurze",
+      "quantity": "165",
+      "unit": "g",
+      "optional": true,
+      "eatenPct": 10
+    },
     {
       "ingredient": "Golonka wieprzowa (przednia)",
       "quantity": "1",
       "unit": "sztuka",
-      "substitutes": [{ "ingredient": "Kości wieprzowe (szpikowe)" }]
+      "substitutes": [
+        {
+          "ingredient": "Kości wieprzowe (szpikowe)"
+        }
+      ],
+      "eatenPct": 10
     },
-    { "ingredient": "Słonina", "quantity": "35", "unit": "g" },
-    { "ingredient": "Cebula", "quantity": "1/3", "unit": "sztuka" },
-    { "ingredient": "Marchew", "quantity": "1/3", "unit": "sztuka" },
-    { "ingredient": "Czosnek", "quantity": "1", "unit": "ząbek" },
-    { "ingredient": "Imbir", "quantity": "8", "unit": "g" },
-    { "ingredient": "Kapusta pekińska", "quantity": "400", "unit": "g", "note": "ok. 1/4–1/2 główki" },
-    { "ingredient": "Por", "quantity": "1/2", "unit": "sztuka" },
-    { "ingredient": "Krewetki suszone", "quantity": "8", "unit": "g", "optional": true },
-    { "ingredient": "Woda", "quantity": "2", "unit": "l" }
+    {
+      "ingredient": "Słonina",
+      "quantity": "35",
+      "unit": "g",
+      "eatenPct": 10
+    },
+    {
+      "ingredient": "Cebula",
+      "quantity": "1/3",
+      "unit": "sztuka",
+      "eatenPct": 0
+    },
+    {
+      "ingredient": "Marchew",
+      "quantity": "1/3",
+      "unit": "sztuka",
+      "eatenPct": 0
+    },
+    {
+      "ingredient": "Czosnek",
+      "quantity": "1",
+      "unit": "ząbek",
+      "eatenPct": 0
+    },
+    {
+      "ingredient": "Imbir",
+      "quantity": "8",
+      "unit": "g",
+      "eatenPct": 0
+    },
+    {
+      "ingredient": "Kapusta pekińska",
+      "quantity": "400",
+      "unit": "g",
+      "note": "ok. 1/4–1/2 główki",
+      "eatenPct": 0
+    },
+    {
+      "ingredient": "Por",
+      "quantity": "1/2",
+      "unit": "sztuka",
+      "eatenPct": 0
+    },
+    {
+      "ingredient": "Krewetki suszone",
+      "quantity": "8",
+      "unit": "g",
+      "optional": true,
+      "eatenPct": 0
+    },
+    {
+      "ingredient": "Woda",
+      "quantity": "2",
+      "unit": "l"
+    }
   ],
   "steps": [
-    { "stepNo": 1, "section": "Przygotowanie mięsa", "text": "Jeśli dajesz łapki, obetnij im pazury i wytnij ciemne miejsca.", "hints": [] },
-    { "stepNo": 2, "section": "Przygotowanie mięsa", "text": "Zdejmij z golonki skórę i przetnij golonkę na pół.", "hints": [] },
+    {
+      "stepNo": 1,
+      "section": "Przygotowanie mięsa",
+      "text": "Jeśli dajesz łapki, obetnij im pazury i wytnij ciemne miejsca.",
+      "hints": []
+    },
+    {
+      "stepNo": 2,
+      "section": "Przygotowanie mięsa",
+      "text": "Zdejmij z golonki skórę i przetnij golonkę na pół.",
+      "hints": []
+    },
     {
       "stepNo": 3,
       "section": "Przygotowanie mięsa",
       "text": "Zagotuj wodę w garnku i wrzuć korpusy, łapki i golonkę. Gotuj ok. 5 minut od ponownego zagotowania i cały czas zbieraj szumowiny. Potem odcedź i opłucz wszystko pod zimną wodą.",
-      "hints": ["Krew i zanieczyszczenia z mięsa zmętniłyby bulion."]
+      "hints": [
+        "Krew i zanieczyszczenia z mięsa zmętniłyby bulion."
+      ]
     },
     {
       "stepNo": 4,
@@ -60,13 +156,17 @@
       "stepNo": 6,
       "section": "Gotowanie",
       "text": "Zmniejsz ogień i gotuj 4 godziny tuż poniżej wrzenia, ok. 93°C. Nie dopuść już do wrzenia.",
-      "hints": ["Wrzenie miesza tłuszcz i drobinki z bulionem, przez co robi się mętny."]
+      "hints": [
+        "Wrzenie miesza tłuszcz i drobinki z bulionem, przez co robi się mętny."
+      ]
     },
     {
       "stepNo": 7,
       "section": "Cedzenie",
       "text": "Przelewaj bulion chochlą przez sito, nie ruszając osadu z dna.",
-      "hints": ["Dzięki temu bulion zostaje klarowny."]
+      "hints": [
+        "Dzięki temu bulion zostaje klarowny."
+      ]
     }
   ]
 }
