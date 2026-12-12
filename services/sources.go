@@ -19,12 +19,25 @@ const (
 	MaxSourceNoteLen = 80
 )
 
-// cleanSource trims the fields; empty url / note become nil. blank = the whole row is empty (skipped).
+// cleanSource trims the fields; empty url / note become nil. blank = the whole row is empty (skipped);
+// the relation alone doesn't make a row (a new form row always has one).
 func cleanSource(s dtos.UpsertSourceRequest) (name string, link, note *string, blank bool) {
 	name = strings.TrimSpace(s.Name)
 	link = trimmedOrNil(s.URL)
 	note = trimmedOrNil(s.Note)
 	return name, link, note, name == "" && link == nil && note == nil
+}
+
+// sourceRelation: the stored relation of a request row; empty = based_on. ok = false for an unknown value.
+func sourceRelation(raw string) (rel string, ok bool) {
+	switch v := strings.TrimSpace(raw); v {
+	case "", entities.SourceBasedOn:
+		return entities.SourceBasedOn, true
+	case entities.SourceInspiration:
+		return v, true
+	default:
+		return "", false
+	}
 }
 
 func trimmedOrNil(p *string) *string {
@@ -51,7 +64,7 @@ func ValidSourceURL(raw string) bool {
 	return scheme == "http" || scheme == "https"
 }
 
-// validateSources checks the "Na podstawie" rows (drafts too: these are data errors, not completeness).
+// validateSources checks the source rows (drafts too: these are data errors, not completeness).
 // Field indexes are the request's, blank rows included, so the form can put the message under its row.
 func validateSources(req dtos.UpsertRecipeRequest, add func(field, msg string)) {
 	if req.Sources == nil {
@@ -78,6 +91,9 @@ func validateSources(req dtos.UpsertRecipeRequest, add func(field, msg string)) 
 		if note != nil && utf8.RuneCountInString(*note) > MaxSourceNoteLen {
 			add(f+".note", fmt.Sprintf("„Co stąd jest” może mieć najwyżej %d znaków", MaxSourceNoteLen))
 		}
+		if _, ok := sourceRelation(s.Relation); !ok {
+			add(f+".relation", "Rodzaj źródła: „na podstawie” albo „inspiracja”")
+		}
 	}
 }
 
@@ -89,7 +105,8 @@ func CleanSources(in []dtos.UpsertSourceRequest) []entities.RecipeSource {
 		if blank {
 			continue
 		}
-		out = append(out, entities.RecipeSource{SortOrder: len(out) + 1, Name: name, URL: link, Note: note})
+		rel, _ := sourceRelation(s.Relation)
+		out = append(out, entities.RecipeSource{SortOrder: len(out) + 1, Name: name, URL: link, Note: note, Relation: rel})
 	}
 	return out
 }
