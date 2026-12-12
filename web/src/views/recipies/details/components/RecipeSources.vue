@@ -3,89 +3,111 @@ import { computed } from 'vue';
 
 import SourceKindIcon from '@/components/SourceKindIcon.vue';
 import type { IRecipeSource } from '@/data/dtos/recipe/RecipeDto';
-import { sourceView } from '@/shared/utils/sources';
+import { inspirationTitle, sourceGroups, sourceView } from '@/shared/utils/sources';
 
-// "Na podstawie": under the steps. A row with a link is a link as a whole (new tab); hover and focus colour
-// the name only, nothing moves. The kind icon and the domain come from the URL. A row whose address
-// isn't http(s) is shown without a link (sourceView).
+// Sources under the steps: "Na podstawie", then "Inspiracja/Inspiracje", each group with its own heading and in
+// the author's order; an empty group isn't shown. A row with a link is a link as a whole (new tab); hover and
+// focus colour the name only, nothing moves. The kind icon and the domain come from the URL. A row whose
+// address isn't http(s) is shown without a link (sourceView).
 const props = defineProps<{ sources: IRecipeSource[] }>();
 
-const rows = computed(() => props.sources.map((s, i) => ({ key: i, ...sourceView(s) })));
+const groups = computed(() => {
+    const rows = props.sources.map((s, i) => ({ key: i, ...sourceView(s) }));
+    const { basedOn, inspiration } = sourceGroups(rows);
+    return [
+        { id: 'zrodla-na-podstawie', title: 'Na podstawie', rows: basedOn },
+        { id: 'zrodla-inspiracje', title: inspirationTitle(inspiration.length), rows: inspiration },
+    ].filter((g) => g.rows.length);
+});
 </script>
 
 <template>
     <section
         v-if="sources.length"
-        id="na-podstawie"
+        id="zrodla"
         class="srcs"
         tabindex="-1"
-        aria-labelledby="na-podstawie-title"
+        aria-label="Źródła"
     >
-        <h2
-            id="na-podstawie-title"
-            class="srcs__title"
+        <!-- the list was #na-podstawie until 12.12; old links still land here -->
+        <span
+            id="na-podstawie"
+            class="srcs__old-anchor"
+            aria-hidden="true"
+        />
+        <div
+            v-for="g in groups"
+            :key="g.id"
+            class="srcs__group"
+            role="group"
+            :aria-labelledby="g.id"
         >
-            Na podstawie
-        </h2>
-        <ul class="srcs__list">
-            <li
-                v-for="s in rows"
-                :key="s.key"
+            <h2
+                :id="g.id"
+                class="srcs__title"
             >
-                <component
-                    :is="s.url ? 'a' : 'div'"
-                    class="srcs__row"
-                    :class="{ 'srcs__row--link': s.url }"
-                    v-bind="s.url ? { href: s.url, target: '_blank', rel: 'noopener' } : {}"
+                {{ g.title }}
+            </h2>
+            <ul class="srcs__list">
+                <li
+                    v-for="s in g.rows"
+                    :key="s.key"
                 >
-                    <span
-                        class="srcs__icon"
-                        :class="{ 'srcs__icon--link': s.url }"
-                        aria-hidden="true"
+                    <component
+                        :is="s.url ? 'a' : 'div'"
+                        class="srcs__row"
+                        :class="{ 'srcs__row--link': s.url }"
+                        v-bind="s.url ? { href: s.url, target: '_blank', rel: 'noopener' } : {}"
                     >
-                        <SourceKindIcon :kind="s.kind" />
-                    </span>
-                    <span class="srcs__body">
-                        <span class="srcs__name">{{ s.name }}</span>
                         <span
-                            v-if="s.note"
-                            class="srcs__note"
+                            class="srcs__icon"
+                            :class="{ 'srcs__icon--link': s.url }"
+                            aria-hidden="true"
                         >
-                            {{ s.note }}
+                            <SourceKindIcon :kind="s.kind" />
                         </span>
-                        <span
-                            v-if="s.url"
-                            class="srcs__where"
-                        >
-                            <span class="srcs__domain">{{ s.domain }}</span>
+                        <span class="srcs__body">
+                            <span class="srcs__name">{{ s.name }}</span>
                             <span
-                                v-if="s.start"
-                                class="srcs__start"
+                                v-if="s.note"
+                                class="srcs__note"
                             >
-                                · od {{ s.start }}
+                                {{ s.note }}
                             </span>
-                            <svg
-                                class="srcs__ext"
-                                width="12"
-                                height="12"
-                                viewBox="0 0 12 12"
-                                fill="none"
-                                aria-hidden="true"
+                            <span
+                                v-if="s.url"
+                                class="srcs__where"
                             >
-                                <path
-                                    d="M5 2H2.5A.5.5 0 002 2.5v7a.5.5 0 00.5.5h7a.5.5 0 00.5-.5V7M7 2h3v3M10 2L5.5 6.5"
-                                    stroke="currentColor"
-                                    stroke-width="1.3"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                />
-                            </svg>
+                                <span class="srcs__domain">{{ s.domain }}</span>
+                                <span
+                                    v-if="s.start"
+                                    class="srcs__start"
+                                >
+                                    · od {{ s.start }}
+                                </span>
+                                <svg
+                                    class="srcs__ext"
+                                    width="12"
+                                    height="12"
+                                    viewBox="0 0 12 12"
+                                    fill="none"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M5 2H2.5A.5.5 0 002 2.5v7a.5.5 0 00.5.5h7a.5.5 0 00.5-.5V7M7 2h3v3M10 2L5.5 6.5"
+                                        stroke="currentColor"
+                                        stroke-width="1.3"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </span>
+                            <span class="sr-only">{{ s.srText }}</span>
                         </span>
-                        <span class="sr-only">{{ s.srText }}</span>
-                    </span>
-                </component>
-            </li>
-        </ul>
+                    </component>
+                </li>
+            </ul>
+        </div>
     </section>
 </template>
 
@@ -95,6 +117,13 @@ const rows = computed(() => props.sources.map((s, i) => ({ key: i, ...sourceView
 }
 .srcs:focus {
     outline: none;
+}
+.srcs__old-anchor {
+    scroll-margin-top: 100px;
+    display: block;
+}
+.srcs__group + .srcs__group {
+    margin-top: 24px;
 }
 .srcs__title {
     margin: 0;

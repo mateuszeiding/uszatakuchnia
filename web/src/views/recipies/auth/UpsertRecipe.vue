@@ -553,11 +553,17 @@ const prepSummary = computed(() => {
                 <FormSection
                     id="f-sources"
                     n="06"
-                    title="Na podstawie"
+                    title="Źródła"
                     optional
-                    hint="Skąd jest przepis: film, blog, książka, program, osoba. Link do filmu może wskazywać minutę (…&t=754). Kolejność przeciąganiem."
                     :error="errors.sources"
                 >
+                    <template #hint>
+                        <strong class="hint-term">Na podstawie</strong>
+                        — w praktyce ten sam przepis, z drobnymi zmianami.
+                        <strong class="hint-term">Inspiracja</strong>
+                        — wzięty pomysł, technika albo połączenie smaków; przepis jest własny.
+                        Kolejność przeciąganiem.
+                    </template>
                     <SourcesEditor
                         v-model="form.sources"
                         :errors="sourceErrors"
@@ -743,6 +749,11 @@ const prepSummary = computed(() => {
 </template>
 
 <style scoped>
+/* the two source relations named in the "06 Źródła" hint */
+.hint-term {
+    font-weight: 600;
+    color: var(--ink-dim);
+}
 .upsert-page {
     padding-top: 44px;
     padding-bottom: 120px;

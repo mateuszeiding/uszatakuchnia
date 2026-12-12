@@ -4,13 +4,17 @@ import {
     blankSource,
     isValidSourceUrl,
     sourceDomain,
+    sourceGroups,
     sourceKind,
+    sourceMention,
     sourceRows,
     sourcesPayload,
     sourceStartTime,
     sourceView,
     validateSources,
 } from '../sources';
+
+import type { IRecipeSource, SourceRelation } from '@/data/dtos/recipe/RecipeDto';
 
 describe('źródła — rodzaj z adresu', () => {
     it.each([
@@ -90,8 +94,8 @@ describe('źródła — formularz', () => {
         rows.push(blankSource({ name: '  ', url: ' ' }));
         rows.push(blankSource({ name: ' Kenji ', url: ' https://youtu.be/x ', note: ' ciasto ' }));
         expect(sourcesPayload(rows)).toEqual([
-            { name: 'Babcia Hela', url: null, note: null },
-            { name: 'Kenji', url: 'https://youtu.be/x', note: 'ciasto' },
+            { name: 'Babcia Hela', url: null, note: null, relation: 'based_on' },
+            { name: 'Kenji', url: 'https://youtu.be/x', note: 'ciasto', relation: 'based_on' },
         ]);
         expect(new Set(rows.map((r) => r.id)).size).toBe(3);
     });
@@ -130,5 +134,124 @@ describe('źródła — widok na stronie', () => {
             start: null,
             srText: 'bez linku',
         });
+    });
+});
+
+const mk = (relation: SourceRelation, n: number, name?: string): IRecipeSource[] =>
+    Array.from({ length: n }, (_, i) => ({
+        name:
+            n === 1 && name
+                ? name
+                : `${relation === 'based_on' ? 'Źródło' : 'Inspiracja'} ${i + 1}`,
+        url: null,
+        note: null,
+        relation,
+    }));
+
+describe('źródła — wzmianka w nagłówku', () => {
+    it('brak źródeł → nic', () => {
+        expect(sourceMention([])).toBeNull();
+    });
+
+    it('1 × na podstawie → nazwa, mocno', () => {
+        expect(sourceMention(mk('based_on', 1, 'Kenji'))).toEqual({
+            label: 'Na podstawie',
+            main: 'Kenji',
+            strong: true,
+            extra: null,
+        });
+    });
+
+    it('bez rodzaju (stare dane) = na podstawie', () => {
+        expect(sourceMention([{ name: 'Babcia Hela' }])).toMatchObject({
+            label: 'Na podstawie',
+            main: 'Babcia Hela',
+        });
+    });
+
+    it.each([2, 3, 4, 5, 12, 22])('%i × na podstawie → zawsze „źródeł”', (n) => {
+        expect(sourceMention(mk('based_on', n))?.main).toBe(`${n} źródeł`);
+    });
+
+    it('1 × inspiracja → „Inspiracja” + nazwa, słabo', () => {
+        expect(sourceMention(mk('inspiration', 1, 'Modernist Pizza'))).toEqual({
+            label: 'Inspiracja',
+            main: 'Modernist Pizza',
+            strong: false,
+            extra: null,
+        });
+    });
+
+    it.each([
+        [2, '2 źródła'],
+        [3, '3 źródła'],
+        [4, '4 źródła'],
+        [5, '5 źródeł'],
+        [12, '12 źródeł'],
+        [14, '14 źródeł'],
+        [22, '22 źródła'],
+        [25, '25 źródeł'],
+    ])('%i × inspiracja → „Inspiracje %s”', (n, main) => {
+        expect(sourceMention(mk('inspiration', n))).toEqual({
+            label: 'Inspiracje',
+            main,
+            strong: false,
+            extra: null,
+        });
+    });
+
+    it.each([
+        [1, '+ 1 inspiracja'],
+        [2, '+ 2 inspiracje'],
+        [4, '+ 4 inspiracje'],
+        [5, '+ 5 inspiracji'],
+        [12, '+ 12 inspiracji'],
+        [13, '+ 13 inspiracji'],
+        [22, '+ 22 inspiracje'],
+    ])('mieszanka: 1 na podstawie + %i → „%s”', (n, extra) => {
+        expect(
+            sourceMention([...mk('inspiration', n), ...mk('based_on', 1, 'Babcia Hela')])
+        ).toEqual({
+            label: 'Na podstawie',
+            main: 'Babcia Hela',
+            strong: true,
+            extra,
+        });
+    });
+
+    it('2 na podstawie + 5 inspiracji', () => {
+        expect(sourceMention([...mk('based_on', 2), ...mk('inspiration', 5)])).toMatchObject({
+            main: '2 źródeł',
+            extra: '+ 5 inspiracji',
+        });
+    });
+});
+
+describe('źródła — grupy pod krokami', () => {
+    it('dzieli po rodzaju, w grupie kolejność autora', () => {
+        const list: IRecipeSource[] = [
+            { name: 'A', url: null, note: null, relation: 'inspiration' },
+            { name: 'B', url: null, note: null, relation: 'based_on' },
+            { name: 'C', url: null, note: null },
+            { name: 'D', url: null, note: null, relation: 'inspiration' },
+        ];
+        const g = sourceGroups(list);
+        expect(g.basedOn.map((s) => s.name)).toEqual(['B', 'C']);
+        expect(g.inspiration.map((s) => s.name)).toEqual(['A', 'D']);
+    });
+
+    it('wiersz formularza: nowy = na podstawie, z API przejmuje rodzaj', () => {
+        expect(blankSource().relation).toBe('based_on');
+        expect(
+            sourceRows([{ name: 'IG', url: null, note: null, relation: 'inspiration' }])[0]!
+                .relation
+        ).toBe('inspiration');
+        const rows = [
+            blankSource({ name: 'IG', relation: 'inspiration' }),
+            blankSource({ relation: 'inspiration' }),
+        ];
+        expect(sourcesPayload(rows)).toEqual([
+            { name: 'IG', url: null, note: null, relation: 'inspiration' },
+        ]);
     });
 });

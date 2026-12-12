@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import { computed, nextTick } from 'vue';
 
+import SourceRelationSeg from './SourceRelationSeg.vue';
+
 import UFieldError from '@/components/form/UFieldError.vue';
 import SourceKindIcon from '@/components/SourceKindIcon.vue';
 import { useListDnd } from '@/composables/useListDnd';
@@ -12,11 +14,13 @@ import {
     MAX_SOURCE_NOTE_LEN,
     SOURCE_KIND_LABEL,
     sourceKind,
+    sourceMention,
     sourceStartTime,
 } from '@/shared/utils/sources';
 
-// "Na podstawie": name *, link (kind icon recognised live), "co stąd jest"; ✕ without confirmation (nothing is
-// saved until "Zapisz"); a blank row is skipped. Order by dragging the handle or with ↑ ↓ on it.
+// Sources: relation ("Na podstawie" by default | "Inspiracja"), name *, link (kind icon recognised live),
+// "co stąd jest"; ✕ without confirmation (nothing is saved until "Zapisz"); a blank row is skipped. Order by
+// dragging the handle or with ↑ ↓ on it. Under the list: what the recipe header will say, live.
 const items = defineModel<ISourceRow[]>({ required: true });
 defineProps<{
     /** Field errors `sources[i].name` / `.url` / `.note`; empty until a save was attempted. */
@@ -27,6 +31,20 @@ defineProps<{
 const dnd = useListDnd(computed(() => [{ id: 0, items: items.value }]));
 
 const kindOf = (it: ISourceRow) => sourceKind(it.url);
+
+// rows without a name can't be saved (validation), so they don't count in the preview
+const PREVIEW_NAME_MAX = 34;
+const preview = computed(() => {
+    const m = sourceMention(
+        items.value
+            .map((r) => ({ name: r.name.trim(), relation: r.relation }))
+            .filter((r) => r.name)
+    );
+    if (!m) return null;
+    const main =
+        m.main.length > PREVIEW_NAME_MAX ? `${m.main.slice(0, PREVIEW_NAME_MAX)}…` : m.main;
+    return `${m.label} ${main}${m.extra ? ` · ${m.extra}` : ''}`;
+});
 function urlHint(it: ISourceRow): string {
     if (!isValidSourceUrl(it.url)) return '';
     const t = sourceStartTime(it.url);
@@ -59,6 +77,7 @@ function removeRow(it: ISourceRow) {
             aria-hidden="true"
         >
             <span />
+            <span>Rodzaj</span>
             <span>Nazwa *</span>
             <span>Link</span>
             <span>Co stąd jest</span>
@@ -108,6 +127,10 @@ function removeRow(it: ISourceRow) {
                         />
                     </svg>
                 </button>
+                <SourceRelationSeg
+                    v-model="it.relation"
+                    class="src-row__rel"
+                />
                 <div class="src-row__cell">
                     <label
                         :for="`src-name-${it.id}`"
@@ -236,13 +259,22 @@ function removeRow(it: ISourceRow) {
                 aria-hidden="true"
             />
         </div>
-        <button
-            type="button"
-            class="add-link src-editor__add"
-            @click="addRow"
-        >
-            + źródło
-        </button>
+        <div class="src-editor__foot">
+            <button
+                type="button"
+                class="add-link src-editor__add"
+                @click="addRow"
+            >
+                + źródło
+            </button>
+            <span
+                v-if="preview"
+                class="src-editor__preview"
+            >
+                W nagłówku:
+                <span class="src-editor__preview-text">{{ preview }}</span>
+            </span>
+        </div>
     </div>
 </template>
 
@@ -259,7 +291,7 @@ function removeRow(it: ISourceRow) {
 }
 .src-grid {
     display: grid;
-    grid-template-columns: 20px minmax(0, 1.3fr) minmax(0, 1.2fr) minmax(0, 1fr) 30px;
+    grid-template-columns: 20px 196px minmax(0, 1.3fr) minmax(0, 1.1fr) minmax(0, 1fr) 30px;
     gap: 8px;
     align-items: start;
 }
@@ -332,9 +364,26 @@ function removeRow(it: ISourceRow) {
     position: relative;
     min-height: 2px;
 }
-.src-editor__add {
-    align-self: flex-start;
+.src-editor__foot {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
     margin-top: 8px;
+}
+.src-editor__add {
+    flex-shrink: 0;
+}
+.src-editor__preview {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+}
+.src-editor__preview-text {
+    color: var(--ink-dim);
 }
 
 /* narrow panel: name, link and note one under another */
@@ -345,6 +394,7 @@ function removeRow(it: ISourceRow) {
     .src-grid {
         grid-template-columns: 20px minmax(0, 1fr) 30px;
     }
+    .src-row__rel,
     .src-row__cell {
         grid-column: 2;
     }

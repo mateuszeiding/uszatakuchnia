@@ -192,15 +192,15 @@ describe('źródła w formularzu', () => {
             name: 'x',
             sources: [
                 { name: 'Kenji', url: 'https://youtu.be/x?t=95', note: 'ciasto' },
-                { name: 'Babcia Hela', url: null, note: null },
+                { name: 'Babcia Hela', url: null, note: null, relation: 'inspiration' },
             ],
         } as unknown as Partial<RecipeDto>);
         const f = fromRecipe(r);
         expect(f.sources.map((s) => s.name)).toEqual(['Kenji', 'Babcia Hela']);
-        f.sources.push({ id: 999, name: ' ', url: '', note: '' });
+        f.sources.push({ id: 999, relation: 'inspiration', name: ' ', url: '', note: '' });
         expect(toRequest(f, 'draft').sources).toEqual([
-            { name: 'Kenji', url: 'https://youtu.be/x?t=95', note: 'ciasto' },
-            { name: 'Babcia Hela', url: null, note: null },
+            { name: 'Kenji', url: 'https://youtu.be/x?t=95', note: 'ciasto', relation: 'based_on' },
+            { name: 'Babcia Hela', url: null, note: null, relation: 'inspiration' },
         ]);
         expect(toRequest(newForm(), 'draft').sources).toEqual([]);
     });
@@ -208,9 +208,9 @@ describe('źródła w formularzu', () => {
     it('link bez nazwy i zły adres: błąd sekcji i błędy pól', () => {
         const f = newForm();
         f.sources = [
-            { id: 1, name: '', url: 'https://youtu.be/x', note: '' },
-            { id: 2, name: 'Pizzeria', url: 'pizzeria.pl', note: '' },
-            { id: 3, name: '', url: '', note: '' },
+            { id: 1, relation: 'based_on', name: '', url: 'https://youtu.be/x', note: '' },
+            { id: 2, relation: 'based_on', name: 'Pizzeria', url: 'pizzeria.pl', note: '' },
+            { id: 3, relation: 'inspiration', name: '', url: '', note: '' },
         ];
         const v = validate(f, undefined);
         expect(v.errors.sources).toBe('Popraw źródła (2).');

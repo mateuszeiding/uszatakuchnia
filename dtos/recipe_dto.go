@@ -28,7 +28,7 @@ type RecipeDto struct {
 	Steps       []RecipeStepDto           `json:"steps"`
 	Ingredients []RecipeIngredientDto     `json:"ingredients"`
 	Equipment   []RecipeEquipmentDto      `json:"equipment"`
-	// "Na podstawie" list in the author's order; [] = none.
+	// Sources ("Na podstawie" / "Inspiracja") in the author's order; [] = none.
 	Sources []RecipeSourceDto `json:"sources"`
 	// Glossary terms marked in the steps and hints (missing ones skipped: the page shows the bare word).
 	Terms []GlossaryTermDto `json:"terms"`

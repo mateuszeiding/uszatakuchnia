@@ -173,7 +173,10 @@ function scrollToStep(no: number) {
             >
                 {{ recipe.tagline }}
             </p>
-            <SourcesMention :sources="recipe.sources" />
+            <SourcesMention
+                class="hero__mention"
+                :sources="recipe.sources"
+            />
             <dl class="hero__meta">
                 <div v-if="recipe.timeMin">
                     <dt>Czas</dt>
@@ -360,6 +363,10 @@ function scrollToStep(no: number) {
 .hero__pip.is-on {
     background: var(--accent);
     border-color: var(--accent);
+}
+/* with the sources row the meta line comes closer (16 px), photo or not, desktop or phone */
+.hero .hero__mention + .hero__meta {
+    margin-top: 16px;
 }
 .hero__cautions {
     margin-top: 20px;

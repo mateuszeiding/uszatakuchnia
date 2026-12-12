@@ -87,3 +87,46 @@ func TestValidSourceURL(t *testing.T) {
 		}
 	}
 }
+
+func TestValidateSourceRelation(t *testing.T) {
+	got := sourceErrors([]dtos.UpsertSourceRequest{
+		{Name: "Kenji"},                              // missing: based_on
+		{Name: "Kenji", Relation: "based_on"},        // fine
+		{Name: "IG", Relation: "inspiration"},        // fine
+		{Name: "Typo", Relation: "inspiracja"},       // unknown
+		{Name: "Old", Relation: "kind"},              // unknown
+		{Name: " ", Relation: "nonsense"},            // blank row: skipped, relation alone doesn't count
+		{Name: "Padded", Relation: " inspiration  "}, // trimmed
+	})
+	want := map[string]string{
+		"sources[3].relation": "Rodzaj źródła: „na podstawie” albo „inspiracja”",
+		"sources[4].relation": "Rodzaj źródła: „na podstawie” albo „inspiracja”",
+	}
+	if len(got) != len(want) {
+		t.Fatalf("got %d errors %v, want %d", len(got), got, len(want))
+	}
+	for f, m := range want {
+		if got[f] != m {
+			t.Errorf("%s: got %q, want %q", f, got[f], m)
+		}
+	}
+}
+
+func TestCleanSourcesRelation(t *testing.T) {
+	out := CleanSources([]dtos.UpsertSourceRequest{
+		{Name: "A"},
+		{Name: "B", Relation: "inspiration"},
+		{Name: "", Relation: "inspiration"}, // blank: dropped
+		{Name: "C", Relation: "based_on"},
+		{Name: "D", Relation: " inspiration "},
+	})
+	want := []string{"based_on", "inspiration", "based_on", "inspiration"}
+	if len(out) != len(want) {
+		t.Fatalf("got %d rows, want %d", len(out), len(want))
+	}
+	for i, r := range out {
+		if r.Relation != want[i] || r.SortOrder != i+1 {
+			t.Errorf("row %d: %+v, want relation %s", i+1, r, want[i])
+		}
+	}
+}
