@@ -13,6 +13,12 @@ import type { ILinkedRecipe } from '@/data/dtos/recipe/RecipeIngredientDto';
 import type { IDictionaries, IUnit } from '@/data/dtos/taxonomy/DictionariesDto';
 import { cautionRows, cautionTexts, type ICautionRow } from '@/shared/utils/cautions';
 import { parseQty } from '@/shared/utils/quantity';
+import {
+    type ISourceRow,
+    sourceRows,
+    sourcesPayload,
+    validateSources,
+} from '@/shared/utils/sources';
 import { type ITerm, stepRefs, termPlainText, termRefs } from '@/shared/utils/stepRefs';
 import { defaultTimeUnit, fromMinutes, type TimeUnit, toMinutes } from '@/shared/utils/time';
 
@@ -103,6 +109,8 @@ export interface IRecipeForm {
     equipment: IEquipItem[];
     /** "Don't mess this up" notes; empty rows are skipped on save. */
     cautions: ICautionRow[];
+    /** "Na podstawie"; blank rows are skipped on save. */
+    sources: ISourceRow[];
 }
 
 export const blankIng = (): IIngItem => ({
@@ -152,6 +160,7 @@ export const newForm = (): IRecipeForm => ({
     stepGroups: [{ id: uid(), label: '', items: [blankStep()] }],
     equipment: [],
     cautions: [],
+    sources: [],
 });
 
 /** Groups consecutive items with the same section (API order preserved). */
@@ -244,6 +253,7 @@ export function fromRecipe(r: RecipeDto): IRecipeForm {
             optional: e.optional,
         })),
         cautions: cautionRows(r.cautions),
+        sources: sourceRows(r.sources),
     };
 }
 
@@ -311,6 +321,7 @@ export function toRequest(f: IRecipeForm, status: RecipeStatus): IUpsertRecipeRe
                 spec: orNull(e.spec),
                 optional: e.optional,
             })),
+        sources: sourcesPayload(f.sources),
     };
 }
 
@@ -349,6 +360,7 @@ export type FormErrors = Partial<
         | 'portion'
         | 'portionWeight'
         | 'equipment'
+        | 'sources'
         | `taxonomy.${string}`,
         string
     >
@@ -359,6 +371,8 @@ export interface IValidation {
     errors: FormErrors;
     /** Ingredient and equipment rows with errors (row id → message). */
     rows: Record<number, string>;
+    /** Source field errors (`sources[i].name` / `.url` / `.note`); data errors, they block a draft too. */
+    sources: Record<string, string>;
 }
 
 /** terms: the glossary; undefined while it loads (then marks aren't checked). */
@@ -416,6 +430,10 @@ export function validate(
     }
     if (equipErr) errors.equipment = `Popraw sprzęt (${equipErr}).`;
 
+    const sources = validateSources(f.sources);
+    const srcErr = new Set(Object.keys(sources).map((k) => k.slice(0, k.indexOf(']') + 1))).size;
+    if (srcErr) errors.sources = `Popraw źródła (${srcErr}).`;
+
     const steps = f.stepGroups.flatMap((g) => g.items);
     if (!steps.some((s) => s.text.trim())) errors.steps = 'Dodaj co najmniej jeden krok.';
     // Number as in the editor (continuous row numbering).
@@ -432,7 +450,7 @@ export function validate(
     if (brokenAt >= 0)
         errors.steps = `Krok ${brokenAt + 1}: składnik z odwołania został usunięty — wybierz inny albo usuń odwołanie.`;
 
-    return { errors, rows };
+    return { errors, rows, sources };
 }
 
 /** Keys of rows that are saved (picked from the database); a ref to anything else is broken. */
@@ -464,6 +482,7 @@ export const ERROR_ORDER: [keyof FormErrors | string, string][] = [
     ['ingredients', 'f-ingredients'],
     ['equipment', 'f-equipment'],
     ['steps', 'f-steps'],
+    ['sources', 'f-sources'],
     ['taxonomy.dish', 'f-taxonomy-dish'],
     ['difficulty', 'f-difficulty'],
     ['time', 'f-time'],

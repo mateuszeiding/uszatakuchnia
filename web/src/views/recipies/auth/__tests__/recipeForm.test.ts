@@ -185,3 +185,35 @@ describe('waga porcji w formularzu', () => {
         expect(toRequest(f, 'draft').portionWeightG).toBe(420);
     });
 });
+
+describe('źródła w formularzu', () => {
+    it('fromRecipe → toRequest: kolejność, bez pustych, null zamiast pustych', () => {
+        const r = new RecipeDto({
+            name: 'x',
+            sources: [
+                { name: 'Kenji', url: 'https://youtu.be/x?t=95', note: 'ciasto' },
+                { name: 'Babcia Hela', url: null, note: null },
+            ],
+        } as unknown as Partial<RecipeDto>);
+        const f = fromRecipe(r);
+        expect(f.sources.map((s) => s.name)).toEqual(['Kenji', 'Babcia Hela']);
+        f.sources.push({ id: 999, name: ' ', url: '', note: '' });
+        expect(toRequest(f, 'draft').sources).toEqual([
+            { name: 'Kenji', url: 'https://youtu.be/x?t=95', note: 'ciasto' },
+            { name: 'Babcia Hela', url: null, note: null },
+        ]);
+        expect(toRequest(newForm(), 'draft').sources).toEqual([]);
+    });
+
+    it('link bez nazwy i zły adres: błąd sekcji i błędy pól', () => {
+        const f = newForm();
+        f.sources = [
+            { id: 1, name: '', url: 'https://youtu.be/x', note: '' },
+            { id: 2, name: 'Pizzeria', url: 'pizzeria.pl', note: '' },
+            { id: 3, name: '', url: '', note: '' },
+        ];
+        const v = validate(f, undefined);
+        expect(v.errors.sources).toBe('Popraw źródła (2).');
+        expect(Object.keys(v.sources)).toEqual(['sources[0].name', 'sources[1].url']);
+    });
+});

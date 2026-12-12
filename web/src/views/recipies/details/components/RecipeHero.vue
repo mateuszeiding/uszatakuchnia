@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import { DIFFICULTY, prepRows } from '../recipeView';
 
 import AllergenRow from './AllergenRow.vue';
+import SourcesMention from './SourcesMention.vue';
 import UsefulRecipes from './UsefulRecipes.vue';
 
 import CautionsBlock from '@/components/CautionsBlock.vue';
@@ -172,6 +173,7 @@ function scrollToStep(no: number) {
             >
                 {{ recipe.tagline }}
             </p>
+            <SourcesMention :sources="recipe.sources" />
             <dl class="hero__meta">
                 <div v-if="recipe.timeMin">
                     <dt>Czas</dt>

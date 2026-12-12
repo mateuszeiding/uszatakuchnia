@@ -9,6 +9,7 @@ import IconLegend from './IconLegend.vue';
 import IngredientsPanel from './IngredientsPanel.vue';
 import NutritionCard from './NutritionCard.vue';
 import RecipeHero from './RecipeHero.vue';
+import RecipeSources from './RecipeSources.vue';
 import StepsList from './StepsList.vue';
 
 import { useCookingProgress } from '@/composables/useCookingProgress';
@@ -119,6 +120,11 @@ const swapNote = computed(() =>
                 @cook="cooking = true"
                 @reset="onUncheckAll"
             />
+            <RecipeSources
+                v-if="recipe.sources.length"
+                class="recipe-grid__sources"
+                :sources="recipe.sources"
+            />
             <NutritionCard
                 v-if="nutrition"
                 class="recipe-grid__nutri"
@@ -173,6 +179,9 @@ const swapNote = computed(() =>
     flex-direction: column;
     gap: 28px;
 }
+.recipe-grid__sources {
+    margin-top: 8px; /* 36 px under the steps */
+}
 
 @media (max-width: 900px) {
     .recipe-grid {
@@ -180,7 +189,7 @@ const swapNote = computed(() =>
         gap: 40px;
         margin-top: 24px;
     }
-    /* icons → ingredients → macros → equipment → steps */
+    /* icons → ingredients → macros → equipment → steps → sources */
     .recipe-grid__side,
     .recipe-grid__main {
         display: contents;
@@ -198,6 +207,10 @@ const swapNote = computed(() =>
     }
     .recipe-grid__steps {
         order: 3;
+    }
+    .recipe-grid__sources {
+        order: 4;
+        margin-top: -12px; /* 28 px under the steps */
     }
 }
 </style>

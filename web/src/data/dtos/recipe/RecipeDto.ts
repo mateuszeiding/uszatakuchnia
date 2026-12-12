@@ -69,6 +69,13 @@ export interface IRecipeEquipment {
     optional: boolean;
 }
 
+/** One "Na podstawie" entry; the kind (YouTube, web, ...) comes from the URL (shared/utils/sources). */
+export interface IRecipeSource {
+    name: string;
+    url: string | null;
+    note: string | null;
+}
+
 export class RecipeDto extends RecipeBaseDto {
     servings: number = 1;
     description: string | null = null;
@@ -82,6 +89,8 @@ export class RecipeDto extends RecipeBaseDto {
     steps: RecipeStepDto[] = [];
     ingredients: RecipeIngredientDto[] = [];
     equipment: IRecipeEquipment[] = [];
+    /** "Na podstawie" list in the author's order. */
+    sources: IRecipeSource[] = [];
     /** Glossary terms marked in the steps and hints. */
     terms: ITerm[] = [];
     /** Ingredient rows of other recipes that link to this one (delete modal). */
@@ -97,6 +106,7 @@ export class RecipeDto extends RecipeBaseDto {
         this.ingredients = (obj.ingredients ?? []).map((i) => new RecipeIngredientDto(i));
         this.linkedFrom = obj.linkedFrom ?? [];
         this.equipment = obj.equipment ?? [];
+        this.sources = obj.sources ?? [];
         this.terms = obj.terms ?? [];
     }
 }
@@ -147,6 +157,8 @@ export interface IUpsertRecipeRequest {
         substitutes: { ingredientId: number; mix: boolean }[];
     }[];
     equipment: { equipmentId: number; spec: string | null; optional: boolean }[];
+    /** Without blank rows; missing field = unchanged. */
+    sources?: IRecipeSource[];
 }
 
 /** Validation error from the API (422). */
