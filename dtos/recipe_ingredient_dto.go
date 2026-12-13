@@ -43,10 +43,15 @@ type RecipeSubstituteDto struct {
 	IngredientID   uint                 `json:"ingredientId"`
 	Name           string               `json:"name"`
 	Mix            bool                 `json:"mix"` // "half and half" with the main ingredient
+	// Own amount for the whole recipe (full, also with mix), as in the row: quantity text, unit id and name.
+	// All nil = the row's quantity and unit.
+	Quantity *string `json:"quantity"`
+	UnitID   *uint   `json:"unitId"`
+	Unit     *string `json:"unit"`
 	Allergens      []string             `json:"allergens"`
 	IngredientType IngredientTypeRefDto `json:"ingredientType"`
 	SkipShopping   bool                 `json:"skipShopping"`
-	// Grams per 1 unit of the row for the substitute; nil = can't convert.
+	// Grams per 1 unit for the substitute, in its own unit when it has one (else the row's); nil = can't convert.
 	GramsPerUnit *GramsRangeDto `json:"gramsPerUnit"`
 	// The ingredient has any macro data (otherwise "no nutrition data").
 	HasNutrition bool `json:"hasNutrition"`

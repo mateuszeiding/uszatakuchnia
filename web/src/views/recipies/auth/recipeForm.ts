@@ -11,6 +11,7 @@ import {
 import type { IUpsertRecipeRequest, RecipeDto, RecipeStatus } from '@/data/dtos/recipe/RecipeDto';
 import type { ILinkedRecipe } from '@/data/dtos/recipe/RecipeIngredientDto';
 import type { IDictionaries, IUnit } from '@/data/dtos/taxonomy/DictionariesDto';
+import { fmtLitres, parseLitres } from '@/shared/utils/capacity';
 import { cautionRows, cautionTexts, type ICautionRow } from '@/shared/utils/cautions';
 import { parseQty } from '@/shared/utils/quantity';
 import {
@@ -61,6 +62,24 @@ export interface ISubItem {
     ingredientId: number;
     name: string;
     mix: boolean;
+    /** Own amount for the whole recipe (full, also with mix): quantity text + unit, always together.
+     *  '' / null = like the main ingredient. */
+    qty: string;
+    unitId: number | null;
+}
+
+/** The substitute has its own amount (the editor only commits both fields together). */
+export const subHasOwn = (s: ISubItem) => !!s.qty.trim() && s.unitId != null;
+
+/** Error of an own amount being edited; null = fine (both empty is fine too: "jak oryginał"). */
+export function subAmountError(qty: string, unitId: number | null, units: IUnit[]): string | null {
+    const q = qty.trim();
+    if (!q && unitId == null) return null;
+    if (!q || unitId == null) return 'Podaj ilość i jednostkę albo wybierz „Jak oryginał”.';
+    const p = parseQty(q);
+    if (!p.ok || p.empty) return 'Nieznany format. Wpisz np. 2, 1,5, 1/4 albo 2–3.';
+    if (units.find((u) => u.id === unitId)?.noQty) return 'Ta jednostka nie przyjmuje ilości.';
+    return null;
 }
 
 export type ILinkedRef = Pick<ILinkedRecipe, 'id' | 'title' | 'status'>;
@@ -82,6 +101,8 @@ export interface IEquipItem {
     name: string;
     spec: string;
     optional: boolean;
+    /** Litres for the base portion as typed ("1,5"); '' = none. */
+    capacity: string;
 }
 
 export interface IGroup<T> {
@@ -135,6 +156,7 @@ export const blankEquip = (): IEquipItem => ({
     name: '',
     spec: '',
     optional: false,
+    capacity: '',
 });
 
 export const blankStep = (): IStepItem => ({
@@ -221,6 +243,8 @@ export function fromRecipe(r: RecipeDto): IRecipeForm {
                 ingredientId: s.ingredientId,
                 name: s.name,
                 mix: s.mix,
+                qty: s.quantity != null && s.unitId != null ? s.quantity : '',
+                unitId: s.quantity != null && s.unitId != null ? s.unitId : null,
             })),
         })
     );
@@ -255,6 +279,7 @@ export function fromRecipe(r: RecipeDto): IRecipeForm {
             name: e.name,
             spec: e.spec ?? '',
             optional: e.optional,
+            capacity: e.capacityL ? fmtLitres(e.capacityL) : '',
         })),
         cautions: cautionRows(r.cautions),
         sources: sourceRows(r.sources),
@@ -266,6 +291,12 @@ const toInt = (s: string) => {
     return Number.isFinite(n) && n > 0 ? n : null;
 };
 const orNull = (s: string) => s.trim() || null;
+
+/** Litres for the request: a valid number or null (validate() blocks saving a typo). */
+const capacityOf = (raw: string) => {
+    const v = parseLitres(raw);
+    return v != null && Number.isFinite(v) ? Math.round(v * 100) / 100 : null;
+};
 
 export function toRequest(f: IRecipeForm, status: RecipeStatus): IUpsertRecipeRequest {
     let stepNo = 0;
@@ -315,7 +346,12 @@ export function toRequest(f: IRecipeForm, status: RecipeStatus): IUpsertRecipeRe
                     // a substitute equal to the main ingredient (the row's ingredient was changed): skipped
                     substitutes: i.substitutes
                         .filter((s) => s.ingredientId !== i.ingredientId)
-                        .map((s) => ({ ingredientId: s.ingredientId, mix: s.mix })),
+                        .map((s) => ({
+                            ingredientId: s.ingredientId,
+                            mix: s.mix,
+                            quantity: subHasOwn(s) ? s.qty.trim() : null,
+                            unitId: subHasOwn(s) ? s.unitId : null,
+                        })),
                 }))
         ),
         // an empty row / not picked from the dictionary: skipped
@@ -325,6 +361,7 @@ export function toRequest(f: IRecipeForm, status: RecipeStatus): IUpsertRecipeRe
                 equipmentId: e.equipmentId,
                 spec: orNull(e.spec),
                 optional: e.optional,
+                capacityL: capacityOf(e.capacity),
             })),
         sources: sourcesPayload(f.sources),
     };
@@ -380,6 +417,12 @@ export interface IValidation {
     sources: Record<string, string>;
 }
 
+/** Empty, or a positive number of litres that fits the column (up to 9999,99). */
+const capacityOk = (raw: string) => {
+    const v = parseLitres(raw);
+    return v == null || (Number.isFinite(v) && v >= 0.005 && v <= 9999.99);
+};
+
 /** terms: the glossary; undefined while it loads (then marks aren't checked). */
 export function validate(
     f: IRecipeForm,
@@ -420,6 +463,14 @@ export function validate(
         if (!it.ingredientId) rows[it.id] = 'Wybierz składnik z listy albo dodaj go do bazy.';
         else if (!unitById.get(it.unitId ?? -1)?.noQty && !parseQty(it.qty).ok)
             rows[it.id] = 'Nieznany format. Wpisz np. 2, 1,5, 1/4 albo 2–3.';
+        else {
+            const bad = it.substitutes.find((s) =>
+                subAmountError(s.qty, s.unitId, dicts?.units ?? [])
+            );
+            if (bad)
+                rows[it.id] =
+                    `Zamiennik „${bad.name}”: ${subAmountError(bad.qty, bad.unitId, dicts?.units ?? [])}`;
+        }
     }
     const rowErrCount = Object.keys(rows).length;
     if (!items.some((i) => i.ingredientId > 0))
@@ -430,6 +481,9 @@ export function validate(
     for (const e of f.equipment) {
         if (e.name.trim() && !e.equipmentId) {
             rows[e.id] = 'Wybierz sprzęt z listy albo dodaj go do słownika.';
+            equipErr++;
+        } else if (e.equipmentId && !capacityOk(e.capacity)) {
+            rows[e.id] = 'Pojemność: wpisz liczbę litrów, np. 4 albo 1,5.';
             equipErr++;
         }
     }

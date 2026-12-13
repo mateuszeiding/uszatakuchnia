@@ -14,6 +14,7 @@ import {
     fromRecipe,
     moveTipToStep,
     newForm,
+    subAmountError,
     toRequest,
     validate,
 } from '../recipeForm';
@@ -78,16 +79,31 @@ describe('sprzęt w formularzu', () => {
         const r = new RecipeDto({
             name: 'x',
             equipment: [
-                { equipmentId: 3, name: 'garnek', spec: '3–4 l', optional: false },
+                { equipmentId: 3, name: 'garnek', spec: '3–4 l', optional: false, capacityL: 4 },
                 { equipmentId: 1, name: 'robot', spec: null, optional: true },
             ],
         } as unknown as Partial<RecipeDto>);
         const f = fromRecipe(r);
-        expect(f.equipment.map((e) => e.name)).toEqual(['garnek', 'robot']);
-        expect(toRequest(f, 'draft').equipment).toEqual([
-            { equipmentId: 3, spec: '3–4 l', optional: false },
-            { equipmentId: 1, spec: null, optional: true },
+        expect(f.equipment.map((e) => [e.name, e.capacity])).toEqual([
+            ['garnek', '4'],
+            ['robot', ''],
         ]);
+        f.equipment[1]!.capacity = '1,5';
+        expect(toRequest(f, 'draft').equipment).toEqual([
+            { equipmentId: 3, spec: '3–4 l', optional: false, capacityL: 4 },
+            { equipmentId: 1, spec: null, optional: true, capacityL: 1.5 },
+        ]);
+    });
+
+    it('pojemność: przecinek albo kropka; literówka = błąd wiersza', () => {
+        const f = newForm();
+        const pot = { ...blankEquip(), equipmentId: 3, name: 'garnek', capacity: '0.75' };
+        f.equipment = [pot];
+        expect(toRequest(f, 'draft').equipment[0]!.capacityL).toBe(0.75);
+        expect(validate(f, undefined).rows[pot.id]).toBeUndefined();
+        pot.capacity = '4 l';
+        expect(validate(f, undefined).rows[pot.id]).toContain('Pojemność');
+        expect(toRequest(f, 'draft').equipment[0]!.capacityL).toBeNull();
     });
 
     it('pusty wiersz pomijany, wpisany bez wyboru = błąd wiersza', () => {
@@ -126,14 +142,68 @@ describe('zamienniki w formularzu', () => {
         const f = fromRecipe(r);
         const it = f.ingGroups[0]!.items[0]!;
         expect(it.substitutes).toEqual([
-            { ingredientId: 11, name: 'Wieprzowina', mix: false },
-            { ingredientId: 11, name: 'Wieprzowina', mix: true },
+            { ingredientId: 11, name: 'Wieprzowina', mix: false, qty: '', unitId: null },
+            { ingredientId: 11, name: 'Wieprzowina', mix: true, qty: '', unitId: null },
         ]);
-        it.substitutes.push({ ingredientId: 10, name: 'Wołowina', mix: false });
+        it.substitutes.push({
+            ingredientId: 10,
+            name: 'Wołowina',
+            mix: false,
+            qty: '',
+            unitId: null,
+        });
         expect(toRequest(f, 'draft').ingredients[0]!.substitutes).toEqual([
-            { ingredientId: 11, mix: false },
-            { ingredientId: 11, mix: true },
+            { ingredientId: 11, mix: false, quantity: null, unitId: null },
+            { ingredientId: 11, mix: true, quantity: null, unitId: null },
         ]);
+    });
+
+    it('własna ilość zamiennika: zawsze ilość i jednostka razem', () => {
+        const r = new RecipeDto({
+            name: 'x',
+            ingredients: [
+                {
+                    sortOrder: 1,
+                    section: null,
+                    ingredientId: 10,
+                    ingredientName: 'Kości',
+                    quantity: '165',
+                    unitId: 1,
+                    optional: false,
+                    substitutes: [
+                        {
+                            ingredientId: 11,
+                            name: 'Golonka',
+                            mix: true,
+                            quantity: '0,5',
+                            unitId: 2,
+                            unit: 'sztuka',
+                        },
+                    ],
+                },
+            ],
+        } as unknown as Partial<RecipeDto>);
+        const f = fromRecipe(r);
+        const s = f.ingGroups[0]!.items[0]!.substitutes[0]!;
+        expect(s).toMatchObject({ qty: '0,5', unitId: 2 });
+        expect(toRequest(f, 'draft').ingredients[0]!.substitutes).toEqual([
+            { ingredientId: 11, mix: true, quantity: '0,5', unitId: 2 },
+        ]);
+        const units = [
+            { id: 1, name: 'g', noQty: false },
+            { id: 2, name: 'sztuka', noQty: false },
+            { id: 9, name: 'do smaku', noQty: true },
+        ];
+        expect(subAmountError('', null, units)).toBeNull();
+        expect(subAmountError('0,5', 2, units)).toBeNull();
+        expect(subAmountError('0,5', null, units)).toBe(
+            'Podaj ilość i jednostkę albo wybierz „Jak oryginał”.'
+        );
+        expect(subAmountError('', 2, units)).toBe(
+            'Podaj ilość i jednostkę albo wybierz „Jak oryginał”.'
+        );
+        expect(subAmountError('pół', 2, units)).toContain('Nieznany format');
+        expect(subAmountError('1', 9, units)).toContain('nie przyjmuje');
     });
 });
 

@@ -85,9 +85,10 @@ func Dictionaries(w http.ResponseWriter, r *http.Request) {
 		resp.Error(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	// a recipe's piece unit ("placek") counts as a use too, so deleting it asks where to move it
+	// a recipe's piece unit ("placek") and a substitute's own unit count as uses too, so deleting it asks where to move it
 	if err := conn.Raw(`SELECT id, COUNT(*) AS n FROM (
 			SELECT unit_id AS id FROM recipe_ingredients WHERE unit_id IS NOT NULL
+			UNION ALL SELECT unit_id FROM recipe_ingredient_substitutes WHERE unit_id IS NOT NULL
 			UNION ALL SELECT piece_unit_id FROM recipes WHERE piece_unit_id IS NOT NULL
 		) u GROUP BY id`).Scan(&unitCounts).Error; err != nil {
 		resp.Error(w, http.StatusInternalServerError, err.Error())

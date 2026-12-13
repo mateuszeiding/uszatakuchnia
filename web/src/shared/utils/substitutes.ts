@@ -7,12 +7,14 @@ import type {
     IRecipeSubstitute,
     RecipeIngredientDto,
 } from '@/data/dtos/recipe/RecipeIngredientDto';
+import type { IUnit } from '@/data/dtos/taxonomy/DictionariesDto';
 import {
     type IRecipeNutrition,
     isUnreliable,
     type NutrientKey,
     type SumRange,
 } from '@/shared/utils/nutrition';
+import { scaleQuantity } from '@/shared/utils/quantity';
 
 export type SubsMap = Record<number, ISubChoice>;
 
@@ -52,10 +54,101 @@ export function optionAllergens(ing: RecipeIngredientDto, sub: IRecipeSubstitute
     return sub.mix ? [...new Set([...ing.allergens, ...sub.allergens])] : sub.allergens;
 }
 
+// ─── The chosen variant's parts: the one place that says what to measure ───────
+// Used by the ingredient list, the chooser, the step refs, macros (effectiveLines), the shopping list and cooking mode.
+
+/** The substitute has its own quantity and unit (otherwise it takes the row's). */
+export const hasOwnAmount = (sub: IRecipeSubstitute | null | undefined): boolean =>
+    !!sub && sub.quantity != null && sub.unitId != null;
+
+/** One part of a variant: what to measure, in which unit, for the whole recipe at base portion. */
+export interface IVariantPart {
+    ingredientId: number;
+    name: string;
+    /** Quantity text as in the row ("165", "0,5", "2–3"); null = none. */
+    quantity: string | null;
+    unitId: number | null;
+    unit: string | null;
+    /** Share of `quantity` the variant takes: 1, or 0.5 for each half of "pół na pół". */
+    factor: number;
+    /** The row's main ingredient (otherwise the substitute). */
+    main: boolean;
+}
+
+/** Parts of a variant: 1 (main ingredient / substitute) or 2 (half and half: main, then substitute).
+ *  A substitute's own amount is the full amount; half and half takes half of each. `eatenPct` stays the row's. */
+export function variantParts(
+    ing: RecipeIngredientDto,
+    sub: IRecipeSubstitute | null
+): IVariantPart[] {
+    const main: IVariantPart = {
+        ingredientId: ing.ingredientId,
+        name: ing.ingredientName,
+        quantity: ing.quantity,
+        unitId: ing.unitId,
+        unit: ing.unit,
+        factor: 1,
+        main: true,
+    };
+    if (!sub) return [main];
+    const own = hasOwnAmount(sub);
+    const alt: IVariantPart = {
+        ingredientId: sub.ingredientId,
+        name: sub.name,
+        quantity: own ? sub.quantity : ing.quantity,
+        unitId: own ? sub.unitId : ing.unitId,
+        unit: own ? sub.unit : ing.unit,
+        factor: 1,
+        main: false,
+    };
+    return sub.mix
+        ? [
+              { ...main, factor: 0.5 },
+              { ...alt, factor: 0.5 },
+          ]
+        : [alt];
+}
+
+/** A scaled amount ready to show; `unit` is inflected. */
+export interface IAmount {
+    qty: string;
+    unit: string;
+}
+
+/** The part's amount × ratio, rounded and formatted like a row (quantity.ts). */
+export function partAmount(p: IVariantPart, units: IUnit[], ratio: number): IAmount {
+    const unit = units.find((u) => u.id === p.unitId);
+    return scaleQuantity(p.quantity, p.unit, unit, ratio * p.factor);
+}
+
+/** Amounts of a variant, joined for display: "0,5 sztuki"; "83 g + 0,25 sztuki"; a shared unit once: "250 + 250 g".
+ *  Each segment: quantity + unit ('' when the next segment carries the shared unit). Empty quantities are dropped. */
+export function variantAmount(
+    ing: RecipeIngredientDto,
+    sub: IRecipeSubstitute | null,
+    units: IUnit[],
+    ratio: number
+): IAmount[] {
+    const parts = variantParts(ing, sub);
+    const out = parts.map((p) => partAmount(p, units, ratio));
+    if (out.length === 2) {
+        if (!out[0]!.qty) return out[1]!.qty ? [out[1]!] : [out[0]!];
+        if (!out[1]!.qty) return [out[0]!];
+        const key = (p: IVariantPart) => units.find((u) => u.id === p.unitId)?.name ?? p.unit ?? '';
+        if (key(parts[0]!) === key(parts[1]!)) return [{ qty: out[0]!.qty, unit: '' }, out[1]!];
+    }
+    return out;
+}
+
+/** variantAmount as text: "83 g + 0,25 sztuki", "250 + 250 g". */
+export const amountText = (a: IAmount[]): string =>
+    a.map((x) => (x.unit ? `${x.qty} ${x.unit}`.trim() : x.qty)).join(' + ');
+
 /** Row in the chosen variant; factor 0.5 = half the quantity (mix). */
 export type EffectiveLine = RecipeIngredientDto & { factor?: number };
 
-/** Recipe rows in the chosen variant: the substitute instead of the main one, a mix = two rows at half each. */
+/** Recipe rows in the chosen variant (variantParts): the substitute instead of the main one, with its own quantity and
+ *  unit when it has them; a mix = two rows at half each. */
 export function effectiveLines(items: RecipeIngredientDto[], subs: SubsMap): EffectiveLine[] {
     const out: EffectiveLine[] = [];
     for (const ing of items) {
@@ -64,19 +157,26 @@ export function effectiveLines(items: RecipeIngredientDto[], subs: SubsMap): Eff
             out.push(ing);
             continue;
         }
-        const alt: EffectiveLine = {
-            ...ing,
-            ingredientId: sub.ingredientId,
-            ingredientName: sub.name,
-            allergens: sub.allergens,
-            ingredientType: sub.ingredientType,
-            skipShopping: sub.skipShopping,
-            gramsPerUnit: sub.gramsPerUnit,
-            linkedRecipe: null,
-            substitutes: [],
-        };
-        if (sub.mix) out.push({ ...ing, factor: 0.5 }, { ...alt, factor: 0.5 });
-        else out.push(alt);
+        for (const p of variantParts(ing, sub)) {
+            const line: EffectiveLine = p.main
+                ? { ...ing }
+                : {
+                      ...ing,
+                      ingredientId: sub.ingredientId,
+                      ingredientName: sub.name,
+                      quantity: p.quantity,
+                      unitId: p.unitId,
+                      unit: p.unit,
+                      allergens: sub.allergens,
+                      ingredientType: sub.ingredientType,
+                      skipShopping: sub.skipShopping,
+                      gramsPerUnit: sub.gramsPerUnit,
+                      linkedRecipe: null,
+                      substitutes: [],
+                  };
+            if (sub.mix) line.factor = p.factor;
+            out.push(line);
+        }
     }
     return out;
 }

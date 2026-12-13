@@ -123,7 +123,7 @@ func ValidateRecipe(tx *gorm.DB, req dtos.UpsertRecipeRequest, selfID uint) ([]d
 		return nil, err
 	}
 	validateStepRefs(req, publish, terms, add)
-	if err := validateSubstitutes(tx, req, add); err != nil {
+	if err := validateSubstitutes(tx, req, units, add); err != nil {
 		return nil, err
 	}
 	if err := validateEquipment(tx, req, add); err != nil {

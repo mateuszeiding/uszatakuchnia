@@ -3,6 +3,7 @@ package services
 import (
 	"errors"
 	"fmt"
+	"math"
 	"strings"
 	"unicode/utf8"
 
@@ -14,6 +15,9 @@ import (
 
 // MaxEquipmentSpecLen is the longest equipment detail (characters), matching varchar(160).
 const MaxEquipmentSpecLen = 160
+
+// MaxCapacityL is the largest equipment capacity in litres, matching numeric(6,2).
+const MaxCapacityL = 9999.99
 
 // MaxEquipmentNameLen is the longest equipment name in the dictionary (characters), matching varchar(120).
 const MaxEquipmentNameLen = 120
@@ -44,9 +48,24 @@ func validateEquipment(tx *gorm.DB, req dtos.UpsertRecipeRequest, add func(field
 		if e.Spec != nil && utf8.RuneCountInString(strings.TrimSpace(*e.Spec)) > MaxEquipmentSpecLen {
 			add(f+".spec", fmt.Sprintf("Doprecyzowanie może mieć najwyżej %d znaków", MaxEquipmentSpecLen))
 		}
+		if !validCapacity(e.CapacityL) {
+			add(f+".capacityL", "Pojemność: liczba litrów większa od 0 (najwyżej 9999,99)")
+		}
 	}
 	return nil
 }
+
+// validCapacity: none, or litres > 0 that stay > 0 after rounding to 2 places and fit numeric(6,2).
+func validCapacity(c *float64) bool {
+	if c == nil {
+		return true
+	}
+	v := *c
+	return !math.IsNaN(v) && roundCapacity(v) > 0 && v <= MaxCapacityL
+}
+
+// roundCapacity rounds litres to the column's 2 decimal places.
+func roundCapacity(c float64) float64 { return math.Round(c*100) / 100 }
 
 // replaceRecipeEquipment replaces the recipe's equipment (nil in the request = unchanged).
 func replaceRecipeEquipment(tx *gorm.DB, recipeID uint, req dtos.UpsertRecipeRequest) error {
@@ -62,8 +81,14 @@ func replaceRecipeEquipment(tx *gorm.DB, recipeID uint, req dtos.UpsertRecipeReq
 			s := strings.TrimSpace(*e.Spec)
 			spec = &s
 		}
+		var capacity *float64
+		if e.CapacityL != nil {
+			c := roundCapacity(*e.CapacityL)
+			capacity = &c
+		}
 		row := entities.RecipeEquipment{
 			RecipeID: recipeID, SortOrder: i + 1, EquipmentID: e.EquipmentId, Spec: spec, Optional: e.Optional,
+			CapacityL: capacity,
 		}
 		if err := tx.Omit("Equipment").Create(&row).Error; err != nil {
 			return err
