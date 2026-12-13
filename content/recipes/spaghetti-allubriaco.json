@@ -107,7 +107,7 @@
     {
       "stepNo": 3,
       "section": "Sos",
-      "text": "Rozgrzej oliwę {{ing:oliwa}} na patelni na średnim ogniu. Wrzuć czosnek i peperoncino i smaż ok. minuty, aż czosnek lekko się zezłoci.",
+      "text": "Rozgrzej oliwę {{ing:oliwa}} na patelni na średnim ogniu. Wrzuć czosnek z papryczką i smaż ok. minuty, aż czosnek lekko się zezłoci.",
       "hints": [
         "Przypalony czosnek robi się gorzki."
       ]
@@ -136,7 +136,7 @@
     {
       "stepNo": 7,
       "section": "Makaron",
-      "text": "Przerzuć makaron z garnka do gorącego sosu. Zostaw przynajmniej część wody po gotowaniu.",
+      "text": "Postaw patelnię z sosem na ogniu, jeśli była zdjęta, i przerzuć do niej makaron z garnka. Zostaw przynajmniej część wody po gotowaniu.",
       "hints": []
     },
     {

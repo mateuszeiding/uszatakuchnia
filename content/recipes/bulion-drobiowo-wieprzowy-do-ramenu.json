@@ -135,7 +135,8 @@
     {
       "stepNo": 1,
       "section": "Przygotowanie mięsa",
-      "text": "Jeśli dajesz łapki {{ing:lapki}}, obetnij im pazury i wytnij ciemne miejsca.",
+      "text": "Obetnij łapkom {{ing:lapki}} pazury i wytnij ciemne miejsca.",
+      "optional": true,
       "hints": []
     },
     {
@@ -155,17 +156,23 @@
     {
       "stepNo": 4,
       "section": "Gotowanie",
-      "text": "Do czystego garnka włóż golonkę, na nią korpusy, a na wierzch łapki. Dorzuć cebulę {{ing:cebula}} i marchew {{ing:marchew}} w dużych kawałkach, czosnek {{ing:czosnek}}, imbir {{ing:imbir}} w plastrach, kapustę {{ing:kapusta}}, pora {{ing:por}} i słoninę {{ing:slonina}}.",
+      "text": "Cebulę {{ing:cebula}}, marchew {{ing:marchew}}, pora {{ing:por}} i kapustę {{ing:kapusta}} pokrój na duże kawałki, a imbir {{ing:imbir}} w plastry. Czosnek {{ing:czosnek}} obierz.",
       "hints": []
     },
     {
       "stepNo": 5,
       "section": "Gotowanie",
-      "text": "Zalej wodą {{ing:woda}}, dodaj krewetki {{ing:krewetki}} i powoli doprowadź do wrzenia. Po obgotowaniu szumowin powinno być już niewiele, ale jeśli się pojawią, zbierz je.",
+      "text": "Do czystego garnka włóż golonkę, na nią korpusy, a na wierzch łapki. Dorzuć warzywa, czosnek, imbir i słoninę {{ing:slonina}}.",
       "hints": []
     },
     {
       "stepNo": 6,
+      "section": "Gotowanie",
+      "text": "Zalej wodą {{ing:woda}}, dodaj krewetki {{ing:krewetki}} i powoli doprowadź do wrzenia. Po obgotowaniu mięsa szumowin powinno być już niewiele, ale jeśli się pojawią, zbierz je.",
+      "hints": []
+    },
+    {
+      "stepNo": 7,
       "section": "Gotowanie",
       "text": "Zmniejsz ogień i gotuj 4 godziny tuż poniżej wrzenia, ok. 93°C. Nie dopuść już do wrzenia.",
       "hints": [
@@ -173,7 +180,7 @@
       ]
     },
     {
-      "stepNo": 7,
+      "stepNo": 8,
       "section": "Cedzenie",
       "text": "Przelewaj bulion chochlą przez sito, nie ruszając osadu z dna.",
       "hints": [
