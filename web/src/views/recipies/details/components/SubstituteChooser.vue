@@ -7,14 +7,16 @@ import type {
     IRecipeSubstitute,
     RecipeIngredientDto,
 } from '@/data/dtos/recipe/RecipeIngredientDto';
-import { optionAllergens, optionName } from '@/shared/utils/substitutes';
+import type { IUnit } from '@/data/dtos/taxonomy/DictionariesDto';
+import { optionAllergens, optionName, variantAmount } from '@/shared/utils/substitutes';
 
 // Teleported: the ingredient list scrolls inside the panel and must not clip the popover.
 const props = defineProps<{
     ing: RecipeIngredientDto;
     selected: IRecipeSubstitute | null;
-    amount: { qty: string; unit: string };
-    half: { qty: string; unit: string };
+    units: IUnit[];
+    /** Portion multiplier: each option's amount is shown already scaled. */
+    ratio: number;
     allergenLabel: (code: string) => string;
     /** Whole-recipe allergens: "zawiera: X" only when the option adds an allergen the recipe doesn't have. */
     recipeAllergens?: string[];
@@ -40,6 +42,10 @@ const added = (o: IRecipeSubstitute | null) =>
     optionAllergens(props.ing, o)
         .filter((a) => !props.ing.allergens.includes(a) && !props.recipeAllergens?.includes(a))
         .map(props.allergenLabel);
+
+/** The option's amount (substitutes.variantAmount): its own unit; half and half as two amounts. */
+const amountOf = (o: IRecipeSubstitute | null) =>
+    variantAmount(props.ing, o, props.units, props.ratio);
 
 const note = (o: IRecipeSubstitute | null) =>
     o === null ? 'w przepisie' : o.mix ? 'po połowie ilości' : '';
@@ -200,15 +206,13 @@ onBeforeUnmount(() => {
                         </span>
                     </span>
                     <span class="subs__qty">
-                        <template v-if="o?.mix">
-                            <QtyText :text="half.qty" />
-                            +
-                            <QtyText :text="half.qty" />
-                            {{ half.unit }}
-                        </template>
-                        <template v-else>
-                            <QtyText :text="amount.qty" />
-                            {{ amount.unit }}
+                        <template
+                            v-for="(a, ai) in amountOf(o)"
+                            :key="ai"
+                        >
+                            {{ ai ? ' + ' : '' }}
+                            <QtyText :text="a.qty" />
+                            {{ a.unit }}
                         </template>
                     </span>
                     <span

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 
-import { ingredientGroups, publicLink, scaledAmount } from '../recipeView';
+import { ingredientGroups, publicLink } from '../recipeView';
 
 import EquipmentCard from './EquipmentCard.vue';
 import IngGroupHeader from './IngGroupHeader.vue';
@@ -63,8 +63,6 @@ const allergens = computed(() =>
 );
 const allergenLabel = (code: string) =>
     props.dicts?.allergens.find((a) => a.code === code)?.label ?? code;
-const amount = (ing: RecipeDto['ingredients'][number], factor = 1) =>
-    scaledAmount(ing, props.dicts?.units ?? [], ratio.value * factor);
 
 const narrow = useNarrow();
 const root = ref<HTMLElement>();
@@ -233,6 +231,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
                 <EquipmentCard
                     v-if="recipe.equipment.length"
                     :items="recipe.equipment"
+                    :ratio="ratio"
                     compact
                 />
                 <div
@@ -250,8 +249,8 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
                             v-for="ing in sec.items"
                             :key="ing.sortOrder"
                             :ing="ing"
-                            :amount="amount(ing)"
-                            :half="ing.substitutes.length ? amount(ing, 0.5) : undefined"
+                            :units="dicts?.units ?? []"
+                            :ratio="ratio"
                             :checked="checkedIng.includes(ing.sortOrder)"
                             :sub="chosenSub(ing, subs)"
                             :allergen-label="allergenLabel"

@@ -130,6 +130,11 @@ const validation = computed(() => validate(form.value, dicts.value, glossary.val
 
 // Ingredient refs in steps: rows to pick, the length counter, removed rows and fractions over the whole.
 const units = computed(() => dicts.value?.units ?? []);
+/** Equipment capacity is for the base portion: "2 porcji"; pieces and forms scale from the recipe's own amounts. */
+const capacityBasis = computed(() => {
+    const n = parseInt(form.value.servings, 10);
+    return form.value.portion.mode === 'servings' && n > 0 ? `${n} porcji` : 'ilości z przepisu';
+});
 const stepRefRows = computed(() => refRows(form.value, units.value));
 const stepRefCtx = computed(() => formRefContext(form.value, units.value));
 const stepsBroken = computed(() => brokenSteps(form.value));
@@ -519,13 +524,14 @@ const prepSummary = computed(() => {
                     n="04"
                     title="Sprzęt"
                     optional
-                    hint="To, czego może zabraknąć: robot, forma, termometr, garnek o konkretnej pojemności. Bez oczywistości — nóż, deska, łyżka."
+                    :hint="`To, czego może zabraknąć. Pojemność garnka, miski, słoika albo pojemnika wpisz w litrach dla ${capacityBasis} — przeskaluje się z porcjami. Średnic patelni i form nie skalujemy.`"
                     :error="errors.equipment"
                 >
                     <EquipmentEditor
                         v-model="form.equipment"
                         :equipment="dicts?.equipment ?? []"
                         :row-errors="rowErrors"
+                        :basis="capacityBasis"
                         @created="onEquipmentCreated"
                     />
                 </FormSection>

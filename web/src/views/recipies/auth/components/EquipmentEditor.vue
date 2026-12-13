@@ -10,6 +10,7 @@ import { useListDnd } from '@/composables/useListDnd';
 import { showToast } from '@/composables/useToast';
 import { createEquipment } from '@/data/api/taxonomy/fetch';
 import type { IEquipment } from '@/data/dtos/taxonomy/DictionariesDto';
+import { specHasLitres } from '@/shared/utils/capacity';
 
 // ✕ deletes without confirmation (nothing is saved until "Zapisz"); an empty row is skipped.
 const items = defineModel<IEquipItem[]>({ required: true });
@@ -17,6 +18,8 @@ const props = defineProps<{
     equipment: IEquipment[];
     /** Row errors (id → message); empty until a save was attempted. */
     rowErrors: Record<number, string>;
+    /** What the capacity is for, after "dla": "2 porcji" / "ilości z przepisu". */
+    basis: string;
 }>();
 const emit = defineEmits<{ created: [e: IEquipment] }>();
 
@@ -70,6 +73,7 @@ function removeRow(it: IEquipItem) {
         >
             <span />
             <span>Sprzęt</span>
+            <span>Pojemność</span>
             <span>Doprecyzowanie</span>
             <span />
             <span />
@@ -127,13 +131,33 @@ function removeRow(it: IEquipItem) {
                     @select="pick(it, $event)"
                     @add-new="addToDictionary(it, $event)"
                 />
-                <input
-                    v-model="it.spec"
-                    class="input eq-row__spec"
-                    :aria-label="`Doprecyzowanie: ${it.name || 'sprzęt'}`"
-                    placeholder="np. 3–4 l, grube dno"
-                    maxlength="160"
-                />
+                <label class="eq-row__cap">
+                    <span class="sr-only">
+                        Pojemność: {{ it.name || 'sprzęt' }} (litry, dla {{ basis }})
+                    </span>
+                    <input
+                        v-model="it.capacity"
+                        class="input input--mono eq-row__cap-input"
+                        inputmode="decimal"
+                        autocomplete="off"
+                    />
+                    <span
+                        class="eq-row__cap-unit"
+                        aria-hidden="true"
+                    >
+                        l
+                    </span>
+                </label>
+                <label class="eq-row__spec-wrap">
+                    <span class="sr-only">Doprecyzowanie: {{ it.name || 'sprzęt' }}</span>
+                    <input
+                        v-model="it.spec"
+                        class="input eq-row__spec"
+                        :class="{ 'is-warn': specHasLitres(it.spec) }"
+                        placeholder="np. z grubym dnem"
+                        maxlength="160"
+                    />
+                </label>
                 <button
                     type="button"
                     class="eq-row__opt"
@@ -164,6 +188,14 @@ function removeRow(it: IEquipItem) {
                         />
                     </svg>
                 </button>
+            </div>
+            <div
+                v-if="specHasLitres(it.spec)"
+                class="eq-grid"
+            >
+                <p class="eq-row__warn">
+                    Pojemność w doprecyzowaniu się nie przeskaluje — wpisz ją w polu obok.
+                </p>
             </div>
             <UFieldError
                 v-if="rowErrors[it.id]"
@@ -199,7 +231,7 @@ function removeRow(it: IEquipItem) {
 }
 .eq-grid {
     display: grid;
-    grid-template-columns: 20px minmax(0, 1fr) minmax(0, 1.2fr) 118px 30px;
+    grid-template-columns: 20px minmax(0, 1fr) 104px minmax(0, 1.2fr) 118px 30px;
     gap: 8px;
     align-items: center;
 }
@@ -219,9 +251,42 @@ function removeRow(it: IEquipItem) {
 .eq-row.is-dragged {
     opacity: 0.4;
 }
+.eq-row__cap {
+    position: relative;
+    display: block;
+}
+.eq-row__cap-input {
+    width: 100%;
+    padding: 8px 24px 8px 10px;
+    font-size: 13px;
+}
+.eq-row__cap-unit {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    color: var(--ink-muted);
+    pointer-events: none;
+}
+.eq-row__spec-wrap {
+    display: block;
+    min-width: 0;
+}
 .eq-row__spec {
+    width: 100%;
     padding: 8px 10px;
     font-size: 13px;
+}
+.eq-row__spec.is-warn {
+    border-color: var(--prep);
+}
+/* the warning sits under the spec field (spans spec + "Opcjonalny") */
+.eq-row__warn {
+    grid-column: 4 / 6;
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--prep);
 }
 .eq-row__opt {
     height: 100%;

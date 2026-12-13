@@ -14,17 +14,18 @@ import type {
     IRecipeSubstitute,
     RecipeIngredientDto,
 } from '@/data/dtos/recipe/RecipeIngredientDto';
+import type { IUnit } from '@/data/dtos/taxonomy/DictionariesDto';
 import { eatenTag } from '@/shared/utils/eaten';
-import { optionName } from '@/shared/utils/substitutes';
+import { hasOwnAmount, optionName, partAmount, variantParts } from '@/shared/utils/substitutes';
 
 // After checking, only the quantity and name are struck through, so the note stays readable.
 // Icons (⇄ substitutes, book = recipe link) are SIBLINGS of the button (not inside it): clicking an icon doesn't check the row,
 // and Tab reaches them separately. The recipe link always opens a new tab, so the current recipe stays.
 const props = defineProps<{
     ing: RecipeIngredientDto;
-    amount: { qty: string; unit: string };
-    /** Half the quantity: the "pół na pół" option in the substitute chooser. */
-    half?: { qty: string; unit: string };
+    units: IUnit[];
+    /** Portion multiplier (servings / size / form). */
+    ratio: number;
     checked: boolean;
     sub?: IRecipeSubstitute | null;
     allergenLabel?: (code: string) => string;
@@ -38,6 +39,30 @@ const link = computed(() => publicLink(props.ing));
 const hasSubs = computed(() => props.ing.substitutes.length > 0);
 const swapped = computed(() => props.sub ?? null);
 const name = computed(() => optionName(props.ing, swapped.value));
+// Quantities come from the chosen variant's parts (substitutes.variantParts), like everywhere else.
+const parts = computed(() =>
+    variantParts(props.ing, swapped.value).map((p) => ({
+        ...p,
+        amount: partAmount(p, props.units, props.ratio),
+    }))
+);
+const mainAmount = computed(() =>
+    partAmount(variantParts(props.ing, null)[0]!, props.units, props.ratio)
+);
+const own = computed(() => hasOwnAmount(swapped.value));
+/** Half and half with an own amount: two "amount | name" lines (each part in its own unit). */
+const twoLines = computed(() => parts.value.length === 2 && own.value);
+/** One-line row: a substitute's amount; the main one's for no choice and for half and half without an own amount. */
+const amount = computed(() =>
+    swapped.value && !swapped.value.mix ? parts.value[0]!.amount : mainAmount.value
+);
+const fmt = (a: { qty: string; unit: string }) => [a.qty, a.unit].filter(Boolean).join(' ');
+
+// "zamiast: …": the last word stays on one line with " · {amount}", so a narrow row never starts with "·"
+const mainWords = computed(() => {
+    const words = props.ing.ingredientName.toLowerCase().split(' ');
+    return { head: words.slice(0, -1).join(' '), last: words[words.length - 1] ?? '' };
+});
 // "(odcedzany)" / "(wchłania się ok. 15%)"; a substitute inherits the row's setting
 const eaten = computed(() => eatenTag(props.ing.eatenPct));
 
@@ -69,7 +94,7 @@ async function close() {
             type="button"
             role="checkbox"
             class="ing-item"
-            :class="{ 'is-done': checked, 'ing-item--roomy': roomy }"
+            :class="{ 'is-done': checked, 'ing-item--roomy': roomy, 'ing-item--two': twoLines }"
             :aria-checked="checked"
             @click="emit('toggle')"
         >
@@ -93,8 +118,8 @@ async function close() {
             </span>
             <span class="ing-item__qty">
                 <span class="ing-item__strike">
-                    <QtyText :text="amount.qty" />
-                    {{ amount.unit }}
+                    <QtyText :text="twoLines ? parts[0]!.amount.qty : amount.qty" />
+                    {{ twoLines ? parts[0]!.amount.unit : amount.unit }}
                 </span>
                 <span
                     v-if="ing.note"
@@ -104,7 +129,7 @@ async function close() {
                 </span>
             </span>
             <span class="ing-item__name">
-                <span class="ing-item__strike">{{ name }}</span>
+                <span class="ing-item__strike">{{ twoLines ? parts[0]!.name : name }}</span>
                 <em
                     v-if="ing.optional"
                     class="ing-item__opt"
@@ -118,14 +143,37 @@ async function close() {
                     {{ ` ${eaten}` }}
                 </em>
                 <span
-                    v-if="swapped"
+                    v-if="swapped && !twoLines"
                     class="ing-item__instead"
                 >
-                    {{
-                        swapped.mix ? 'pół na pół' : `zamiast: ${ing.ingredientName.toLowerCase()}`
-                    }}
+                    <template v-if="swapped.mix">pół na pół</template>
+                    <template v-else>
+                        <template v-if="own">
+                            zamiast: {{ mainWords.head }}
+                            <span class="ing-item__nowrap">
+                                {{ mainWords.last }}
+                                <span class="ing-item__was">· {{ fmt(mainAmount) }}</span>
+                            </span>
+                        </template>
+                        <template v-else>zamiast: {{ ing.ingredientName.toLowerCase() }}</template>
+                    </template>
                 </span>
             </span>
+            <template v-if="twoLines">
+                <span aria-hidden="true" />
+                <span class="ing-item__qty">
+                    <span class="ing-item__strike">
+                        <QtyText :text="parts[1]!.amount.qty" />
+                        {{ parts[1]!.amount.unit }}
+                    </span>
+                </span>
+                <span class="ing-item__name">
+                    <span class="ing-item__strike">{{ parts[1]!.name }}</span>
+                </span>
+                <span aria-hidden="true" />
+                <span aria-hidden="true" />
+                <span class="ing-item__mix">pół na pół</span>
+            </template>
         </button>
         <span
             v-if="link || hasSubs"
@@ -169,8 +217,8 @@ async function close() {
             v-if="open"
             :ing="ing"
             :selected="swapped"
-            :amount="amount"
-            :half="half ?? amount"
+            :units="units"
+            :ratio="ratio"
             :allergen-label="allergenLabel ?? ((c: string) => c)"
             :recipe-allergens="recipeAllergens"
             :anchor="li ?? null"
@@ -245,6 +293,20 @@ async function close() {
 }
 .ing-item__instead {
     display: block;
+    font-size: 12px;
+    color: var(--ink-muted);
+}
+.ing-item__nowrap {
+    white-space: nowrap;
+}
+.ing-item__was {
+    font-family: var(--font-mono);
+}
+/* half and half with an own amount: two "amount | name" lines in the same grid, then "pół na pół" */
+.ing-item--two {
+    row-gap: 2px;
+}
+.ing-item__mix {
     font-size: 12px;
     color: var(--ink-muted);
 }

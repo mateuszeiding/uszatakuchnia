@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
-import { ingredientGroups, scaledAmount } from '../recipeView';
+import { ingredientGroups } from '../recipeView';
 
 import IngGroupHeader from './IngGroupHeader.vue';
 import IngRow from './IngRow.vue';
@@ -103,9 +103,6 @@ watch(
 );
 onBeforeUnmount(() => io?.disconnect());
 
-function amount(ing: RecipeDto['ingredients'][number], factor = 1) {
-    return scaledAmount(ing, props.dicts?.units ?? [], ratio.value * factor);
-}
 const doneIn = (items: RecipeDto['ingredients']) =>
     items.filter((i) => props.checked.includes(i.sortOrder)).length;
 
@@ -287,8 +284,8 @@ onBeforeUnmount(() => ro?.disconnect());
                             v-for="ing in sec.items"
                             :key="ing.sortOrder"
                             :ing="ing"
-                            :amount="amount(ing)"
-                            :half="ing.substitutes.length ? amount(ing, 0.5) : undefined"
+                            :units="dicts?.units ?? []"
+                            :ratio="ratio"
                             :checked="checked.includes(ing.sortOrder)"
                             :sub="chosenSub(ing, subs)"
                             :allergen-label="allergenLabel"

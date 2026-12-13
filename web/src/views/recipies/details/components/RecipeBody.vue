@@ -112,6 +112,7 @@ const swapNote = computed(() =>
                 v-if="recipe.equipment.length"
                 class="recipe-grid__equip"
                 :items="recipe.equipment"
+                :ratio="scale"
             />
             <StepsList
                 class="recipe-grid__steps"

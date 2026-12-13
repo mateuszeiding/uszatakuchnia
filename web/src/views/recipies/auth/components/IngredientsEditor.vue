@@ -15,6 +15,7 @@ import GroupShell from './GroupShell.vue';
 import IngAutosuggest from './IngAutosuggest.vue';
 import RecipeLinkPicker from './RecipeLinkPicker.vue';
 import RemovedIngNotice from './RemovedIngNotice.vue';
+import SubstituteChips from './SubstituteChips.vue';
 import SubstitutePicker from './SubstitutePicker.vue';
 
 import BookIcon from '@/components/BookIcon.vue';
@@ -165,7 +166,6 @@ function removeSub(it: IIngItem, s: ISubItem) {
     it.substitutes.splice(it.substitutes.indexOf(s), 1);
     focusSubBtn(it);
 }
-const subLabel = (s: ISubItem) => (s.mix ? `pół na pół z: ${s.name}` : s.name);
 
 // "Zjadamy…": how much of the row we eat (EatenPicker); ≠ 100 shows a chip under the row.
 const eatPicking = ref<number | null>(null);
@@ -377,36 +377,14 @@ function strainGroup(g: IGroup<IIngItem>, it: IIngItem) {
                     class="ing-row__lines"
                 >
                     <template v-if="it.substitutes.length">
-                        <span class="ing-row__line-label">Zamienniki:</span>
-                        <div class="ing-row__line ing-row__subs">
-                            <span
-                                v-for="s in it.substitutes"
-                                :key="`${s.ingredientId}-${s.mix}`"
-                                class="ing-row__chip"
-                            >
-                                <span class="ing-row__chip-title">{{ subLabel(s) }}</span>
-                                <button
-                                    type="button"
-                                    class="ing-row__chip-x"
-                                    :aria-label="`Usuń zamiennik ${subLabel(s)}`"
-                                    @click="removeSub(it, s)"
-                                >
-                                    <svg
-                                        width="11"
-                                        height="11"
-                                        viewBox="0 0 11 11"
-                                        aria-hidden="true"
-                                    >
-                                        <path
-                                            d="M2 2l7 7M9 2L2 9"
-                                            stroke="currentColor"
-                                            stroke-width="1.5"
-                                            stroke-linecap="round"
-                                        />
-                                    </svg>
-                                </button>
-                            </span>
-                        </div>
+                        <span class="ing-row__line-label ing-row__line-label--top">
+                            Zamienniki:
+                        </span>
+                        <SubstituteChips
+                            :item="it"
+                            :units="units"
+                            @remove="removeSub(it, $event)"
+                        />
                     </template>
                     <template v-if="it.linked">
                         <span class="ing-row__line-label">Prowadzi do:</span>
@@ -656,14 +634,16 @@ function strainGroup(g: IGroup<IIngItem>, it: IIngItem) {
     font-size: 12px;
     color: var(--ink-muted);
 }
+/* "Zamienniki:" stays at the chips when the amount editor opens below them */
+.ing-row__line-label--top {
+    align-self: start;
+    padding-top: 8px;
+}
 .ing-row__line {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 6px 10px;
-}
-.ing-row__subs {
-    gap: 6px;
 }
 .ing-row__chip {
     max-width: 420px;
