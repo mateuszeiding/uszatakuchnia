@@ -132,7 +132,7 @@ Kolejność ustalamy w rozmowie. Tu jest pula.
 
 **Rozszerzenia istniejących featurów (zapisane, nieplanowane):**
 - Filtr po sprzęcie na liście przepisów.
-- Zamiennik z inną ilością (drożdże świeże 25 g ↔ suche 7 g).
+- Zamiennik z inną ilością (drożdże świeże 25 g ↔ suche 7 g) i pojemność garnka skalowana z porcjami — brief dla designera 13.12: `docs/prompt-claude-design-zamiennik-ilosc.md` (kroki zależne od wariantu = osobny temat).
 - Lista zakupów z kilku przepisów naraz.
 
 **Z pierwotnej wizji (czerwiec 2026), nierozpisane:**
