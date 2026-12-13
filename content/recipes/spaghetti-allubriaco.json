@@ -7,67 +7,141 @@
   "status": "draft",
   "cautions": [],
   "taxonomy": {
-    "base": ["makaron"],
-    "cuisine": ["włoska"],
-    "dish": ["danie główne"]
+    "base": [
+      "makaron"
+    ],
+    "cuisine": [
+      "włoska"
+    ],
+    "dish": [
+      "danie główne"
+    ]
   },
   "equipment": [
-    { "name": "Patelnia" },
-    { "name": "Garnek" }
+    {
+      "name": "Patelnia"
+    },
+    {
+      "name": "Garnek"
+    }
   ],
   "ingredients": [
-    { "ingredient": "Makaron spaghetti", "quantity": "150", "unit": "g" },
-    { "ingredient": "Czerwone wino wytrawne", "quantity": "400", "unit": "ml", "note": "Chianti, Sangiovese, Merlot" },
-    { "ingredient": "Oliwa z oliwek", "quantity": "4", "unit": "łyżka" },
-    { "ingredient": "Czosnek", "quantity": "2", "unit": "ząbek" },
-    { "ingredient": "Sól", "unit": "do smaku" },
+    {
+      "ingredient": "Makaron spaghetti",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "ingredient": "Czerwone wino wytrawne",
+      "quantity": "400",
+      "unit": "ml",
+      "note": "Chianti, Sangiovese, Merlot"
+    },
+    {
+      "ingredient": "Oliwa z oliwek",
+      "quantity": "4",
+      "unit": "łyżka"
+    },
+    {
+      "ingredient": "Czosnek",
+      "quantity": "2",
+      "unit": "ząbek"
+    },
+    {
+      "ingredient": "Sól",
+      "unit": "do smaku"
+    },
     {
       "ingredient": "Peperoncino (małe suszone papryczki)",
       "quantity": "1",
       "unit": "sztuka",
       "optional": true,
-      "substitutes": [{ "ingredient": "Papryczka chili" }]
+      "substitutes": [
+        {
+          "ingredient": "Papryczka chili"
+        }
+      ]
     },
     {
       "ingredient": "Pecorino Romano",
       "unit": "do smaku",
       "optional": true,
-      "substitutes": [{ "ingredient": "Parmigiano Reggiano" }, { "ingredient": "Grana Padano" }]
+      "substitutes": [
+        {
+          "ingredient": "Parmigiano Reggiano"
+        },
+        {
+          "ingredient": "Grana Padano"
+        }
+      ]
     },
-    { "ingredient": "Pietruszka (nać)", "unit": "do smaku", "optional": true }
+    {
+      "ingredient": "Pietruszka (nać)",
+      "unit": "do smaku",
+      "optional": true
+    }
   ],
   "steps": [
     {
       "stepNo": 1,
-      "section": "Sos",
-      "text": "Rozgrzej oliwę na patelni na średnim ogniu. Wrzuć czosnek pokrojony w plasterki ok. 2–3 mm i peperoncino, jeśli dajesz. Smaż ok. minuty, aż czosnek lekko się zezłoci.",
-      "hints": [
-        "Przypalony czosnek robi się gorzki.",
-        "Ostrość peperoncino i świeżych papryczek bardzo się różni. Ilość dobierz do swojej papryczki i do tego, jak ostre lubisz."
-      ]
+      "section": "Przygotowanie",
+      "text": "Postaw na ogniu garnek z osoloną wodą na makaron.",
+      "hints": []
     },
     {
       "stepNo": 2,
-      "section": "Sos",
-      "text": "Wlej wino, zwiększ ogień i gotuj ok. 3 minuty, aż odparuje mniej więcej o połowę i lekko zgęstnieje. Zdejmij patelnię z ognia.",
-      "hints": ["Sos może spokojnie poczekać, nawet wystygnąć."]
+      "section": "Przygotowanie",
+      "text": "Pokrój czosnek w plasterki ok. 2–3 mm. Peperoncino pokrusz, a świeżą papryczkę pokrój w drobną kostkę.",
+      "hints": [
+        "Ostrość peperoncino i świeżych papryczek bardzo się różni. Ilość dobierz do swoich preferencji."
+      ]
     },
     {
       "stepNo": 3,
-      "section": "Makaron",
-      "text": "Zagotuj osoloną wodę i gotuj makaron przez mniej więcej połowę czasu z opakowania, zwykle 4–5 minut. Ma być jeszcze wyraźnie twardy w środku. Przed odcedzeniem odlej chochlę wody z gotowania.",
-      "hints": []
+      "section": "Sos",
+      "text": "Rozgrzej oliwę na patelni na średnim ogniu. Wrzuć czosnek i peperoncino i smaż ok. minuty, aż czosnek lekko się zezłoci.",
+      "hints": [
+        "Przypalony czosnek robi się gorzki."
+      ]
     },
     {
       "stepNo": 4,
-      "section": "Makaron",
-      "text": "Postaw patelnię z sosem z powrotem na ogniu i od razu przełóż na nią makaron. Gotuj ok. 4–5 minut, mieszając i potrząsając patelnią, aż makaron wchłonie wino i będzie al dente. Jeśli płyn się skończy, zanim makaron dojdzie, dolej trochę wody z gotowania.",
-      "hints": []
+      "section": "Sos",
+      "text": "Wlej wino, zwiększ ogień i gotuj, aż odparuje mniej więcej o połowę i lekko zgęstnieje.",
+      "hints": [
+        "Sos ma być gotowy mniej więcej razem z makaronem. Jeśli zredukuje się wcześniej, zdejmij patelnię na chwilę z ognia."
+      ]
     },
     {
       "stepNo": 5,
+      "section": "Makaron",
+      "text": "Wrzuć makaron do wrzącej wody i gotuj przez mniej więcej połowę czasu z opakowania. Ma być jeszcze wyraźnie twardy w środku.",
+      "hints": []
+    },
+    {
+      "stepNo": 6,
+      "section": "Makaron",
+      "text": "W międzyczasie posiekaj natkę i zetrzyj ser na grubych oczkach.",
+      "optional": true,
+      "hints": []
+    },
+    {
+      "stepNo": 7,
+      "section": "Makaron",
+      "text": "Przerzuć makaron z garnka do gorącego sosu. Zostaw przynajmniej część wody po gotowaniu.",
+      "hints": []
+    },
+    {
+      "stepNo": 8,
+      "section": "Makaron",
+      "text": "Gotuj na dość dużym ogniu, mieszając i potrząsając patelnią, aż makaron będzie al dente. Sos ma się w tym czasie jak najbardziej zredukować, ale nie może całkiem odparować. Gdy robi się za gęsty, dolej trochę wody z gotowania.",
+      "hints": []
+    },
+    {
+      "stepNo": 9,
       "section": "Wykończenie",
-      "text": "Zdejmij z ognia i dopraw solą. Jeśli dajesz, posyp natką i serem startym na grubych oczkach.",
+      "text": "Zdejmij z ognia i posyp natką i serem.",
+      "optional": true,
       "hints": []
     }
   ]
