@@ -29,27 +29,32 @@
     {
       "ingredient": "Makaron spaghetti",
       "quantity": "150",
-      "unit": "g"
+      "unit": "g",
+      "key": "makaron"
     },
     {
       "ingredient": "Czerwone wino wytrawne",
       "quantity": "400",
       "unit": "ml",
-      "note": "Chianti, Sangiovese, Merlot"
+      "note": "Chianti, Sangiovese, Merlot",
+      "key": "wino"
     },
     {
       "ingredient": "Oliwa z oliwek",
       "quantity": "4",
-      "unit": "łyżka"
+      "unit": "łyżka",
+      "key": "oliwa"
     },
     {
       "ingredient": "Czosnek",
       "quantity": "2",
-      "unit": "ząbek"
+      "unit": "ząbek",
+      "key": "czosnek"
     },
     {
       "ingredient": "Sól",
-      "unit": "do smaku"
+      "unit": "do smaku",
+      "key": "sol"
     },
     {
       "ingredient": "Peperoncino (małe suszone papryczki)",
@@ -60,7 +65,8 @@
         {
           "ingredient": "Papryczka chili"
         }
-      ]
+      ],
+      "key": "peperoncino"
     },
     {
       "ingredient": "Pecorino Romano",
@@ -73,12 +79,14 @@
         {
           "ingredient": "Grana Padano"
         }
-      ]
+      ],
+      "key": "ser"
     },
     {
       "ingredient": "Pietruszka (nać)",
       "unit": "do smaku",
-      "optional": true
+      "optional": true,
+      "key": "natka"
     }
   ],
   "steps": [
@@ -91,7 +99,7 @@
     {
       "stepNo": 2,
       "section": "Przygotowanie",
-      "text": "Pokrój czosnek w plasterki ok. 2–3 mm. Peperoncino pokrusz, a świeżą papryczkę pokrój w drobną kostkę.",
+      "text": "Pokrój czosnek {{ing:czosnek}} w plasterki ok. 2–3 mm. Peperoncino {{ing:peperoncino}} pokrusz, a świeżą papryczkę pokrój w drobną kostkę.",
       "hints": [
         "Ostrość peperoncino i świeżych papryczek bardzo się różni. Ilość dobierz do swoich preferencji."
       ]
@@ -99,7 +107,7 @@
     {
       "stepNo": 3,
       "section": "Sos",
-      "text": "Rozgrzej oliwę na patelni na średnim ogniu. Wrzuć czosnek i peperoncino i smaż ok. minuty, aż czosnek lekko się zezłoci.",
+      "text": "Rozgrzej oliwę {{ing:oliwa}} na patelni na średnim ogniu. Wrzuć czosnek i peperoncino i smaż ok. minuty, aż czosnek lekko się zezłoci.",
       "hints": [
         "Przypalony czosnek robi się gorzki."
       ]
@@ -107,7 +115,7 @@
     {
       "stepNo": 4,
       "section": "Sos",
-      "text": "Wlej wino, zwiększ ogień i gotuj, aż odparuje mniej więcej o połowę i lekko zgęstnieje.",
+      "text": "Wlej wino {{ing:wino}}, zwiększ ogień i gotuj, aż odparuje mniej więcej o połowę i lekko zgęstnieje.",
       "hints": [
         "Sos ma być gotowy mniej więcej razem z makaronem. Jeśli zredukuje się wcześniej, zdejmij patelnię na chwilę z ognia."
       ]
@@ -115,7 +123,7 @@
     {
       "stepNo": 5,
       "section": "Makaron",
-      "text": "Wrzuć makaron do wrzącej wody i gotuj przez mniej więcej połowę czasu z opakowania. Ma być jeszcze wyraźnie twardy w środku.",
+      "text": "Wrzuć makaron {{ing:makaron}} do wrzącej wody i gotuj przez mniej więcej połowę czasu z opakowania. Ma być jeszcze wyraźnie twardy w środku.",
       "hints": []
     },
     {
