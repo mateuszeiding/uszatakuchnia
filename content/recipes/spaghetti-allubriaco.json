@@ -1,0 +1,74 @@
+{
+  "name": "Spaghetti all'ubriaco",
+  "servings": 2,
+  "timeMin": 15,
+  "timeMax": 20,
+  "difficulty": 1,
+  "status": "draft",
+  "cautions": [],
+  "taxonomy": {
+    "base": ["makaron"],
+    "cuisine": ["włoska"],
+    "dish": ["danie główne"]
+  },
+  "equipment": [
+    { "name": "Patelnia" },
+    { "name": "Garnek" }
+  ],
+  "ingredients": [
+    { "ingredient": "Makaron spaghetti", "quantity": "150", "unit": "g" },
+    { "ingredient": "Czerwone wino wytrawne", "quantity": "400", "unit": "ml", "note": "Chianti, Sangiovese, Merlot" },
+    { "ingredient": "Oliwa z oliwek", "quantity": "4", "unit": "łyżka" },
+    { "ingredient": "Czosnek", "quantity": "2", "unit": "ząbek" },
+    { "ingredient": "Sól", "unit": "do smaku" },
+    {
+      "ingredient": "Peperoncino (małe suszone papryczki)",
+      "quantity": "1",
+      "unit": "sztuka",
+      "optional": true,
+      "substitutes": [{ "ingredient": "Papryczka chili" }]
+    },
+    {
+      "ingredient": "Pecorino Romano",
+      "unit": "do smaku",
+      "optional": true,
+      "substitutes": [{ "ingredient": "Parmigiano Reggiano" }, { "ingredient": "Grana Padano" }]
+    },
+    { "ingredient": "Pietruszka (nać)", "unit": "do smaku", "optional": true }
+  ],
+  "steps": [
+    {
+      "stepNo": 1,
+      "section": "Sos",
+      "text": "Rozgrzej oliwę na patelni na średnim ogniu. Wrzuć czosnek pokrojony w plasterki ok. 2–3 mm i peperoncino, jeśli dajesz. Smaż ok. minuty, aż czosnek lekko się zezłoci.",
+      "hints": [
+        "Przypalony czosnek robi się gorzki.",
+        "Ostrość peperoncino i świeżych papryczek bardzo się różni. Ilość dobierz do swojej papryczki i do tego, jak ostre lubisz."
+      ]
+    },
+    {
+      "stepNo": 2,
+      "section": "Sos",
+      "text": "Wlej wino, zwiększ ogień i gotuj ok. 3 minuty, aż odparuje mniej więcej o połowę i lekko zgęstnieje. Zdejmij patelnię z ognia.",
+      "hints": ["Sos może spokojnie poczekać, nawet wystygnąć."]
+    },
+    {
+      "stepNo": 3,
+      "section": "Makaron",
+      "text": "Zagotuj osoloną wodę i gotuj makaron przez mniej więcej połowę czasu z opakowania, zwykle 4–5 minut. Ma być jeszcze wyraźnie twardy w środku. Przed odcedzeniem odlej chochlę wody z gotowania.",
+      "hints": []
+    },
+    {
+      "stepNo": 4,
+      "section": "Makaron",
+      "text": "Postaw patelnię z sosem z powrotem na ogniu i od razu przełóż na nią makaron. Gotuj ok. 4–5 minut, mieszając i potrząsając patelnią, aż makaron wchłonie wino i będzie al dente. Jeśli płyn się skończy, zanim makaron dojdzie, dolej trochę wody z gotowania.",
+      "hints": []
+    },
+    {
+      "stepNo": 5,
+      "section": "Wykończenie",
+      "text": "Zdejmij z ognia i dopraw solą. Jeśli dajesz, posyp natką i serem startym na grubych oczkach.",
+      "hints": []
+    }
+  ]
+}

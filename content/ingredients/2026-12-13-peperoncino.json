@@ -1,0 +1,15 @@
+[
+  {
+    "name": "Peperoncino (małe suszone papryczki)",
+    "typeCode": "SPICE",
+    "allergens": [],
+    "nutrition": {
+      "kcal": { "min": 280, "max": 325 },
+      "protein": { "min": 12, "max": 13 },
+      "fat": { "min": 6, "max": 14 },
+      "carbs": { "min": 50, "max": 56 },
+      "fiber": { "min": 25, "max": 28 }
+    },
+    "conversions": [{ "unit": "sztuka", "gramsMin": 0.3, "gramsMax": 0.5 }]
+  }
+]
