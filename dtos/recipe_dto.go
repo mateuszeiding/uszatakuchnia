@@ -123,6 +123,10 @@ type UpsertIngredientRequest struct {
 type UpsertSubstituteRequest struct {
 	IngredientId uint `json:"ingredientId"`
 	Mix          bool `json:"mix"`
+	// Own amount for the whole recipe (full, also with mix); both nil / missing = like the main row.
+	// Always both: one without the other, an unparsable or non-positive quantity or an unknown unit = 422.
+	Quantity *string `json:"quantity"`
+	UnitId   *uint   `json:"unitId"`
 }
 
 // FieldError is a validation error attached to a form field (e.g. "ingredients[2].quantity").

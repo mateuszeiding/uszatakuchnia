@@ -114,8 +114,9 @@ func UnitDelete(w http.ResponseWriter, r *http.Request) {
 		moveTo = &target.ID
 	}
 
-	var used, usedAsPiece int64
+	var used, usedBySub, usedAsPiece int64
 	conn.Model(&entities.RecipeIngredient{}).Where("unit_id = ?", unit.ID).Count(&used)
+	conn.Model(&entities.RecipeIngredientSubstitute{}).Where("unit_id = ?", unit.ID).Count(&usedBySub)
 	conn.Model(&entities.Recipe{}).Where("piece_unit_id = ?", unit.ID).Count(&usedAsPiece)
 
 	// A piece unit needs a replacement that inflects (placek / placki / placków): without one, or with "g",
@@ -139,12 +140,22 @@ func UnitDelete(w http.ResponseWriter, r *http.Request) {
 			Update("piece_unit_id", moveTo).Error; err != nil {
 			return err
 		}
+		// a substitute's amount is quantity and unit together: without a target unit it goes back to "like the row"
+		subs := tx.Model(&entities.RecipeIngredientSubstitute{}).Where("unit_id = ?", unit.ID)
+		if moveTo != nil {
+			subs = subs.Update("unit_id", moveTo)
+		} else {
+			subs = subs.Updates(map[string]any{"quantity": nil, "unit_id": nil})
+		}
+		if err := subs.Error; err != nil {
+			return err
+		}
 		return tx.Delete(&entities.Unit{}, unit.ID).Error
 	}); err != nil {
 		resp.Error(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	resp.JSON(w, http.StatusOK, map[string]any{"deleted": unit.ID, "moved": used + usedAsPiece})
+	resp.JSON(w, http.StatusOK, map[string]any{"deleted": unit.ID, "moved": used + usedBySub + usedAsPiece})
 }
 
 // ─── Equipment (admin → Classification → Equipment) ─────────────────

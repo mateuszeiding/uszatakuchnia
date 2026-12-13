@@ -67,6 +67,8 @@ export interface IRecipeEquipment {
     name: string;
     spec: string | null;
     optional: boolean;
+    /** Litres for the base portion; null = no capacity (scaledCapacity scales it). */
+    capacityL: number | null;
 }
 
 /** "Na podstawie" (practically the same recipe) or "Inspiracja" (an idea taken; the recipe is our own). */
@@ -161,9 +163,20 @@ export interface IUpsertRecipeRequest {
         /** How much of the row we eat, in % (0–100); missing = 100. */
         eatenPct: number;
         linkedRecipeId?: number | null;
-        substitutes: { ingredientId: number; mix: boolean }[];
+        /** quantity + unitId: own amount (both or neither; null = like the row). */
+        substitutes: {
+            ingredientId: number;
+            mix: boolean;
+            quantity: string | null;
+            unitId: number | null;
+        }[];
     }[];
-    equipment: { equipmentId: number; spec: string | null; optional: boolean }[];
+    equipment: {
+        equipmentId: number;
+        spec: string | null;
+        optional: boolean;
+        capacityL: number | null;
+    }[];
     /** Without blank rows; missing field = unchanged. */
     sources?: IRecipeSource[];
 }

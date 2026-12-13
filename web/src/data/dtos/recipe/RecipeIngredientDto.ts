@@ -13,9 +13,15 @@ export interface IRecipeSubstitute {
     name: string;
     /** "Half and half" with the main ingredient (half the quantity each). */
     mix: boolean;
+    /** Own amount for the whole recipe (full, also with mix), as in the row; all null = the row's quantity and unit. */
+    quantity: string | null;
+    unitId: number | null;
+    /** Unit name (dictionary form); unitLabel() inflects it. */
+    unit: string | null;
     allergens: string[];
     ingredientType: { code: string; label: string };
     skipShopping: boolean;
+    /** Grams per 1 unit, in the substitute's own unit when it has one (else the row's); null = can't convert. */
     gramsPerUnit: { min: number; max: number } | null;
     /** The ingredient has macro data (otherwise "no nutrition data"). */
     hasNutrition: boolean;
@@ -55,6 +61,12 @@ export class RecipeIngredientDto {
 
     constructor(obj: Partial<RecipeIngredientDto>) {
         Object.assign(this, obj);
-        this.substitutes = obj.substitutes ?? [];
+        // an API older than the substitute's own amount: no fields = like the row
+        this.substitutes = (obj.substitutes ?? []).map((s) => ({
+            ...s,
+            quantity: s.quantity ?? null,
+            unitId: s.unitId ?? null,
+            unit: s.unit ?? null,
+        }));
     }
 }

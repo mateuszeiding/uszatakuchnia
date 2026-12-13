@@ -2,6 +2,7 @@ package services
 
 import (
 	"fmt"
+	"strings"
 
 	"uszatakuchnia/db/entities"
 	"uszatakuchnia/dtos"
@@ -9,8 +10,9 @@ import (
 	"gorm.io/gorm"
 )
 
-// validateSubstitutes: the substitute exists, differs from the main ingredient, no duplicates in the row.
-func validateSubstitutes(tx *gorm.DB, req dtos.UpsertRecipeRequest, add func(field, msg string)) error {
+// validateSubstitutes: the substitute exists, differs from the main ingredient, no duplicates in the row;
+// an own amount has both a positive quantity and a known unit that takes a quantity.
+func validateSubstitutes(tx *gorm.DB, req dtos.UpsertRecipeRequest, units map[uint]entities.Unit, add func(field, msg string)) error {
 	ids := []uint{}
 	for _, it := range req.Ingredients {
 		for _, s := range it.Substitutes {
@@ -46,18 +48,58 @@ func validateSubstitutes(tx *gorm.DB, req dtos.UpsertRecipeRequest, add func(fie
 				add(f, "Ten zamiennik już jest przy składniku")
 			}
 			seen[o] = true
+			validateSubstituteAmount(s, units, f, add)
 		}
 	}
 	return nil
 }
 
+// validateSubstituteAmount: an own amount needs both fields, a positive parsable quantity and a known unit with a quantity.
+func validateSubstituteAmount(s dtos.UpsertSubstituteRequest, units map[uint]entities.Unit, f string, add func(field, msg string)) {
+	qty := ""
+	if s.Quantity != nil {
+		qty = strings.TrimSpace(*s.Quantity)
+	}
+	switch {
+	case qty == "" && s.UnitId == nil:
+		return
+	case qty == "":
+		add(f+".quantity", "Podaj ilość zamiennika razem z jednostką albo usuń obie")
+		return
+	case s.UnitId == nil:
+		add(f+".unitId", "Podaj jednostkę zamiennika razem z ilością albo usuń obie")
+		return
+	}
+	if q, ok := ParseQuantity(qty); !ok || q.Empty || q.Min <= 0 {
+		add(f+".quantity", "Niepoprawna ilość zamiennika (np. 2, 1,5, 1/4, 2–3)")
+	}
+	u, found := units[*s.UnitId]
+	switch {
+	case !found:
+		add(f+".unitId", "Nieznana jednostka")
+	case u.NoQty:
+		add(f+".unitId", fmt.Sprintf("Jednostka „%s” nie przyjmuje ilości", u.Name))
+	}
+}
+
+// substituteAmount: the request's own amount as stored (both nil when there's none; validated before).
+func substituteAmount(s dtos.UpsertSubstituteRequest) (*string, *uint) {
+	if s.Quantity == nil || s.UnitId == nil || strings.TrimSpace(*s.Quantity) == "" {
+		return nil, nil
+	}
+	q := strings.TrimSpace(*s.Quantity)
+	return &q, s.UnitId
+}
+
 // createSubstitutes saves a row's substitutes (the row exists already; the old ones went with the cascade when rows were replaced).
 func createSubstitutes(tx *gorm.DB, recipeID uint, sortOrder int, subs []dtos.UpsertSubstituteRequest) error {
 	for k, s := range subs {
+		qty, unitID := substituteAmount(s)
 		row := entities.RecipeIngredientSubstitute{
 			RecipeID: recipeID, SortOrder: sortOrder, Position: k + 1, IngredientID: s.IngredientId, Mix: s.Mix,
+			Quantity: qty, UnitID: unitID,
 		}
-		if err := tx.Omit("Ingredient").Create(&row).Error; err != nil {
+		if err := tx.Omit("Ingredient", "Unit").Create(&row).Error; err != nil {
 			return err
 		}
 	}
@@ -82,6 +124,25 @@ func nutritionLineOf(it entities.RecipeIngredient) NutritionLine {
 	return l
 }
 
+// substituteLineOf: the substitute's macro line — the row's line (eaten share, optional) with the substitute's own
+// quantity and unit when it has them (needs Substitutes.Unit preloaded). The ingredient id is set by the caller.
+func substituteLineOf(main NutritionLine, s entities.RecipeIngredientSubstitute) NutritionLine {
+	alt := main
+	if !s.OwnAmount() {
+		return alt
+	}
+	qty, ok := ParseQuantity(*s.Quantity)
+	if !ok {
+		qty = Quantity{Empty: true}
+	}
+	alt.Qty, alt.UnitID, alt.UnitName, alt.NoQty = qty, s.UnitID, "", false
+	if s.Unit != nil {
+		alt.UnitName = s.Unit.Name
+		alt.NoQty = s.Unit.NoQty
+	}
+	return alt
+}
+
 // FillLineNutrition sets the macro share of every row and every substitute (mix = half main + half
 // substitute), plus grams per unit and "has macro data" for substitutes. items and e.Ingredients in the same order.
 func FillLineNutrition(items []dtos.RecipeIngredientDto, e entities.Recipe, ix *NutritionIndex) {
@@ -89,11 +150,15 @@ func FillLineNutrition(items []dtos.RecipeIngredientDto, e entities.Recipe, ix *
 		if i >= len(e.Ingredients) {
 			return
 		}
-		main := nutritionLineOf(e.Ingredients[i])
+		row := e.Ingredients[i]
+		main := nutritionLineOf(row)
 		items[i].Nutrition = ix.LineNutrition([]NutritionLine{main}, e.NutritionDivisor())
 		for k := range items[i].Substitutes {
 			sub := &items[i].Substitutes[k]
 			alt := main
+			if k < len(row.Substitutes) {
+				alt = substituteLineOf(main, row.Substitutes[k])
+			}
 			alt.IngredientID = sub.IngredientID
 			lines := []NutritionLine{alt}
 			if sub.Mix {
@@ -102,10 +167,10 @@ func FillLineNutrition(items []dtos.RecipeIngredientDto, e entities.Recipe, ix *
 			sub.Nutrition = ix.LineNutrition(lines, e.NutritionDivisor())
 			sub.HasNutrition = len(ix.ResolveMacros(sub.IngredientID)) > 0
 			sub.GramsPerUnit = nil
-			if main.NoQty {
+			if alt.NoQty {
 				continue
 			}
-			if g, ok := ix.GramsPerUnit(sub.IngredientID, main.UnitID, main.UnitName); ok {
+			if g, ok := ix.GramsPerUnit(sub.IngredientID, alt.UnitID, alt.UnitName); ok {
 				sub.GramsPerUnit = &dtos.GramsRangeDto{Min: g.Min, Max: g.Upper()}
 			}
 		}

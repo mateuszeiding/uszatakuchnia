@@ -7,7 +7,12 @@
 import type { RecipeIngredientDto } from '@/data/dtos/recipe/RecipeIngredientDto';
 import type { IUnit } from '@/data/dtos/taxonomy/DictionariesDto';
 import { scaleQuantity } from '@/shared/utils/quantity';
-import { chosenSub, type SubsMap } from '@/shared/utils/substitutes';
+import {
+    amountText as variantText,
+    chosenSub,
+    type SubsMap,
+    variantAmount,
+} from '@/shared/utils/substitutes';
 
 export type RefPart = '1/2' | '1/3' | '1/4' | '2/3' | '3/4' | 'rest';
 
@@ -170,16 +175,12 @@ export function resolveRef(ref: IIngRef, ctx: IRefContext): IRefView | null {
     // nothing left for "reszta" (the fractions already add up to the whole): the formatter would round 0 up
     // to 1/4, so show nothing; the form warns about it
     if (!whole.qty || part <= 1e-9) return null;
-    const amount = scaleQuantity(ing.quantity, ing.unit, unit, ctx.ratio * part);
-
+    // the chosen variant's amount (substitutes.variantAmount): its own unit, half and half as two amounts
     const sub = chosenSub(ing, ctx.subs);
-    let qty = amountText(amount);
+    const qty = variantText(variantAmount(ing, sub, ctx.units, ctx.ratio * part));
     let lead: string | null = null;
-    if (sub?.mix) {
-        const h = scaleQuantity(ing.quantity, ing.unit, unit, ctx.ratio * part * 0.5);
-        qty = h.unit ? `${h.qty} + ${h.qty} ${h.unit}` : `${h.qty} + ${h.qty}`;
-        lead = `${firstWord(ing.ingredientName)} + ${firstWord(sub.name)}`;
-    } else if (sub) lead = lowerFirst(sub.name);
+    if (sub?.mix) lead = `${firstWord(ing.ingredientName)} + ${firstWord(sub.name)}`;
+    else if (sub) lead = lowerFirst(sub.name);
 
     const dup =
         ctx.ingredients.filter((i) => i.ingredientId === ing.ingredientId).length > 1 &&

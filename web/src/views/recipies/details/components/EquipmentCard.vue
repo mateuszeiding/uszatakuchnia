@@ -2,11 +2,19 @@
 import { computed } from 'vue';
 
 import type { IRecipeEquipment } from '@/data/dtos/recipe/RecipeDto';
+import { capacityText } from '@/shared/utils/capacity';
 
 // Desktop, from 4 items: two columns (row-wise grid). Lines only BETWEEN items:
 // the last item in each column has no line (index + columns >= item count).
 // compact = a section of the "Sprzęt i składniki" sheet in cooking mode: header like an ingredient group, one column.
-const props = defineProps<{ items: IRecipeEquipment[]; compact?: boolean }>();
+// Capacity ("ok. 8 l") right after the name, scaled with the ingredients' multiplier (exact at the base portion).
+const props = defineProps<{
+    items: IRecipeEquipment[];
+    /** The ingredients' portion multiplier; missing = 1. */
+    ratio?: number;
+    compact?: boolean;
+}>();
+const cap = (x: IRecipeEquipment) => capacityText(x.capacityL, props.ratio ?? 1);
 
 const twoCols = computed(() => !props.compact && props.items.length >= 4);
 const headingId = computed(() => (props.compact ? 'h-equip-cook' : 'h-equip'));
@@ -36,6 +44,12 @@ const headingId = computed(() => (props.compact ? 'h-equip-cook' : 'h-equip'));
             >
                 <span class="equip__name">
                     {{ x.name }}
+                    <span
+                        v-if="cap(x)"
+                        class="equip__cap"
+                    >
+                        {{ cap(x) }}
+                    </span>
                     <em
                         v-if="x.optional"
                         class="equip__opt"
@@ -104,6 +118,15 @@ const headingId = computed(() => (props.compact ? 'h-equip-cook' : 'h-equip'));
     font-size: 15px;
     line-height: 1.4;
     color: var(--ink);
+}
+/* 8 px from the name: the space between them + 4 px */
+.equip__cap {
+    margin-left: 4px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
 }
 .equip__opt {
     color: var(--ink-muted);

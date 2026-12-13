@@ -11,6 +11,7 @@ func MapRecipeEquipmentToDto(a []entities.RecipeEquipment) []dtos.RecipeEquipmen
 	for _, e := range a {
 		out = append(out, dtos.RecipeEquipmentDto{
 			EquipmentID: e.EquipmentID, Name: e.Equipment.Name, Spec: e.Spec, Optional: e.Optional,
+			CapacityL: e.CapacityL,
 		})
 	}
 	return out

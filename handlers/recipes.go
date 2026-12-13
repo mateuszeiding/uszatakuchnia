@@ -156,6 +156,7 @@ func RecipeGet(w http.ResponseWriter, r *http.Request) {
 		Preload("Ingredients.Substitutes", func(tx *gorm.DB) *gorm.DB { return tx.Order("position") }).
 		Preload("Ingredients.Substitutes.Ingredient.Allergens").
 		Preload("Ingredients.Substitutes.Ingredient.Type").
+		Preload("Ingredients.Substitutes.Unit").
 		Preload("Taxonomy.Value.Axis").
 		Preload("Equipment", func(tx *gorm.DB) *gorm.DB { return tx.Order("sort_order") }).
 		Preload("Equipment.Equipment").

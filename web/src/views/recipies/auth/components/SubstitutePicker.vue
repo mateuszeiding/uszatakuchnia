@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
-import type { ISubItem } from '../recipeForm';
+import { type ISubItem, subHasOwn } from '../recipeForm';
 
 import type { IngredientDto } from '@/data/dtos/ingredients/IngredientDto';
 
@@ -44,7 +44,16 @@ watch(q, () => (hi.value = 0));
 
 function add(i: IngredientDto | undefined, mix: boolean) {
     if (!i || has(i.id, mix)) return;
-    emit('add', { ingredientId: i.id, name: i.name, mix });
+    // the same ingredient already added the other way with its own amount: start from that amount
+    const twin = props.current.find((s) => s.ingredientId === i.id && s.mix !== mix);
+    const own = twin && subHasOwn(twin);
+    emit('add', {
+        ingredientId: i.id,
+        name: i.name,
+        mix,
+        qty: own ? twin.qty : '',
+        unitId: own ? twin.unitId : null,
+    });
 }
 
 async function scrollHi() {

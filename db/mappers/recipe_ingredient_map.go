@@ -30,15 +30,26 @@ func MapRecipeIngredientToDto(e entities.RecipeIngredient) dtos.RecipeIngredient
 	}
 }
 
-// mapSubstitutes needs Ingredients.Substitutes.Ingredient.{Allergens,Type} preloaded.
+// mapSubstitutes needs Ingredients.Substitutes.Ingredient.{Allergens,Type} and Ingredients.Substitutes.Unit preloaded.
 // gramsPerUnit, hasNutrition and nutrition are filled in by services.FillLineNutrition.
 func mapSubstitutes(a []entities.RecipeIngredientSubstitute) []dtos.RecipeSubstituteDto {
 	out := make([]dtos.RecipeSubstituteDto, 0, len(a))
 	for _, s := range a {
+		var quantity, unit *string
+		var unitID *uint
+		if s.OwnAmount() {
+			quantity, unitID = s.Quantity, s.UnitID
+			if s.Unit != nil {
+				unit = &s.Unit.Name
+			}
+		}
 		out = append(out, dtos.RecipeSubstituteDto{
 			IngredientID:   s.IngredientID,
 			Name:           s.Ingredient.Name,
 			Mix:            s.Mix,
+			Quantity:       quantity,
+			UnitID:         unitID,
+			Unit:           unit,
 			Allergens:      mapIngredientAllergenCodes(s.Ingredient.Allergens),
 			IngredientType: dtos.IngredientTypeRefDto{Code: s.Ingredient.Type.Code, Label: s.Ingredient.Type.Name},
 			SkipShopping:   s.Ingredient.SkipShopping,
