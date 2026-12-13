@@ -28,7 +28,7 @@
   "equipment": [
     {
       "name": "Garnek",
-      "spec": "ok. 4 l"
+      "capacityL": 4
     },
     {
       "name": "Sito"
@@ -55,16 +55,18 @@
       "key": "lapki"
     },
     {
-      "ingredient": "Golonka wieprzowa (przednia)",
-      "quantity": "1",
-      "unit": "sztuka",
+      "ingredient": "Kości wieprzowe (szpikowe)",
+      "quantity": "165",
+      "unit": "g",
+      "eatenPct": 10,
+      "key": "wieprzowina",
       "substitutes": [
         {
-          "ingredient": "Kości wieprzowe (szpikowe)"
+          "ingredient": "Golonka wieprzowa (przednia)",
+          "quantity": "0,5",
+          "unit": "sztuka"
         }
-      ],
-      "eatenPct": 10,
-      "key": "golonka"
+      ]
     },
     {
       "ingredient": "Słonina",
@@ -142,13 +144,13 @@
     {
       "stepNo": 2,
       "section": "Przygotowanie mięsa",
-      "text": "Zdejmij z golonki {{ing:golonka}} skórę i przetnij golonkę na pół.",
+      "text": "Jeśli bierzesz golonkę, zdejmij z niej skórę.",
       "hints": []
     },
     {
       "stepNo": 3,
       "section": "Przygotowanie mięsa",
-      "text": "Zagotuj wodę w garnku i wrzuć korpusy {{ing:korpusy}}, łapki i golonkę. Gotuj ok. 5 minut od ponownego zagotowania i cały czas zbieraj szumowiny. Potem odcedź i opłucz wszystko pod zimną wodą.",
+      "text": "Zagotuj wodę w garnku i wrzuć korpusy {{ing:korpusy}}, łapki i wieprzowinę {{ing:wieprzowina}}. Gotuj ok. 5 minut od ponownego zagotowania i cały czas zbieraj szumowiny. Potem odcedź i opłucz wszystko pod zimną wodą.",
       "hints": [
         "Krew i zanieczyszczenia z mięsa zmętniłyby bulion."
       ]
@@ -162,7 +164,7 @@
     {
       "stepNo": 5,
       "section": "Gotowanie",
-      "text": "Do czystego garnka włóż golonkę, na nią korpusy, a na wierzch łapki. Dorzuć warzywa, czosnek, imbir i słoninę {{ing:slonina}}.",
+      "text": "Do czystego garnka włóż wieprzowinę, na nią korpusy, a na wierzch łapki. Dorzuć warzywa, czosnek, imbir i słoninę {{ing:slonina}}.",
       "hints": []
     },
     {

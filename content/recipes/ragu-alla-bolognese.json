@@ -144,7 +144,7 @@
   "equipment": [
     {
       "name": "Garnek",
-      "spec": "3–4 l"
+      "capacityL": 4
     },
     {
       "name": "Patelnia"
