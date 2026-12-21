@@ -1,0 +1,68 @@
+[
+  {
+    "name": "Cebula",
+    "typeCode": "VEGETABLE",
+    "allergens": [],
+    "nutrition": {
+      "carbs": {
+        "min": 9.3,
+        "max": null
+      },
+      "fat": {
+        "min": 0.1,
+        "max": null
+      },
+      "fiber": {
+        "min": 1.7,
+        "max": null
+      },
+      "kcal": {
+        "min": 40,
+        "max": null
+      },
+      "protein": {
+        "min": 1.1,
+        "max": null
+      }
+    },
+    "conversions": [
+      {
+        "unit": "sztuka",
+        "gramsMin": 100,
+        "gramsMax": 150
+      }
+    ],
+    "pieceSizes": [
+      {
+        "forms": [
+          "mała",
+          "małe",
+          "małych"
+        ],
+        "gramsMin": 60,
+        "gramsMax": 100,
+        "isDefault": false
+      },
+      {
+        "forms": [
+          "średnia",
+          "średnie",
+          "średnich"
+        ],
+        "gramsMin": 100,
+        "gramsMax": 150,
+        "isDefault": true
+      },
+      {
+        "forms": [
+          "duża",
+          "duże",
+          "dużych"
+        ],
+        "gramsMin": 150,
+        "gramsMax": 250,
+        "isDefault": false
+      }
+    ]
+  }
+]
