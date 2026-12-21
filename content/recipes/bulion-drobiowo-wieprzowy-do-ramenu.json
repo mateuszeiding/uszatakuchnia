@@ -73,19 +73,17 @@
     },
     {
       "ingredient": "Cebula",
-      "quantity": "75",
-      "unit": "g",
+      "quantity": "1/3",
+      "unit": "sztuka",
       "eatenPct": 0,
-      "key": "cebula",
-      "note": "1 mała"
+      "key": "cebula"
     },
     {
       "ingredient": "Marchew",
-      "quantity": "50",
-      "unit": "g",
+      "quantity": "1/3",
+      "unit": "sztuka",
       "eatenPct": 0,
-      "key": "marchew",
-      "note": "ok. 1/2 sztuki"
+      "key": "marchew"
     },
     {
       "ingredient": "Czosnek",
