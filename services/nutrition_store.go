@@ -6,7 +6,7 @@ import (
 	"gorm.io/gorm"
 )
 
-// LoadNutritionIndex loads all ingredients, conversions and units (the tables are small).
+// LoadNutritionIndex loads all ingredients, conversions, piece sizes and units (the tables are small).
 func LoadNutritionIndex(tx *gorm.DB) (*NutritionIndex, error) {
 	var ings []entities.Ingredient
 	if err := tx.Omit("Type", "Parent", "Image").Find(&ings).Error; err != nil {
@@ -14,6 +14,10 @@ func LoadNutritionIndex(tx *gorm.DB) (*NutritionIndex, error) {
 	}
 	var convs []entities.IngredientUnitConversion
 	if err := tx.Find(&convs).Error; err != nil {
+		return nil, err
+	}
+	var sizes []entities.IngredientPieceSize
+	if err := tx.Order("sort, id").Find(&sizes).Error; err != nil {
 		return nil, err
 	}
 	var units []entities.Unit
@@ -26,6 +30,7 @@ func LoadNutritionIndex(tx *gorm.DB) (*NutritionIndex, error) {
 		Children:     map[uint][]uint{},
 		Parent:       map[uint]*uint{},
 		Conversions:  map[uint]map[uint]entities.MacroRange{},
+		PieceSizes:   map[uint][]entities.IngredientPieceSize{},
 		Names:        map[uint]string{},
 		NoQtyUnits:   map[uint]bool{},
 		UnitIDByName: map[string]uint{},
@@ -51,6 +56,9 @@ func LoadNutritionIndex(tx *gorm.DB) (*NutritionIndex, error) {
 			ix.Conversions[c.IngredientID] = map[uint]entities.MacroRange{}
 		}
 		ix.Conversions[c.IngredientID][c.UnitID] = entities.MacroRange{Min: c.GramsMin, Max: c.GramsMax}
+	}
+	for _, s := range sizes {
+		ix.PieceSizes[s.IngredientID] = append(ix.PieceSizes[s.IngredientID], s)
 	}
 	for _, u := range units {
 		ix.UnitIDByName[u.Name] = u.ID

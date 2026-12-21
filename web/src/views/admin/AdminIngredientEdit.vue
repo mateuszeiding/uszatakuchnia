@@ -35,6 +35,7 @@ import type { IngredientDto } from '@/data/dtos/ingredients/IngredientDto';
 import type { IDictionaries } from '@/data/dtos/taxonomy/DictionariesDto';
 import { LOADING_DICTIONARIES } from '@/data/dtos/taxonomy/loadingDictionaries';
 import { NUTRIENTS } from '@/shared/utils/nutrition';
+import { PIECE_UNIT } from '@/shared/utils/pieces';
 
 const props = defineProps<{ id?: string }>();
 const LIST = '/admin/ingredients';
@@ -95,12 +96,15 @@ const ownKeys = computed(() =>
 );
 const ownCount = computed(() => ownKeys.value.length);
 const units = computed(() => convertibleUnits(dicts.value?.units ?? []));
+const pieceUnitId = computed(
+    () => dicts.value?.units.find((u) => u.name === PIECE_UNIT)?.id ?? null
+);
 const inheritedConversions = computed(() =>
     (parent.value?.conversions ?? []).map((c) => ({ ...c, inherited: true }))
 );
 
 async function save() {
-    errors.value = validateForm(form.value);
+    errors.value = validateForm(form.value, pieceUnitId.value);
     serverError.value = '';
     if (Object.keys(errors.value).length) {
         serverError.value = 'Popraw zaznaczone pola.';
@@ -108,7 +112,7 @@ async function save() {
     }
     saving.value = true;
     try {
-        const payload = toPayload(form.value);
+        const payload = toPayload(form.value, pieceUnitId.value);
         if (ingredientId.value != null) await updateIngredient(ingredientId.value, payload);
         else await createIngredient(payload);
         await invalidateIngredients(qc);
@@ -263,12 +267,16 @@ onBeforeRouteUpdate(guard);
             <p class="edit__hint">
                 Ile gramów waży 1 jednostka tego składnika. Dzięki temu „2 szklanki” w przepisie
                 wliczają się do makro. Gramy i kilogramy liczymy automatycznie, mililitry jako 1 ml
-                = 1 g, jeśli nie podasz przelicznika.
+                = 1 g, jeśli nie podasz przelicznika. Przelicznik „sztuka” dodatkowo dopisuje na
+                stronie orientacyjne sztuki przy gramach.
             </p>
             <ConversionsTable
                 v-model="form.conversions"
+                v-model:sizes="form.pieceSizes"
                 :units="units"
+                :piece-unit-id="pieceUnitId"
                 :inherited="inheritedConversions"
+                :inherited-piece="parent?.piece ?? null"
                 :name="form.name"
                 :errors="errors"
             />

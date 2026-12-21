@@ -191,6 +191,7 @@ func RecipeGet(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	services.FillGramsPerUnit(dto.Ingredients, ix)
+	services.FillPieces(dto.Ingredients, ix)
 	services.FillLineNutrition(dto.Ingredients, entity, ix)
 
 	// Recipes that link to this one (delete modal): "Recipe · ingredient".

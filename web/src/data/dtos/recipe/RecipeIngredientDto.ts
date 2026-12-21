@@ -1,4 +1,5 @@
 import type { IRecipeNutrition } from '@/shared/utils/nutrition';
+import type { IPiece } from '@/shared/utils/pieces';
 
 export interface ILinkedRecipe {
     id: number;
@@ -23,6 +24,8 @@ export interface IRecipeSubstitute {
     skipShopping: boolean;
     /** Grams per 1 unit, in the substitute's own unit when it has one (else the row's); null = can't convert. */
     gramsPerUnit: { min: number; max: number } | null;
+    /** Weight of one "sztuka" with sizes, for approximate pieces next to grams; null = no such conversion. */
+    piece: IPiece | null;
     /** The ingredient has macro data (otherwise "no nutrition data"). */
     hasNutrition: boolean;
     /** The variant's share of the per-serving macros; null = the row doesn't count. */
@@ -53,6 +56,8 @@ export class RecipeIngredientDto {
     skipShopping: boolean = false;
     /** Grams per 1 unit of this row; null = can't convert. */
     gramsPerUnit: { min: number; max: number } | null = null;
+    /** Weight of one "sztuka" with sizes, for approximate pieces next to grams; null = no such conversion. */
+    piece: IPiece | null = null;
     /** Recipe link; drafts come too, and the public page hides them (publicLink). */
     linkedRecipe: ILinkedRecipe | null = null;
     /** This row's share of the per-serving macros (shares add up to the recipe's nutrition); null = the row doesn't count. */
@@ -61,12 +66,13 @@ export class RecipeIngredientDto {
 
     constructor(obj: Partial<RecipeIngredientDto>) {
         Object.assign(this, obj);
-        // an API older than the substitute's own amount: no fields = like the row
+        // an API older than these fields: no own amount = like the row, no pieces = no hint
         this.substitutes = (obj.substitutes ?? []).map((s) => ({
             ...s,
             quantity: s.quantity ?? null,
             unitId: s.unitId ?? null,
             unit: s.unit ?? null,
+            piece: s.piece ?? null,
         }));
     }
 }

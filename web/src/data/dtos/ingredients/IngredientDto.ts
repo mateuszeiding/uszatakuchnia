@@ -3,6 +3,7 @@ import type { IType } from './IType';
 
 import { IngredientType } from '@/shared/enums/IngredientType';
 import type { Macros } from '@/shared/utils/nutrition';
+import type { IPiece, IPieceSize } from '@/shared/utils/pieces';
 
 /** Unit-to-grams conversion; inherited = from the parent ingredient. */
 export interface IConversion {
@@ -36,6 +37,10 @@ export class IngredientDto {
     /** Macros per 100 g for display: own or inherited. */
     resolvedNutrition: Macros = {};
     conversions: IConversion[] = [];
+    /** Own named sizes of one piece, in order. */
+    pieceSizes: IPieceSize[] = [];
+    /** Weight of one "sztuka" with sizes, own or inherited; null = no such conversion. */
+    piece: IPiece | null = null;
 
     constructor(obj: Partial<IngredientDto>) {
         Object.assign(this, obj);

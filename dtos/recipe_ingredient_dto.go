@@ -27,6 +27,8 @@ type RecipeIngredientDto struct {
 	SkipShopping bool `json:"skipShopping"`
 	// Grams per 1 unit of this row; nil = can't convert (the shopping list adds up mixed units via grams).
 	GramsPerUnit *GramsRangeDto `json:"gramsPerUnit"`
+	// Weight of one "sztuka" with named sizes, for approximate pieces next to grams; nil = no such conversion.
+	Piece *PieceDto `json:"piece"`
 
 	// Drafts are returned too (with their status): the public page hides them, the form shows them.
 	LinkedRecipe *LinkedRecipeDto `json:"linkedRecipe"`
@@ -40,19 +42,21 @@ type RecipeIngredientDto struct {
 
 // RecipeSubstituteDto is a row's substitute with data for allergens, the shopping list and macros (no extra request).
 type RecipeSubstituteDto struct {
-	IngredientID   uint                 `json:"ingredientId"`
-	Name           string               `json:"name"`
-	Mix            bool                 `json:"mix"` // "half and half" with the main ingredient
+	IngredientID uint   `json:"ingredientId"`
+	Name         string `json:"name"`
+	Mix          bool   `json:"mix"` // "half and half" with the main ingredient
 	// Own amount for the whole recipe (full, also with mix), as in the row: quantity text, unit id and name.
 	// All nil = the row's quantity and unit.
-	Quantity *string `json:"quantity"`
-	UnitID   *uint   `json:"unitId"`
-	Unit     *string `json:"unit"`
+	Quantity       *string              `json:"quantity"`
+	UnitID         *uint                `json:"unitId"`
+	Unit           *string              `json:"unit"`
 	Allergens      []string             `json:"allergens"`
 	IngredientType IngredientTypeRefDto `json:"ingredientType"`
 	SkipShopping   bool                 `json:"skipShopping"`
 	// Grams per 1 unit for the substitute, in its own unit when it has one (else the row's); nil = can't convert.
 	GramsPerUnit *GramsRangeDto `json:"gramsPerUnit"`
+	// As in the row, for the substitute.
+	Piece *PieceDto `json:"piece"`
 	// The ingredient has any macro data (otherwise "no nutrition data").
 	HasNutrition bool `json:"hasNutrition"`
 	// The variant's share of the per-serving macros (mix = half main + half substitute); nil = the row doesn't count.

@@ -18,6 +18,10 @@ type IngredientDto struct {
 	ResolvedNutrition map[string]entities.MacroRange `json:"resolvedNutrition"`
 	// Unit conversions: own + inherited from ancestors (inherited) for units without an own one.
 	Conversions []ConversionDto `json:"conversions"`
+	// Own named sizes of one piece, in order; [] = none.
+	PieceSizes []IngredientPieceSizeDto `json:"pieceSizes"`
+	// The resolved "sztuka" weight with sizes, as in a recipe row (own or inherited); nil = no such conversion.
+	Piece *PieceDto `json:"piece"`
 }
 
 type ConversionDto struct {
@@ -37,6 +41,8 @@ type IngredientRequest struct {
 	SkipShopping bool                           `json:"skipShopping"`
 	Nutrition    map[string]entities.MacroRange `json:"nutrition"`
 	Conversions  []ConversionRequest            `json:"conversions"`
+	// Named sizes of one piece in order. Missing (or null) = leave them as they are, [] = remove them all.
+	PieceSizes *[]IngredientPieceSizeRequest `json:"pieceSizes"`
 }
 
 type ConversionRequest struct {

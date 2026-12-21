@@ -16,7 +16,13 @@ import type {
 } from '@/data/dtos/recipe/RecipeIngredientDto';
 import type { IUnit } from '@/data/dtos/taxonomy/DictionariesDto';
 import { eatenTag } from '@/shared/utils/eaten';
-import { hasOwnAmount, optionName, partAmount, variantParts } from '@/shared/utils/substitutes';
+import {
+    hasOwnAmount,
+    optionName,
+    partAmount,
+    partPieces,
+    variantParts,
+} from '@/shared/utils/substitutes';
 
 // After checking, only the quantity and name are struck through, so the note stays readable.
 // Icons (⇄ substitutes, book = recipe link) are SIBLINGS of the button (not inside it): clicking an icon doesn't check the row,
@@ -44,6 +50,7 @@ const parts = computed(() =>
     variantParts(props.ing, swapped.value).map((p) => ({
         ...p,
         amount: partAmount(p, props.units, props.ratio),
+        pieces: partPieces(p, props.units, props.ratio),
     }))
 );
 const mainAmount = computed(() =>
@@ -55,6 +62,10 @@ const twoLines = computed(() => parts.value.length === 2 && own.value);
 /** One-line row: a substitute's amount; the main one's for no choice and for half and half without an own amount. */
 const amount = computed(() =>
     swapped.value && !swapped.value.mix ? parts.value[0]!.amount : mainAmount.value
+);
+/** Approximate pieces under the first amount. A one-line half and half shows one amount for two ingredients: no hint. */
+const firstPieces = computed(() =>
+    parts.value.length === 2 && !twoLines.value ? null : parts.value[0]!.pieces
 );
 const fmt = (a: { qty: string; unit: string }) => [a.qty, a.unit].filter(Boolean).join(' ');
 
@@ -122,6 +133,13 @@ async function close() {
                     {{ twoLines ? parts[0]!.amount.unit : amount.unit }}
                 </span>
                 <span
+                    v-if="firstPieces"
+                    class="ing-pieces"
+                >
+                    <QtyText :text="`ok. ${firstPieces.qty}`" />
+                    {{ firstPieces.form }}
+                </span>
+                <span
                     v-if="ing.note"
                     class="ing-item__note"
                 >
@@ -165,6 +183,13 @@ async function close() {
                     <span class="ing-item__strike">
                         <QtyText :text="parts[1]!.amount.qty" />
                         {{ parts[1]!.amount.unit }}
+                    </span>
+                    <span
+                        v-if="parts[1]!.pieces"
+                        class="ing-pieces"
+                    >
+                        <QtyText :text="`ok. ${parts[1]!.pieces.qty}`" />
+                        {{ parts[1]!.pieces.form }}
                     </span>
                 </span>
                 <span class="ing-item__name">
@@ -276,6 +301,19 @@ async function close() {
     font-size: 13px;
     font-weight: 600;
 }
+/* computed pieces: the quantity's typeface, clearly weaker than the grams; may wrap, the column keeps its width */
+.ing-pieces {
+    display: block;
+    margin-top: 1px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--ink-muted);
+    overflow-wrap: anywhere;
+}
+.ing-pieces + .ing-item__note {
+    margin-top: 3px;
+}
 .ing-item__note {
     display: block;
     font-family: var(--font-sans);
@@ -309,6 +347,13 @@ async function close() {
 .ing-item__mix {
     font-size: 12px;
     color: var(--ink-muted);
+}
+/* with pieces under the amounts the two lines need more air; "pół na pół" stays close */
+.ing-item--two:has(.ing-pieces) {
+    row-gap: 6px;
+}
+.ing-item--two:has(.ing-pieces) .ing-item__mix {
+    margin-top: -4px;
 }
 .ing-item.is-done .ing-item__qty,
 .ing-item.is-done .ing-item__name {

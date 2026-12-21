@@ -4,6 +4,7 @@ import { API } from '../API';
 
 import type { IngredientDto } from '@/data/dtos/ingredients/IngredientDto';
 import type { Macros } from '@/shared/utils/nutrition';
+import type { IPieceSize } from '@/shared/utils/pieces';
 
 const LIST_KEY = ['ingredients/list'];
 
@@ -20,7 +21,8 @@ export const fetchIngredients = (_endpoint: 'list' = 'list') =>
 export const invalidateIngredients = (qc: QueryClient) =>
     qc.invalidateQueries({ queryKey: LIST_KEY });
 
-/** Full ingredient state. PUT overwrites everything: missing nutrition / conversions / parentId = clear. */
+/** Full ingredient state. PUT overwrites everything: missing nutrition / conversions / parentId = clear.
+ *  Only pieceSizes stay as they are when missing ([] = remove them). */
 export interface IIngredientPayload {
     name: string;
     typeCode: string;
@@ -30,6 +32,7 @@ export interface IIngredientPayload {
     /** Own macros per 100 g; an omitted key = no own data. */
     nutrition: Macros;
     conversions: { unitId: number; gramsMin: number; gramsMax: number | null }[];
+    pieceSizes?: IPieceSize[];
 }
 
 /** New ingredient: macros, conversions and parent are optional (e.g. quick add from the recipe form). */

@@ -5,6 +5,7 @@ import type { IIngredientPayload } from '@/data/api/ingredients/fetch';
 import type { IngredientDto } from '@/data/dtos/ingredients/IngredientDto';
 import type { IUnit } from '@/data/dtos/taxonomy/DictionariesDto';
 import { type Macros, type NutrientKey, NUTRIENTS, type Range } from '@/shared/utils/nutrition';
+import type { IPiece, IPieceSize } from '@/shared/utils/pieces';
 
 export interface IRangeInput {
     min: string;
@@ -17,6 +18,14 @@ export interface IConvRow extends IRangeInput {
     unitId: number | null;
 }
 
+/** A named size of one piece ("mała" 60–100 g). */
+export interface ISizeRow extends IRangeInput {
+    /** Row key for v-for and drag and drop (not sent). */
+    id: number;
+    forms: [string, string, string];
+    isDefault: boolean;
+}
+
 export interface IIngredientForm {
     name: string;
     typeCode: string;
@@ -25,6 +34,8 @@ export interface IIngredientForm {
     skipShopping: boolean;
     nutrition: Record<NutrientKey, IRangeInput>;
     conversions: IConvRow[];
+    /** Edited under the "sztuka" conversion; without that row they stay hidden and untouched. */
+    pieceSizes: ISizeRow[];
 }
 
 export type RowState = { err: string } | { empty: true } | { val: Range };
@@ -61,6 +72,80 @@ export const newConvRow = (unitId: number | null = null): IConvRow => ({
     max: '',
 });
 
+// ─── Sizes of one piece ───
+export const MAX_SIZE_FORM_LEN = 40;
+
+const newSizeRow = (isDefault: boolean): ISizeRow => ({
+    id: ++rowKey,
+    forms: ['', '', ''],
+    min: '',
+    max: '',
+    isDefault,
+});
+
+/** The first size added becomes the default one. */
+export const addSizeRow = (rows: ISizeRow[]): ISizeRow[] => [...rows, newSizeRow(!rows.length)];
+
+/** Without the default size, the first one on the list becomes the default. */
+export function removeSizeRow(rows: ISizeRow[], id: number): ISizeRow[] {
+    const left = rows.filter((r) => r.id !== id);
+    if (left.length && !left.some((r) => r.isDefault)) left[0]!.isDefault = true;
+    return left;
+}
+
+export function setDefaultSize(rows: ISizeRow[], id: number) {
+    for (const r of rows) r.isDefault = r.id === id;
+}
+
+const hasUnit = (f: IIngredientForm, unitId: number | null) =>
+    unitId != null && f.conversions.some((c) => c.unitId === unitId);
+
+/** Weights of a size row when both are usable. */
+function sizeGrams(r: IRangeInput): { min: number; max: number } | null {
+    const min = parseNum(r.min);
+    const max = parseNum(r.max);
+    return min && max && max >= min ? { min, max } : null;
+}
+
+const toPieceSize = (r: ISizeRow, g: { min: number; max: number }): IPieceSize => ({
+    forms: r.forms.map((x) => x.trim()) as IPieceSize['forms'],
+    gramsMin: g.min,
+    gramsMax: g.max,
+    isDefault: r.isDefault,
+});
+
+/** The "sztuka" row and the finished sizes as the page would get them (live preview); null = the row isn't usable. */
+export function pieceFromForm(conv: IRangeInput, sizes: ISizeRow[]): IPiece | null {
+    const st = rowState(conv);
+    if (!('val' in st)) return null;
+    return {
+        gramsMin: st.val.min,
+        gramsMax: st.val.max ?? st.val.min,
+        sizes: sizes.flatMap((r) => {
+            const g = sizeGrams(r);
+            return g && r.forms.every((x) => x.trim()) ? [toPieceSize(r, g)] : [];
+        }),
+    };
+}
+
+function validateSizes(rows: ISizeRow[], errs: Record<string, string>) {
+    const names = new Set<string>();
+    rows.forEach((r, i) => {
+        const f = `pieceSizes[${i}]`;
+        r.forms.forEach((form, k) => {
+            if (!form.trim()) errs[`${f}.forms[${k}]`] = 'Podaj wszystkie trzy formy nazwy';
+        });
+        const name = r.forms[0].trim().toLowerCase();
+        if (name && names.has(name)) errs[`${f}.forms[0]`] = 'Taki rozmiar już jest';
+        names.add(name);
+        const min = parseNum(r.min);
+        const max = parseNum(r.max);
+        if (!min) errs[`${f}.gramsMin`] = 'Podaj wagę większą od 0';
+        if (!max) errs[`${f}.gramsMax`] = 'Podaj wagę większą od 0';
+        else if (min && max < min) errs[`${f}.gramsMax`] = '„Do” nie może być mniejsze niż „od”';
+    });
+}
+
 export function formFromIngredient(ing?: IngredientDto): IIngredientForm {
     const nutrition = Object.fromEntries(
         NUTRIENTS.map(({ key }) => {
@@ -78,11 +163,21 @@ export function formFromIngredient(ing?: IngredientDto): IIngredientForm {
         conversions: (ing?.conversions ?? [])
             .filter((c) => !c.inherited)
             .map((c) => ({ ...newConvRow(c.unitId), min: str(c.gramsMin), max: str(c.gramsMax) })),
+        pieceSizes: (ing?.pieceSizes ?? []).map((s) => ({
+            ...newSizeRow(s.isDefault),
+            forms: [...s.forms],
+            min: str(s.gramsMin),
+            max: str(s.gramsMax),
+        })),
     };
 }
 
-/** Form errors: keys `name`, `typeCode`, `nutrition.<key>`, `conversions[<i>]`. */
-export function validateForm(f: IIngredientForm): Record<string, string> {
+/** Form errors: keys `name`, `typeCode`, `nutrition.<key>`, `conversions[<i>]`, `pieceSizes[<i>].forms[<k>]` /
+ *  `.gramsMin` / `.gramsMax`. pieceUnitId = the "sztuka" unit. */
+export function validateForm(
+    f: IIngredientForm,
+    pieceUnitId: number | null
+): Record<string, string> {
     const errs: Record<string, string> = {};
     if (!f.name.trim()) errs.name = 'Podaj nazwę';
     if (!f.typeCode) errs.typeCode = 'Wybierz typ';
@@ -99,22 +194,26 @@ export function validateForm(f: IIngredientForm): Record<string, string> {
         else if ('empty' in st) errs[`conversions[${i}]`] = 'Uzupełnij min';
         if (c.unitId != null) seen.add(c.unitId);
     });
+    if (hasUnit(f, pieceUnitId)) validateSizes(f.pieceSizes, errs);
     return errs;
 }
 
-/** API errors (422) → the same keys as validateForm (`nutrition.kcal.max` → `nutrition.kcal`). */
+/** API errors (422) → the same keys as validateForm (`nutrition.kcal.max` → `nutrition.kcal`;
+ *  piece sizes have a field per input, so they keep the full key). */
 export function mapServerErrors(
     fields: { field: string; message: string }[]
 ): Record<string, string> {
     const out: Record<string, string> = {};
     for (const { field, message } of fields) {
-        const key = field.replace(/\.(min|max|gramsMin|gramsMax|unitId)$/, '');
+        const key = field.startsWith('pieceSizes')
+            ? field
+            : field.replace(/\.(min|max|gramsMin|gramsMax|unitId)$/, '');
         out[key] ??= message;
     }
     return out;
 }
 
-export function toPayload(f: IIngredientForm): IIngredientPayload {
+export function toPayload(f: IIngredientForm, pieceUnitId: number | null): IIngredientPayload {
     const nutrition: Macros = {};
     for (const { key } of NUTRIENTS) {
         const st = rowState(f.nutrition[key]);
@@ -133,6 +232,15 @@ export function toPayload(f: IIngredientForm): IIngredientPayload {
                 ? [{ unitId: c.unitId, gramsMin: st.val.min, gramsMax: st.val.max }]
                 : [];
         }),
+        // sizes left in the database without a "sztuka" row aren't on screen: leave them alone
+        ...(hasUnit(f, pieceUnitId) || !f.pieceSizes.length
+            ? {
+                  pieceSizes: f.pieceSizes.flatMap((r) => {
+                      const g = sizeGrams(r);
+                      return g ? [toPieceSize(r, g)] : [];
+                  }),
+              }
+            : {}),
     };
 }
 
