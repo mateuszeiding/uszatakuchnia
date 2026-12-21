@@ -27,6 +27,9 @@ type Ingredient struct {
 	Allergens   []IngredientAllergen       `gorm:"foreignKey:IngredientID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE"`
 	Conversions []IngredientUnitConversion `gorm:"foreignKey:IngredientID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE"`
 
+	// Named sizes of one piece, in the author's order; none = the hint uses the "sztuka" conversion alone.
+	PieceSizes []IngredientPieceSize `gorm:"foreignKey:IngredientID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE"`
+
 	Image Image `gorm:"polymorphic:Ref;polymorphicValue:ingredient"`
 }
 

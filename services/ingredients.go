@@ -48,6 +48,10 @@ func ValidateIngredientRequest(req dtos.IngredientRequest, ix *NutritionIndex, s
 		validateRange(c.GramsMin, c.GramsMax, f+".gramsMin", f+".gramsMax", add)
 	}
 
+	if req.PieceSizes != nil {
+		validatePieceSizes(*req.PieceSizes, seen[ix.UnitIDByName[entities.PieceUnitName]], add)
+	}
+
 	if req.ParentID != nil {
 		if _, exists := ix.Names[*req.ParentID]; !exists {
 			add("parentId", "Nieznany składnik nadrzędny")
@@ -81,7 +85,7 @@ func (ix *NutritionIndex) isSelfOrDescendant(id, root uint) bool {
 	return false
 }
 
-// SaveIngredient saves the ingredient from the request (fields, parent, macros, allergens, conversions) and
+// SaveIngredient saves the ingredient from the request (fields, parent, macros, allergens, conversions, piece sizes) and
 // recomputes macros of all recipes. Call inside a transaction, after validation.
 func SaveIngredient(tx *gorm.DB, ing *entities.Ingredient, req dtos.IngredientRequest, typeID uint) error {
 	ing.Name = strings.TrimSpace(req.Name)
@@ -95,7 +99,7 @@ func SaveIngredient(tx *gorm.DB, ing *entities.Ingredient, req dtos.IngredientRe
 			ing.SetMacro(k, nil)
 		}
 	}
-	if err := tx.Omit("Type", "Parent", "Image", "Allergens", "Conversions").Save(ing).Error; err != nil {
+	if err := tx.Omit("Type", "Parent", "Image", "Allergens", "Conversions", "PieceSizes").Save(ing).Error; err != nil {
 		return err
 	}
 
@@ -117,6 +121,11 @@ func SaveIngredient(tx *gorm.DB, ing *entities.Ingredient, req dtos.IngredientRe
 			return err
 		}
 	}
+	if req.PieceSizes != nil {
+		if err := savePieceSizes(tx, ing.ID, *req.PieceSizes); err != nil {
+			return err
+		}
+	}
 	return RecomputeRecipes(tx)
 }
 
@@ -126,6 +135,8 @@ func FillIngredientNutrition(d *dtos.IngredientDto, ix *NutritionIndex) {
 		d.Nutrition = map[string]entities.MacroRange{}
 	}
 	d.ResolvedNutrition = ix.ResolveMacros(d.ID)
+	d.PieceSizes = mapPieceSizes(ix.PieceSizes[d.ID])
+	d.Piece = ix.ResolvePiece(d.ID)
 
 	unitNames := map[uint]string{}
 	for name, id := range ix.UnitIDByName {

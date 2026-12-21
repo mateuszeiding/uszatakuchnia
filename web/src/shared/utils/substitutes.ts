@@ -14,7 +14,8 @@ import {
     type NutrientKey,
     type SumRange,
 } from '@/shared/utils/nutrition';
-import { scaleQuantity } from '@/shared/utils/quantity';
+import { type IPiece, type IPiecesHint, pieces, shownGrams } from '@/shared/utils/pieces';
+import { parseQty, scaleQuantity } from '@/shared/utils/quantity';
 
 export type SubsMap = Record<number, ISubChoice>;
 
@@ -73,6 +74,8 @@ export interface IVariantPart {
     factor: number;
     /** The row's main ingredient (otherwise the substitute). */
     main: boolean;
+    /** Weight of one piece of this part's ingredient (partPieces). */
+    piece: IPiece | null;
 }
 
 /** Parts of a variant: 1 (main ingredient / substitute) or 2 (half and half: main, then substitute).
@@ -89,6 +92,7 @@ export function variantParts(
         unit: ing.unit,
         factor: 1,
         main: true,
+        piece: ing.piece,
     };
     if (!sub) return [main];
     const own = hasOwnAmount(sub);
@@ -100,6 +104,7 @@ export function variantParts(
         unit: own ? sub.unit : ing.unit,
         factor: 1,
         main: false,
+        piece: sub.piece,
     };
     return sub.mix
         ? [
@@ -119,6 +124,16 @@ export interface IAmount {
 export function partAmount(p: IVariantPart, units: IUnit[], ratio: number): IAmount {
     const unit = units.find((u) => u.id === p.unitId);
     return scaleQuantity(p.quantity, p.unit, unit, ratio * p.factor);
+}
+
+/** Approximate pieces for the part's grams ("ok. 1 mała"); null = no hint (not g / kg, no "sztuka" conversion). */
+export function partPieces(p: IVariantPart, units: IUnit[], ratio: number): IPiecesHint | null {
+    const unit = units.find((u) => u.id === p.unitId)?.name ?? p.unit ?? '';
+    const q = parseQty(p.quantity);
+    if (!q.ok || q.empty) return null;
+    const lo = shownGrams(q.min * ratio * p.factor, unit);
+    const hi = shownGrams(q.max * ratio * p.factor, unit);
+    return lo == null || hi == null ? null : pieces(p.piece, 'page', lo, hi);
 }
 
 /** Amounts of a variant, joined for display: "0,5 sztuki"; "83 g + 0,25 sztuki"; a shared unit once: "250 + 250 g".
@@ -171,6 +186,7 @@ export function effectiveLines(items: RecipeIngredientDto[], subs: SubsMap): Eff
                       ingredientType: sub.ingredientType,
                       skipShopping: sub.skipShopping,
                       gramsPerUnit: sub.gramsPerUnit,
+                      piece: sub.piece,
                       linkedRecipe: null,
                       substitutes: [],
                   };

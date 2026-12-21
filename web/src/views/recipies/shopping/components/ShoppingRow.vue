@@ -2,12 +2,13 @@
 import { computed } from 'vue';
 
 import QtyText from '@/components/QtyText.vue';
-import { forText, type IShopItem, sumText } from '@/shared/utils/shoppingList';
+import { forText, type IShopItem, itemPieces, sumText } from '@/shared/utils/shoppingList';
 
 const props = defineProps<{ item: IShopItem; checked: boolean }>();
 const emit = defineEmits<{ toggle: [] }>();
 
 const forGroups = computed(() => forText(props.item));
+const pieces = computed(() => itemPieces(props.item));
 </script>
 
 <template>
@@ -53,7 +54,16 @@ const forGroups = computed(() => forText(props.item));
                     do: {{ forGroups }}
                 </span>
             </span>
-            <span class="srow__sum"><QtyText :text="sumText(item.sum)" /></span>
+            <span class="srow__sum">
+                <span class="srow__qty"><QtyText :text="sumText(item.sum)" /></span>
+                <span
+                    v-if="pieces"
+                    class="srow__pieces"
+                >
+                    <QtyText :text="`ok. ${pieces.qty}`" />
+                    {{ pieces.form }}
+                </span>
+            </span>
         </button>
     </li>
 </template>
@@ -129,8 +139,17 @@ const forGroups = computed(() => forText(props.item));
     line-height: 20px;
     text-align: right;
 }
+/* approximate pieces under the sum (as .ing-pieces on the recipe page) */
+.srow__pieces {
+    display: block;
+    margin-top: 1px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--ink-muted);
+}
 .is-done .srow__name,
-.is-done .srow__sum {
+.is-done .srow__qty {
     color: var(--ink-muted);
     text-decoration: line-through;
 }
@@ -194,6 +213,10 @@ const forGroups = computed(() => forText(props.item));
     .srow__sum {
         max-width: none;
         font-size: 12px;
+    }
+    .srow__pieces {
+        font-size: 10px;
+        color: #000;
     }
 }
 </style>

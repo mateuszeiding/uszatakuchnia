@@ -14,6 +14,7 @@ var models = []any{
 	&entities.Ingredient{},
 	&entities.IngredientAllergen{},
 	&entities.IngredientUnitConversion{},
+	&entities.IngredientPieceSize{},
 
 	&entities.TaxonomyAxis{},
 	&entities.TaxonomyValue{},
@@ -83,6 +84,7 @@ var devResetTables = []string{
 	"taxonomy_axes",
 	"units",
 	"ingredient_allergens",
+	"ingredient_piece_sizes",
 	"ingredients",
 	"ingredient_types",
 	"schema_migrations",

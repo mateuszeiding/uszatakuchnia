@@ -8,6 +8,7 @@
 
 import type { RecipeIngredientDto } from '@/data/dtos/recipe/RecipeIngredientDto';
 import type { IUnit } from '@/data/dtos/taxonomy/DictionariesDto';
+import { type IPiece, type IPiecesHint, pieces, shownGrams } from '@/shared/utils/pieces';
 import { fmtNum, isCountUnit, parseQty, shownAmount, unitLabel } from '@/shared/utils/quantity';
 
 export interface IRange {
@@ -42,6 +43,8 @@ export interface IShopItem {
     optional: boolean;
     /** Sum of the required occurrences (for optional-only items: of the optional ones). */
     sum: ShopSum | null;
+    /** Weight of one piece (itemPieces). */
+    piece: IPiece | null;
     parts: IShopPart[];
     groups: string[];
     /** Details ("mielona", "wędzony") from all occurrences, deduplicated, in recipe order. */
@@ -138,6 +141,7 @@ export function buildShopping(
             type: ing.ingredientType ?? { code: 'OTHER', label: 'inne' },
             optional: !req.length,
             sum: mergeParts(base),
+            piece: ing.piece,
             parts,
             groups: [...new Set(parts.map((p) => p.group).filter((x): x is string => !!x))],
             notes: [...new Set(parts.map((p) => p.note?.trim()).filter((x): x is string => !!x))],
@@ -162,6 +166,22 @@ export function sumText(s: ShopSum | null): string {
             )
         )
         .join(' + ');
+}
+
+/** Approximate pieces to buy, from the whole sum. Null when any of it isn't in g / kg ("1 sztuka + 75 g"):
+ *  next to such a sum the hint would read as the total. */
+export function itemPieces(it: IShopItem): IPiecesHint | null {
+    if (!it.sum || it.sum.taste) return null;
+    let min = 0;
+    let max = 0;
+    for (const b of [it.sum.main, ...it.sum.rest]) {
+        const lo = shownGrams(b.min, b.unit);
+        const hi = shownGrams(b.max, b.unit);
+        if (lo == null || hi == null) return null;
+        min += lo;
+        max += hi;
+    }
+    return pieces(it.piece, 'shop', min, max);
 }
 
 /** "What for": the recipe groups the ingredient appears in, without quantities.

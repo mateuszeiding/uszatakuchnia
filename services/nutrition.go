@@ -11,7 +11,8 @@ type NutritionIndex struct {
 	Own          map[uint]Macros
 	Children     map[uint][]uint
 	Parent       map[uint]*uint
-	Conversions  map[uint]map[uint]entities.MacroRange // ingredient → unit → grams
+	Conversions  map[uint]map[uint]entities.MacroRange   // ingredient → unit → grams
+	PieceSizes   map[uint][]entities.IngredientPieceSize // own sizes, in order
 	Names        map[uint]string
 	NoQtyUnits   map[uint]bool // "do smaku" (to taste) units
 	UnitIDByName map[string]uint
@@ -108,11 +109,11 @@ func (ix *NutritionIndex) ResolveConversion(id, unitID uint) (entities.MacroRang
 // GramsPerUnit: how many grams one unit of an ingredient weighs. A row without a unit counts as "sztuka" (piece).
 func (ix *NutritionIndex) GramsPerUnit(id uint, unitID *uint, unitName string) (entities.MacroRange, bool) {
 	if unitID == nil {
-		sztuka, ok := ix.UnitIDByName["sztuka"]
+		sztuka, ok := ix.UnitIDByName[entities.PieceUnitName]
 		if !ok {
 			return entities.MacroRange{}, false
 		}
-		unitID, unitName = &sztuka, "sztuka"
+		unitID, unitName = &sztuka, entities.PieceUnitName
 	}
 	if g, ok := fixedGrams[unitName]; ok {
 		return entities.MacroRange{Min: g}, true
