@@ -32,10 +32,6 @@
     },
     {
       "name": "Sito"
-    },
-    {
-      "name": "Termometr kuchenny",
-      "optional": true
     }
   ],
   "ingredients": [
@@ -77,17 +73,19 @@
     },
     {
       "ingredient": "Cebula",
-      "quantity": "1/3",
-      "unit": "sztuka",
+      "quantity": "75",
+      "unit": "g",
       "eatenPct": 0,
-      "key": "cebula"
+      "key": "cebula",
+      "note": "1 mała"
     },
     {
       "ingredient": "Marchew",
-      "quantity": "1/3",
-      "unit": "sztuka",
+      "quantity": "50",
+      "unit": "g",
       "eatenPct": 0,
-      "key": "marchew"
+      "key": "marchew",
+      "note": "ok. 1/2 sztuki"
     },
     {
       "ingredient": "Czosnek",
@@ -170,7 +168,7 @@
     {
       "stepNo": 6,
       "section": "Gotowanie",
-      "text": "Zmniejsz ogień i gotuj 4 godziny tuż poniżej wrzenia, ok. 93°C. Nie dopuść już do wrzenia.",
+      "text": "Zmniejsz ogień i gotuj 4 godziny. Bulion ma ledwo pyrkać: pojedyncze bąbelki, bez bulgotania.",
       "hints": [
         "Wrzenie miesza tłuszcz i drobinki z bulionem, przez co robi się mętny."
       ]
