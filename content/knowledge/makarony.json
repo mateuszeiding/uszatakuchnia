@@ -1,0 +1,352 @@
+[
+  {
+    "topic": "Makarony",
+    "group": "długie",
+    "name": "Spaghetti",
+    "slug": "spaghetti",
+    "aliases": [],
+    "summary": "Długie, pełne w środku nitki o okrągłym przekroju, grubości ok. 2 mm. Cieńsze to spaghettini, grubsze spaghettoni.",
+    "body": "Zwykły długi makaron z semoliny i wody: okrągły, gładki, bez dziurki. Bucatini wyglądają podobnie, ale są grubsze i puste w środku. Linguine są spłaszczone, co najłatwiej poczuć, obracając suchą nitkę w palcach. Numer na opakowaniu to oznaczenie producenta, nie grubość w milimetrach: u Barilli spaghetti mają numer 5, u De Cecco 12.",
+    "facts": [
+      {
+        "name": "średnica",
+        "value": "ok. 2 mm",
+        "note": null
+      },
+      {
+        "name": "długość",
+        "value": "ok. 25 cm",
+        "note": null
+      },
+      {
+        "name": "ciasto",
+        "value": "semolina, suche",
+        "note": null
+      }
+    ],
+    "ingredient": "Makaron spaghetti",
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Makarony",
+    "group": "długie",
+    "name": "Linguine",
+    "slug": "linguine",
+    "aliases": [
+      "bavette"
+    ],
+    "summary": "Długi makaron jak lekko spłaszczone spaghetti, szeroki na ok. 2–4 mm. Węższy i bardziej wypukły niż fettuccine.",
+    "body": "Długie nitki z semoliny o spłaszczonym, lekko wypukłym przekroju. Od spaghetti różnią się tym, że nie są okrągłe, a od fettuccine tym, że są węższe i nie całkiem płaskie. Bavette to bardzo podobny makaron: część producentów używa obu nazw zamiennie, inni robią bavette trochę szersze. W przepisie jedne zastąpią drugie.",
+    "facts": [
+      {
+        "name": "szerokość",
+        "value": "ok. 2–4 mm",
+        "note": null
+      },
+      {
+        "name": "długość",
+        "value": "ok. 25 cm",
+        "note": null
+      },
+      {
+        "name": "ciasto",
+        "value": "semolina, suche",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Makarony",
+    "group": "długie",
+    "name": "Bucatini",
+    "slug": "bucatini",
+    "aliases": [
+      "perciatelli"
+    ],
+    "summary": "Długie, grube nitki z dziurką przez całą długość, o średnicy ok. 3 mm. Z daleka wyglądają jak grube spaghetti.",
+    "body": "Makaron z semoliny w kształcie bardzo cienkiej, długiej rurki. Najłatwiej pomylić go ze spaghettoni, czyli grubym spaghetti, ale tam środek jest pełny. Wystarczy spojrzeć na koniec suchej nitki: w bucatini widać otwór.",
+    "facts": [
+      {
+        "name": "średnica",
+        "value": "ok. 3 mm",
+        "note": null
+      },
+      {
+        "name": "długość",
+        "value": "ok. 25–30 cm",
+        "note": null
+      },
+      {
+        "name": "ciasto",
+        "value": "semolina, suche",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Makarony",
+    "group": "wstążki",
+    "name": "Tagliatelle",
+    "slug": "tagliatelle",
+    "aliases": [],
+    "summary": "Płaskie wstążki, zwykle z ciasta jajecznego, szerokie na ok. 5–7 mm przed ugotowaniem. Suche najczęściej są zwinięte w gniazda.",
+    "body": "Długie, płaskie wstążki, tradycyjnie z mąki i jajek, choć w sklepach są też wersje z samej semoliny. Sklepowe suche są zwykle węższe niż świeże, a po ugotowaniu każde robią się trochę szersze. Najczęściej myli się je z fettuccine. Kształt jest prawie ten sam, a szerokości zależą od producenta, więc w przepisie można je zamieniać. Pappardelle są wyraźnie szersze, mniej więcej dwa razy.",
+    "facts": [
+      {
+        "name": "szerokość",
+        "value": "sklepowe suche ok. 5–7 mm, świeże bywają szersze",
+        "note": null
+      },
+      {
+        "name": "ciasto",
+        "value": "jajeczne, suche lub świeże; bywa sama semolina",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Makarony",
+    "group": "wstążki",
+    "name": "Pappardelle",
+    "slug": "pappardelle",
+    "aliases": [],
+    "summary": "Najszersze z popularnych wstążek: suche mają zwykle ok. 1,5 cm, świeże bywają dwa razy szersze.",
+    "body": "Szerokie, płaskie wstążki, najczęściej z ciasta jajecznego, ale spotkasz też wersje z samej semoliny. Od tagliatelle i fettuccine odróżnia je szerokość: suche pappardelle są mniej więcej dwa razy szersze. Świeże kroi się jeszcze szerzej, czasem na 3 cm. Suche sprzedaje się zwykle w gniazdach.",
+    "facts": [
+      {
+        "name": "szerokość",
+        "value": "suche ok. 1,5 cm, świeże do ok. 3 cm",
+        "note": null
+      },
+      {
+        "name": "ciasto",
+        "value": "jajeczne, suche lub świeże; bywa sama semolina",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Makarony",
+    "group": "wstążki",
+    "name": "Fettuccine",
+    "slug": "fettuccine",
+    "aliases": [],
+    "summary": "Płaskie wstążki bardzo podobne do tagliatelle, szerokie na ok. 4–8 mm. Robi się je z jajkiem albo z samej semoliny.",
+    "body": "Długie, płaskie wstążki, które trudno odróżnić od tagliatelle. Jedni producenci robią je węższe, inni szersze, więc sama szerokość niczego nie rozstrzyga i w przepisie można używać ich zamiennie. Od linguine są szersze i płaskie, bez wypukłości.",
+    "facts": [
+      {
+        "name": "szerokość",
+        "value": "ok. 4–8 mm",
+        "note": null
+      },
+      {
+        "name": "ciasto",
+        "value": "jajeczne lub semolina, suche lub świeże",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Makarony",
+    "group": "rurki",
+    "name": "Penne",
+    "slug": "penne",
+    "aliases": [],
+    "summary": "Rurki ścięte na ukos na obu końcach, długie na ok. 5 cm. Penne rigate są prążkowane, penne lisce gładkie.",
+    "body": "Krótkie rurki z semoliny, ucięte skośnie jak końcówka pióra. Po tym cięciu najłatwiej je poznać: rigatoni są ucięte prosto i mają większy otwór. Dopisek rigate oznacza prążki, a lisce gładką powierzchnię. Mezze penne to ten sam kształt, tylko krótszy.",
+    "facts": [
+      {
+        "name": "średnica",
+        "value": "ok. 1 cm",
+        "note": null
+      },
+      {
+        "name": "długość",
+        "value": "ok. 5 cm",
+        "note": null
+      },
+      {
+        "name": "ciasto",
+        "value": "semolina, suche",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Makarony",
+    "group": "rurki",
+    "name": "Rigatoni",
+    "slug": "rigatoni",
+    "aliases": [],
+    "summary": "Szerokie, prążkowane rurki ucięte prosto, długie na ok. 4–4,5 cm. Grubsze od penne i bez skośnych końców.",
+    "body": "Duże rurki z semoliny z prążkami wzdłuż i prostymi końcami. Penne są węższe i ucięte na ukos. Tortiglioni wyglądają prawie tak samo, ale ich rowki skręcają się wokół rurki, zamiast biec prosto. Mezzi rigatoni to wersja skrócona.",
+    "facts": [
+      {
+        "name": "średnica",
+        "value": "ok. 1–1,5 cm",
+        "note": null
+      },
+      {
+        "name": "długość",
+        "value": "ok. 4–4,5 cm",
+        "note": null
+      },
+      {
+        "name": "ciasto",
+        "value": "semolina, suche",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Makarony",
+    "group": "małe kształty",
+    "name": "Fusilli",
+    "slug": "fusilli",
+    "aliases": [
+      "świderki"
+    ],
+    "summary": "Krótkie, skręcone świderki, długie na ok. 3,5–4 cm. W Polsce często sprzedawane po prostu jako świderki.",
+    "body": "Krótki makaron z semoliny skręcony w spiralę. Nazwa jest szeroka: obejmuje też fusilli bucati, czyli sprężynki puste w środku, oraz długie fusilli lunghi. Gdy przepis podaje samo „fusilli”, zwykle chodzi o krótkie i pełne. Bardzo podobne eliche też bywają sprzedawane jako fusilli, a w USA krótkie świderki nazywa się rotini.",
+    "facts": [
+      {
+        "name": "średnica",
+        "value": "ok. 1 cm",
+        "note": null
+      },
+      {
+        "name": "długość",
+        "value": "ok. 3,5–4 cm",
+        "note": null
+      },
+      {
+        "name": "ciasto",
+        "value": "semolina, suche",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Makarony",
+    "group": "małe kształty",
+    "name": "Farfalle",
+    "slug": "farfalle",
+    "aliases": [
+      "kokardki"
+    ],
+    "summary": "Kokardki: prostokąty ciasta ściśnięte pośrodku, z ząbkowanymi brzegami. Mają ok. 3 cm długości.",
+    "body": "Kawałki ciasta zaciśnięte w środku tak, że powstają dwa skrzydełka. Po włosku nazwa znaczy „motyle”, u nas przyjęły się kokardki. Trudno je pomylić z innym kształtem, łatwiej z rozmiarem: farfalline to drobna wersja, a farfalloni duża. Zwykle są z semoliny, ale zdarzają się też jajeczne.",
+    "facts": [
+      {
+        "name": "szerokość",
+        "value": "ok. 2,5 cm",
+        "note": null
+      },
+      {
+        "name": "długość",
+        "value": "ok. 3 cm, od skrzydła do skrzydła",
+        "note": null
+      },
+      {
+        "name": "ciasto",
+        "value": "semolina, suche; bywa jajeczne",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Makarony",
+    "group": "małe kształty",
+    "name": "Orecchiette",
+    "slug": "orecchiette",
+    "aliases": [],
+    "summary": "Małe miseczki z semoliny o średnicy ok. 2 cm, cieńsze w środku niż na brzegu. Nazwa znaczy „małe uszy”.",
+    "body": "Okrągłe, wklęsłe kawałki ciasta z semoliny i wody, zwykle bez jajek. Ręcznie robi się je, przeciągając kawałek ciasta nożem po desce i wywijając go na kciuku. Cavatelli powstają podobnie, ale bez wywijania, więc są podłużne i mają zawinięte brzegi. Nie pomyl ich z polskimi uszkami: orecchiette nie mają nadzienia.",
+    "facts": [
+      {
+        "name": "średnica",
+        "value": "ok. 2 cm",
+        "note": null
+      },
+      {
+        "name": "ciasto",
+        "value": "semolina bez jajek, suche lub świeże",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Makarony",
+    "group": "płaty",
+    "name": "Lasagne",
+    "slug": "lasagne",
+    "aliases": [
+      "płaty lasagne"
+    ],
+    "summary": "Duże, płaskie płaty ciasta do przekładania i zapiekania. Tak samo nazywa się gotowe danie.",
+    "body": "Prostokątne płaty z semoliny albo z ciasta jajecznego. Lasagne to po włosku liczba mnoga, a jeden płat to lasagna. Są też długie, wąskie paski z falowanym brzegiem (lasagna riccia), które zwykle trzeba najpierw obgotować. Zanim zaczniesz, sprawdź na opakowaniu, czy płaty idą do piekarnika suche: takie potrzebują rzadszego sosu, bo miękną dopiero podczas pieczenia.",
+    "facts": [
+      {
+        "name": "szerokość",
+        "value": "ok. 8 cm",
+        "note": null
+      },
+      {
+        "name": "długość",
+        "value": "ok. 16–18 cm",
+        "note": null
+      },
+      {
+        "name": "ciasto",
+        "value": "semolina lub jajeczne, suche lub świeże",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  }
+]
