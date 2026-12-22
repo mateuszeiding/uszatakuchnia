@@ -98,6 +98,26 @@ export function toPayload(f: IKnowledgeForm): IUpsertKnowledgeCard {
 /** Comparison for "unsaved changes": ignores row ids and empty rows. */
 export const snapshot = (f: IKnowledgeForm) => JSON.stringify(toPayload(f));
 
+/** A copy of the form as it was sent, for mergeSaved. */
+export const copyForm = (f: IKnowledgeForm): IKnowledgeForm => JSON.parse(JSON.stringify(f));
+
+/** The form after a save: fields edited since it was sent stay as they are, the rest comes from the server
+ *  (e.g. the address made from the name). Fact rows always stay: the server only trims them, and new rows
+ *  would take the focus away. */
+export function mergeSaved(
+    sent: IKnowledgeForm,
+    now: IKnowledgeForm,
+    server: IKnowledgeForm
+): IKnowledgeForm {
+    const same = (k: keyof IKnowledgeForm) => JSON.stringify(now[k]) === JSON.stringify(sent[k]);
+    const edited = (Object.keys(now) as (keyof IKnowledgeForm)[]).filter((k) => !same(k));
+    return {
+        ...server,
+        ...Object.fromEntries(edited.map((k) => [k, now[k]])),
+        facts: now.facts,
+    };
+}
+
 export const length = (s: string) => [...s.trim()].length;
 
 /** Field errors; keys: name, slug, aliases, topicId, groupId, summary, alt, image, ingredientId, termIds, fact-<row id>. */

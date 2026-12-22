@@ -9,11 +9,13 @@ import KnowledgeFactsEditor from './components/KnowledgeFactsEditor.vue';
 import KnowledgePhoto from './components/KnowledgePhoto.vue';
 import KnowledgeTermsPicker from './components/KnowledgeTermsPicker.vue';
 import {
+    copyForm,
     formFromCard,
     type IKnowledgeForm,
     length,
     LIMITS,
     mapServerErrors,
+    mergeSaved,
     snapshot,
     toPayload,
     validateForm,
@@ -128,14 +130,19 @@ async function save() {
     }
     saving.value = true;
     const id = cardId.value;
+    // the fields stay editable while the request is on its way
+    const sent = copyForm(form.value);
     try {
-        const payload = toPayload(form.value);
+        const payload = toPayload(sent);
         const c =
             id != null
                 ? await updateKnowledgeCard(id, payload)
                 : await createKnowledgeCard(payload);
         await afterChange();
-        show(c);
+        const server = formFromCard(c);
+        card.value = c;
+        form.value = mergeSaved(sent, form.value, server);
+        saved.value = snapshot(server);
         showToast(id != null ? 'Karta zapisana' : 'Karta dodana');
         if (id == null) {
             leaving = true;
@@ -151,7 +158,7 @@ async function save() {
             }
         ).response;
         if (res?.status === 422 && res.data?.fields) {
-            errors.value = mapServerErrors(res.data.fields, form.value);
+            errors.value = mapServerErrors(res.data.fields, sent);
             serverError.value = 'Popraw zaznaczone pola.';
         } else {
             serverError.value = 'Nie udało się zapisać karty.';

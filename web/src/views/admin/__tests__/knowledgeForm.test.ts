@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import {
     blankFact,
+    copyForm,
     deleteEffects,
     formFromCard,
     mapServerErrors,
+    mergeSaved,
     snapshot,
     toPayload,
     validateForm,
@@ -104,6 +106,44 @@ describe('knowledge form', () => {
                 f
             )
         ).toEqual({ [`fact-${f.facts[1]!.id}`]: 'a', aliases: 'b', alt: 'c', slug: 'd' });
+    });
+});
+
+describe('mergeSaved', () => {
+    it('takes the server values when nothing changed since sending', () => {
+        const f = formFromCard(card);
+        f.slug = '';
+        f.name = ' Tagliatelle ';
+        const server = formFromCard(card);
+        const merged = mergeSaved(copyForm(f), f, server);
+        expect(merged).toMatchObject({ slug: 'tagliatelle', name: 'Tagliatelle' });
+        expect(snapshot(merged)).toBe(snapshot(server));
+    });
+    it('keeps what was edited during the save, as an unsaved change', () => {
+        const f = formFromCard(card);
+        f.slug = '';
+        const sent = copyForm(f);
+        f.summary = 'Nowszy opis.';
+        f.aliases = [...f.aliases, 'taśmy'];
+        f.groupId = null;
+        f.facts[0]!.value = 'ok. 7 mm';
+        const server = formFromCard(card);
+        const merged = mergeSaved(sent, f, server);
+        expect(merged).toMatchObject({
+            slug: 'tagliatelle',
+            summary: 'Nowszy opis.',
+            aliases: ['wstążki', 'taśmy'],
+            groupId: null,
+        });
+        expect(merged.facts).toEqual(f.facts);
+        expect(snapshot(merged)).not.toBe(snapshot(server));
+    });
+    it('keeps an address typed during the save', () => {
+        const f = formFromCard(card);
+        f.slug = '';
+        const sent = copyForm(f);
+        f.slug = 'moj-adres';
+        expect(mergeSaved(sent, f, formFromCard(card)).slug).toBe('moj-adres');
     });
 });
 
