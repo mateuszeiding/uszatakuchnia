@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import BookIcon from '@/components/BookIcon.vue';
+import UIcon from '@/components/UIcon.vue';
 import type { ExplainMode } from '@/composables/useTermExplain';
 
 // The explanation of a term: name + text. The host places it (popover / sheet); the panel shows it as a preview.
@@ -9,10 +10,12 @@ withDefaults(
         explanation: string;
         mode?: ExplainMode;
         headingId?: string;
+        /** Knowledge card with the whole story; its link opens a new tab, so the recipe and its progress stay. */
+        more?: { slug: string; name: string } | null;
         /** Panel preview: no close button. */
         preview?: boolean;
     }>(),
-    { mode: 'popover', headingId: undefined, preview: false }
+    { mode: 'popover', headingId: undefined, more: null, preview: false }
 );
 const emit = defineEmits<{ close: [] }>();
 </script>
@@ -57,10 +60,24 @@ const emit = defineEmits<{ close: [] }>();
                 </svg>
             </button>
         </div>
-        <!-- a long text scrolls here; the name and ✕ stay. Below the text: room for "Więcej w Wiki →" (later). -->
+        <!-- a long text scrolls here; the name, ✕ and "Więcej" stay. -->
         <div class="explain__body">
             <p class="explain__text">{{ explanation }}</p>
         </div>
+        <RouterLink
+            v-if="more"
+            :to="`/wiedza/${more.slug}`"
+            class="explain__more"
+            target="_blank"
+            rel="noopener"
+        >
+            Więcej: {{ more.name }}
+            <UIcon
+                name="external"
+                :size="mode === 'cook' ? 16 : 13"
+            />
+            <span class="sr-only">(otwiera się w nowej karcie)</span>
+        </RouterLink>
         <button
             v-if="mode === 'cook'"
             type="button"
@@ -129,6 +146,21 @@ const emit = defineEmits<{ close: [] }>();
     text-wrap: pretty;
 }
 
+.explain__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    margin-top: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+.explain__more svg {
+    flex-shrink: 0;
+}
+
 .explain--sheet .explain__name {
     font-size: 18px;
 }
@@ -144,6 +176,10 @@ const emit = defineEmits<{ close: [] }>();
     font-size: 16px;
 }
 
+.explain--sheet .explain__more {
+    min-height: 44px;
+}
+
 .explain--cook .explain__name {
     font-size: 22px;
 }
@@ -152,6 +188,11 @@ const emit = defineEmits<{ close: [] }>();
 }
 .explain--cook .explain__text {
     font-size: 20px;
+}
+.explain--cook .explain__more {
+    min-height: 48px;
+    margin-top: 14px;
+    font-size: 18px;
 }
 .explain__done {
     margin-top: 16px;

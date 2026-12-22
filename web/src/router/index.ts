@@ -9,6 +9,8 @@ import AdminChallenges from '@/views/admin/AdminChallenges.vue';
 import AdminGlossary from '@/views/admin/AdminGlossary.vue';
 import AdminIngredientEdit from '@/views/admin/AdminIngredientEdit.vue';
 import AdminIngredients from '@/views/admin/AdminIngredients.vue';
+import AdminKnowledge from '@/views/admin/AdminKnowledge.vue';
+import AdminKnowledgeEdit from '@/views/admin/AdminKnowledgeEdit.vue';
 import AdminLayout from '@/views/admin/AdminLayout.vue';
 import AdminRecipes from '@/views/admin/AdminRecipes.vue';
 import AdminTaxonomy from '@/views/admin/AdminTaxonomy.vue';
@@ -17,6 +19,8 @@ import IdeasList from '@/views/admin/ideas/IdeasList.vue';
 import ChallengesView from '@/views/challenges/ChallengesView.vue';
 import ChallengeView from '@/views/challenges/ChallengeView.vue';
 import NotFoundView from '@/views/errors/NotFoundView.vue';
+import KnowledgeCardView from '@/views/knowledge/KnowledgeCardView.vue';
+import KnowledgeListView from '@/views/knowledge/KnowledgeListView.vue';
 import UpsertRecipe from '@/views/recipies/auth/UpsertRecipe.vue';
 import RecipeDetails from '@/views/recipies/details/RecipeDetails.vue';
 import ShoppingListView from '@/views/recipies/shopping/ShoppingListView.vue';
@@ -86,6 +90,13 @@ const router = createRouter({
             props: true,
             meta: { title: 'Wyzwania' },
         },
+        { path: '/wiedza', component: KnowledgeListView, meta: { title: 'Wiedza' } },
+        {
+            path: '/wiedza/:slug',
+            component: KnowledgeCardView,
+            props: true,
+            meta: { title: 'Wiedza' },
+        },
         {
             path: '/admin',
             component: AdminLayout,
@@ -104,6 +115,9 @@ const router = createRouter({
                 { path: 'challenges/new', component: AdminChallengeEdit },
                 { path: 'challenges/:id(\\d+)', component: AdminChallengeEdit, props: true },
                 { path: 'glossary', component: AdminGlossary },
+                { path: 'knowledge', component: AdminKnowledge },
+                { path: 'knowledge/new', component: AdminKnowledgeEdit },
+                { path: 'knowledge/:id(\\d+)', component: AdminKnowledgeEdit, props: true },
                 { path: 'taxonomy', component: AdminTaxonomy },
                 // old URLs
                 { path: 'settings', redirect: '/admin/taxonomy' },

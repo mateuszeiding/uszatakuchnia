@@ -48,6 +48,7 @@ var All = []Migration{
 	taxonomyValueIcons,
 	portionSize,
 	ideas,
+	knowledge,
 }
 
 // Run wykonuje migracje, których nie ma jeszcze w schema_migrations.

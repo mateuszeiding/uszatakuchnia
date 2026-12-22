@@ -1,3 +1,4 @@
+import type { IKnowledgeCardRef } from '@/data/dtos/knowledge/KnowledgeDto';
 import type { IRecipeNutrition } from '@/shared/utils/nutrition';
 import type { IPiece } from '@/shared/utils/pieces';
 
@@ -26,6 +27,8 @@ export interface IRecipeSubstitute {
     gramsPerUnit: { min: number; max: number } | null;
     /** Weight of one "sztuka" with sizes, for approximate pieces next to grams; null = no such conversion. */
     piece: IPiece | null;
+    /** The ingredient's published knowledge card; the name in the row opens it. */
+    card: IKnowledgeCardRef | null;
     /** The ingredient has macro data (otherwise "no nutrition data"). */
     hasNutrition: boolean;
     /** The variant's share of the per-serving macros; null = the row doesn't count. */
@@ -58,6 +61,8 @@ export class RecipeIngredientDto {
     gramsPerUnit: { min: number; max: number } | null = null;
     /** Weight of one "sztuka" with sizes, for approximate pieces next to grams; null = no such conversion. */
     piece: IPiece | null = null;
+    /** The ingredient's published knowledge card; the name in the row opens it. */
+    card: IKnowledgeCardRef | null = null;
     /** Recipe link; drafts come too, and the public page hides them (publicLink). */
     linkedRecipe: ILinkedRecipe | null = null;
     /** This row's share of the per-serving macros (shares add up to the recipe's nutrition); null = the row doesn't count. */
@@ -66,13 +71,14 @@ export class RecipeIngredientDto {
 
     constructor(obj: Partial<RecipeIngredientDto>) {
         Object.assign(this, obj);
-        // an API older than these fields: no own amount = like the row, no pieces = no hint
+        // an API older than these fields: no own amount = like the row, no pieces = no hint, no card = plain name
         this.substitutes = (obj.substitutes ?? []).map((s) => ({
             ...s,
             quantity: s.quantity ?? null,
             unitId: s.unitId ?? null,
             unit: s.unit ?? null,
             piece: s.piece ?? null,
+            card: s.card ?? null,
         }));
     }
 }

@@ -25,6 +25,17 @@
       ],
       "destination": "/api/index"
     },
+    {
+      "source": "/wiedza/:slug([a-z0-9-]+)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|Slackbot|TelegramBot|Discordbot|LinkedInBot|SkypeUriPreview|Viber|redditbot|Pinterest|Iframely|Embedly|vkShare|Google-PageRenderer).*"
+        }
+      ],
+      "destination": "/api/index"
+    },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "ignoreCommand": "[ \"$VERCEL_GIT_COMMIT_REF\" = \"main\" ] && exit 1 || exit 0",

@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import { AxiosError } from 'axios';
-import { computed, ref, useId } from 'vue';
+import { computed, onMounted, ref, useId } from 'vue';
 
 import UFieldError from '@/components/form/UFieldError.vue';
+import ULinkField from '@/components/form/ULinkField.vue';
 import TermExplainCard from '@/components/TermExplainCard.vue';
 import UModal from '@/components/UModal.vue';
 import {
@@ -11,6 +12,8 @@ import {
     type IUpsertTerm,
     updateTerm,
 } from '@/data/api/glossary/fetch';
+import { fetchAdminKnowledge } from '@/data/api/knowledge/fetch';
+import type { IKnowledgeListItem } from '@/data/dtos/knowledge/KnowledgeDto';
 
 // Adding / editing a term, with a live preview of the explanation popover.
 const props = defineProps<{ term: IGlossaryTerm | null }>();
@@ -20,8 +23,29 @@ const MAX = 280;
 const uid = useId();
 const name = ref(props.term?.name ?? '');
 const explanation = ref(props.term?.explanation ?? '');
+const cardId = ref<number | null>(props.term?.cardId ?? null);
+const cards = ref<IKnowledgeListItem[]>([]);
+const cardOptions = computed(() =>
+    cards.value.map((c) => ({
+        id: c.id,
+        label: c.name,
+        hint: c.status === 'draft' ? 'szkic' : c.topic.name,
+    }))
+);
+/** The preview shows what readers will get: a draft card adds no link. */
+const more = computed(() => {
+    const c = cards.value.find((x) => x.id === cardId.value);
+    return c?.status === 'published' ? c : null;
+});
+onMounted(async () => {
+    try {
+        cards.value = await fetchAdminKnowledge();
+    } catch {
+        errors.value.cardId = 'Nie udało się wczytać kart wiedzy';
+    }
+});
 const saving = ref(false);
-const errors = ref<{ name?: string; explanation?: string; form?: string }>({});
+const errors = ref<{ name?: string; explanation?: string; cardId?: string; form?: string }>({});
 const len = computed(() => [...explanation.value.trim()].length);
 const usedText = computed(() => {
     const n = props.term?.usedIn ?? 0;
@@ -35,7 +59,11 @@ async function save() {
     else if (len.value > MAX) errors.value.explanation = `Najwyżej ${MAX} znaków`;
     if (errors.value.name || errors.value.explanation) return;
     saving.value = true;
-    const body: IUpsertTerm = { name: name.value, explanation: explanation.value };
+    const body: IUpsertTerm = {
+        name: name.value,
+        explanation: explanation.value,
+        cardId: cardId.value,
+    };
     try {
         const t = props.term ? await updateTerm(props.term.id, body) : await createTerm(body);
         emit('saved', { ...t, usedIn: props.term?.usedIn ?? 0 });
@@ -43,7 +71,8 @@ async function save() {
         const data = (e as AxiosError<{ fields?: { field: string; message: string }[] }>).response
             ?.data;
         for (const f of data?.fields ?? [])
-            if (f.field === 'name' || f.field === 'explanation') errors.value[f.field] = f.message;
+            if (f.field === 'name' || f.field === 'explanation' || f.field === 'cardId')
+                errors.value[f.field] = f.message;
         if (!data?.fields?.length) errors.value.form = 'Nie udało się zapisać pojęcia.';
     } finally {
         saving.value = false;
@@ -107,6 +136,26 @@ async function save() {
                     </span>
                 </span>
             </div>
+            <div class="term-form__field">
+                <label
+                    :for="`${uid}-card`"
+                    class="field-label"
+                >
+                    Karta wiedzy
+                </label>
+                <ULinkField
+                    :id="`${uid}-card`"
+                    v-model="cardId"
+                    :options="cardOptions"
+                    list-label="Karty wiedzy"
+                    placeholder="Szukaj karty"
+                    :invalid="!!errors.cardId"
+                />
+                <UFieldError v-if="errors.cardId">{{ errors.cardId }}</UFieldError>
+                <span class="term-form__hint">
+                    Opcjonalna. W dymku pojawi się link „Więcej” do karty.
+                </span>
+            </div>
             <div>
                 <div class="term-form__label">Podgląd</div>
                 <div class="term-form__preview">
@@ -114,6 +163,7 @@ async function save() {
                         class="term-form__card"
                         :name="name.trim() || 'Nazwa pojęcia'"
                         :explanation="explanation.trim() || 'Tu pojawi się wyjaśnienie.'"
+                        :more="more"
                         preview
                     />
                 </div>

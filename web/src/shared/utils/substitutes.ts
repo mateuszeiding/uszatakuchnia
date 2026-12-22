@@ -3,6 +3,7 @@
 // (the row or the substitute is gone from the recipe) is skipped; the recipe then looks as if nothing was chosen.
 
 import type { ISubChoice } from '@/composables/useCookingProgress';
+import type { IKnowledgeCardRef } from '@/data/dtos/knowledge/KnowledgeDto';
 import type {
     IRecipeSubstitute,
     RecipeIngredientDto,
@@ -47,6 +48,18 @@ const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 export function optionName(ing: RecipeIngredientDto, sub: IRecipeSubstitute | null): string {
     if (!sub) return ing.ingredientName;
     return sub.mix ? `${ing.ingredientName} + ${lowerFirst(sub.name)}` : sub.name;
+}
+
+/** The option's name in pieces, each with its ingredient's knowledge card: joined with " + " they give optionName. */
+export function nameParts(
+    ing: RecipeIngredientDto,
+    sub: IRecipeSubstitute | null
+): { text: string; card: IKnowledgeCardRef | null }[] {
+    const main = { text: ing.ingredientName, card: ing.card };
+    if (!sub) return [main];
+    return sub.mix
+        ? [main, { text: lowerFirst(sub.name), card: sub.card }]
+        : [{ text: sub.name, card: sub.card }];
 }
 
 /** Option allergens (mix = main + substitute). */

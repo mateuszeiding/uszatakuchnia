@@ -4,6 +4,7 @@ import { buildShopping, sumText } from '../shoppingList';
 import {
     activeSubs,
     effectiveLines,
+    nameParts,
     optionAllergens,
     optionName,
     swapSummary,
@@ -118,5 +119,27 @@ describe('zamienniki — wybrany wariant', () => {
         expect(swapSummary(items, { 2: { ingredientId: 21, mix: false } })).toBe(
             'makaron orkiszowy zamiast: makaron z soczewicy'
         );
+    });
+});
+
+describe('nameParts', () => {
+    const card = (name: string) => ({ slug: name.toLowerCase(), name, summary: 's' });
+    const pasta = new RecipeIngredientDto({
+        ingredientName: 'makaron tagliatelle',
+        card: card('Tagliatelle'),
+    });
+    it('gives each part of the name its own card and joins to optionName', () => {
+        const other = sub(9, 'Makaron pappardelle', { card: card('Pappardelle') });
+        const mix = { ...other, mix: true };
+        for (const [s, slugs] of [
+            [null, ['tagliatelle']],
+            [other, ['pappardelle']],
+            [mix, ['tagliatelle', 'pappardelle']],
+            [sub(8, 'Ryż', { mix: true }), ['tagliatelle', undefined]],
+        ] as const) {
+            const parts = nameParts(pasta, s);
+            expect(parts.map((p) => p.card?.slug)).toEqual(slugs);
+            expect(parts.map((p) => p.text).join(' + ')).toBe(optionName(pasta, s));
+        }
     });
 });

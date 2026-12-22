@@ -1,10 +1,11 @@
 <script lang="ts" setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 
 import BulbIcon from './BulbIcon.vue';
 
 import { isOwner } from '@/auth/createAuth';
+import { useTheme } from '@/composables/useTheme';
 
 const route = useRoute();
 const onIdeas = computed(() => route.path.startsWith('/admin/ideas'));
@@ -12,42 +13,13 @@ const onIdeas = computed(() => route.path.startsWith('/admin/ideas'));
 const LINKS = [
     { to: '/recipes', label: 'Przepisy' },
     { to: '/challenges', label: 'Wyzwania' },
+    { to: '/wiedza', label: 'Wiedza' },
 ];
 const section = computed(
     () => LINKS.find((l) => route.path === l.to || route.path.startsWith(`${l.to}/`))?.to
 );
 
-// Theme: the saved choice, otherwise the system one (prefers-color-scheme). Button state = the visible theme,
-// so the first tap always switches to the opposite. Until there's a choice, the button follows the system.
-const readSaved = () => {
-    try {
-        const t = localStorage.getItem('theme');
-        return t === 'dark' || t === 'light' ? t : null;
-    } catch {
-        return null;
-    }
-};
-const system = window.matchMedia?.('(prefers-color-scheme: dark)');
-const saved = readSaved();
-const dark = ref(saved ? saved === 'dark' : !!system?.matches);
-if (saved) document.documentElement.setAttribute('data-theme', saved);
-
-const onSystem = (e: MediaQueryListEvent) => {
-    if (!readSaved()) dark.value = e.matches;
-};
-onMounted(() => system?.addEventListener?.('change', onSystem));
-onBeforeUnmount(() => system?.removeEventListener?.('change', onSystem));
-
-function toggleTheme() {
-    dark.value = !dark.value;
-    const theme = dark.value ? 'dark' : 'light';
-    try {
-        localStorage.setItem('theme', theme);
-    } catch {
-        /* private window: the theme works until the end of the visit */
-    }
-    document.documentElement.setAttribute('data-theme', theme);
-}
+const { dark, toggleTheme } = useTheme();
 </script>
 
 <template>
@@ -94,9 +66,10 @@ function toggleTheme() {
                 >
                     <BulbIcon :size="18" />
                 </RouterLink>
+                <!-- on a phone the button is in the footer: it doesn't fit next to three links -->
                 <button
                     type="button"
-                    class="topbar__theme"
+                    class="topbar__theme topbar__desktop"
                     :aria-label="dark ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'"
                     :title="dark ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'"
                     @click="toggleTheme"
@@ -185,7 +158,7 @@ function toggleTheme() {
     gap: 12px;
 }
 
-/* theme: icon only, a 44 px touch target at every width */
+/* theme: icon only, a 44 px target */
 .topbar__theme {
     width: 44px;
     height: 44px;
@@ -243,15 +216,15 @@ function toggleTheme() {
     letter-spacing: 0.3px;
 }
 
-/* Phone: logo, "Przepisy", "Wyzwania", theme (icon only). 44 px targets; the bar keeps its height
+/* Phone: logo and three links, for the owner also the ideas. 44 px targets; the bar keeps its height
    (57 px with the border): sticky elements of the recipe page and the shopping list are offset from it. */
 @media (max-width: 900px) {
     .topbar__inner {
-        padding: 6px 16px;
+        padding: 6px 14px;
         gap: 12px;
     }
     .topbar__left {
-        gap: 16px;
+        gap: 14px;
         min-width: 0;
     }
     .topbar__logo {
@@ -259,7 +232,7 @@ function toggleTheme() {
         white-space: nowrap;
     }
     .topbar__nav {
-        gap: 16px;
+        gap: 14px;
     }
     .topbar__link {
         display: inline-flex;
@@ -273,17 +246,24 @@ function toggleTheme() {
     .topbar__mobile {
         display: inline-flex;
     }
-    /* the owner's second 44 px button has to fit at 375 px: tighter gaps, the two icons side by side */
+    /* the owner's 44 px ideas button has to fit at 360 px: tighter gaps */
     .topbar--owner .topbar__inner {
         padding-right: 4px;
-        gap: 8px;
+        gap: 4px;
     }
     .topbar--owner .topbar__left,
     .topbar--owner .topbar__nav {
         gap: 10px;
     }
-    .topbar--owner .topbar__right {
+}
+@media (max-width: 374px) {
+    .topbar--owner .topbar__inner {
+        padding: 6px 0 6px 10px;
         gap: 0;
+    }
+    .topbar--owner .topbar__left,
+    .topbar--owner .topbar__nav {
+        gap: 7px;
     }
 }
 </style>

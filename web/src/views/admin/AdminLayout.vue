@@ -5,6 +5,7 @@ const MODULES = [
     { to: '/admin/ingredients', label: 'Składniki' },
     { to: '/admin/challenges', label: 'Wyzwania' },
     { to: '/admin/glossary', label: 'Słowniczek' },
+    { to: '/admin/knowledge', label: 'Wiedza' },
     { to: '/admin/taxonomy', label: 'Klasyfikacja' },
 ];
 </script>

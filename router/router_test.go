@@ -14,12 +14,15 @@ import (
 
 const testKey = "0123456789abcdef0123456789abcdef-router"
 
-// isBotPage: a page for link-preview bots, the only routes outside /api/, GET only, under /recipes/.
+// isBotPage: a page for link-preview bots, the only routes outside /api/, GET only, under /recipes/ and /wiedza/.
 func isBotPage(rt router.Route) bool {
-	return rt.Method == http.MethodGet && strings.HasPrefix(rt.Path, "/recipes/")
+	return rt.Method == http.MethodGet &&
+		(strings.HasPrefix(rt.Path, "/recipes/") || strings.HasPrefix(rt.Path, "/wiedza/"))
 }
 
-func samplePath(rt router.Route) string { return strings.ReplaceAll(rt.Path, "{id}", "7") }
+func samplePath(rt router.Route) string {
+	return strings.NewReplacer("{id}", "7", "{slug}", "tagliatelle").Replace(rt.Path)
+}
 
 // call sends a request to the real Vercel function (api.Handler: Begin + router).
 func call(method, path string, hdr map[string]string) *httptest.ResponseRecorder {
@@ -57,7 +60,7 @@ func TestEveryRouteIsGuardedByBegin(t *testing.T) {
 		path := samplePath(rt)
 		name := rt.Method + " " + path
 		if !strings.HasPrefix(rt.Path, "/api/") && !isBotPage(rt) {
-			t.Errorf("%s: route outside /api/ (only GET /recipes/… pages for link-preview bots)", name)
+			t.Errorf("%s: route outside /api/ (only GET /recipes/… and /wiedza/… pages for link-preview bots)", name)
 		}
 
 		if rt.Method != http.MethodGet {
@@ -236,7 +239,7 @@ func TestBotPagesRewrittenOnlyForBots(t *testing.T) {
 			continue
 		}
 		pages++
-		want := strings.ReplaceAll(rt.Path, "{id}", `:id(\d+)`)
+		want := strings.NewReplacer("{id}", `:id(\d+)`, "{slug}", `:slug([a-z0-9-]+)`).Replace(rt.Path)
 		found := false
 		for i, rw := range rewrites {
 			if rw.Source != want {
