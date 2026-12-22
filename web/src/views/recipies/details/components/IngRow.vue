@@ -8,8 +8,10 @@ import SubstituteChooser from './SubstituteChooser.vue';
 import BookIcon from '@/components/BookIcon.vue';
 import QtyText from '@/components/QtyText.vue';
 import SwapIcon from '@/components/SwapIcon.vue';
+import TermMark from '@/components/TermMark.vue';
 import type { ISubChoice } from '@/composables/useCookingProgress';
 import { useNarrow } from '@/composables/useNarrow';
+import type { IKnowledgeCardRef } from '@/data/dtos/knowledge/KnowledgeDto';
 import type {
     IRecipeSubstitute,
     RecipeIngredientDto,
@@ -18,6 +20,7 @@ import type { IUnit } from '@/data/dtos/taxonomy/DictionariesDto';
 import { eatenTag } from '@/shared/utils/eaten';
 import {
     hasOwnAmount,
+    nameParts,
     optionName,
     partAmount,
     partPieces,
@@ -26,7 +29,9 @@ import {
 
 // After checking, only the quantity and name are struck through, so the note stays readable.
 // Icons (⇄ substitutes, book = recipe link) are SIBLINGS of the button (not inside it): clicking an icon doesn't check the row,
-// and Tab reaches them separately. The recipe link always opens a new tab, so the current recipe stays.
+// and Tab reaches them separately. The same goes for the name of an ingredient with a knowledge card: it opens the
+// explanation, so in such a row the checkbox is an empty button stretched under the content (.ing-check).
+// The recipe link always opens a new tab, so the current recipe stays.
 const props = defineProps<{
     ing: RecipeIngredientDto;
     units: IUnit[];
@@ -67,6 +72,15 @@ const amount = computed(() =>
 const firstPieces = computed(() =>
     parts.value.length === 2 && !twoLines.value ? null : parts.value[0]!.pieces
 );
+// names with a knowledge card open its explanation (like a term in a step)
+const term = (c: IKnowledgeCardRef) => ({ id: 0, name: c.name, explanation: c.summary, card: c });
+/** The name on the first line, in pieces that have their own card or none. */
+const names = computed(() => {
+    const all = nameParts(props.ing, swapped.value);
+    return twoLines.value ? [all[0]!] : all;
+});
+const secondName = computed(() => nameParts(props.ing, swapped.value)[1] ?? names.value[0]!);
+const hasCard = computed(() => nameParts(props.ing, swapped.value).some((n) => n.card));
 const fmt = (a: { qty: string; unit: string }) => [a.qty, a.unit].filter(Boolean).join(' ');
 
 // "zamiast: …": the last word stays on one line with " · {amount}", so a narrow row never starts with "·"
@@ -76,6 +90,31 @@ const mainWords = computed(() => {
 });
 // "(odcedzany)" / "(wchłania się ok. 15%)"; a substitute inherits the row's setting
 const eaten = computed(() => eatenTag(props.ing.eatenPct));
+
+// What the checkbox says in a row with a card, where the text isn't its content: the same words in the same order.
+const label = computed(() => {
+    const p = parts.value;
+    const hint = (x: (typeof p)[number]) => x.pieces && `ok. ${x.pieces.qty} ${x.pieces.form}`;
+    const first = [
+        fmt(twoLines.value ? p[0]!.amount : amount.value),
+        firstPieces.value && hint(p[0]!),
+        props.ing.note,
+        twoLines.value ? p[0]!.name : name.value,
+        props.ing.optional && '(opcjonalnie)',
+        eaten.value,
+    ];
+    const rest = twoLines.value
+        ? [fmt(p[1]!.amount), hint(p[1]!), p[1]!.name, 'pół na pół']
+        : !swapped.value
+          ? []
+          : swapped.value.mix
+            ? ['pół na pół']
+            : [
+                  `zamiast: ${props.ing.ingredientName.toLowerCase()}`,
+                  own.value && `· ${fmt(mainAmount.value)}`,
+              ];
+    return [...first, ...rest].filter(Boolean).join(' ');
+});
 
 const narrow = useNarrow();
 const open = ref(false);
@@ -87,6 +126,8 @@ const swapLabel = computed(
         `${props.ing.ingredientName}: zamienniki (${props.ing.substitutes.length})` +
         (swapped.value ? `, wybrany: ${name.value}` : '')
 );
+
+const onClick = () => emit('toggle');
 
 async function close() {
     open.value = false;
@@ -101,14 +142,25 @@ async function close() {
         class="ing-li"
         :class="{ 'has-icons': link || hasSubs }"
     >
-        <button
-            type="button"
-            role="checkbox"
+        <component
+            :is="hasCard ? 'div' : 'button'"
             class="ing-item"
             :class="{ 'is-done': checked, 'ing-item--roomy': roomy, 'ing-item--two': twoLines }"
-            :aria-checked="checked"
-            @click="emit('toggle')"
+            v-bind="
+                hasCard
+                    ? {}
+                    : { type: 'button', role: 'checkbox', 'aria-checked': checked, onClick }
+            "
         >
+            <button
+                v-if="hasCard"
+                type="button"
+                role="checkbox"
+                class="ing-check"
+                :aria-checked="checked"
+                :aria-label="label"
+                @click="onClick"
+            />
             <span
                 class="ing-item__box"
                 aria-hidden="true"
@@ -147,7 +199,21 @@ async function close() {
                 </span>
             </span>
             <span class="ing-item__name">
-                <span class="ing-item__strike">{{ twoLines ? parts[0]!.name : name }}</span>
+                <span class="ing-item__strike">
+                    <template
+                        v-for="(n, i) in names"
+                        :key="i"
+                    >
+                        <template v-if="i">{{ ' + ' }}</template>
+                        <TermMark
+                            v-if="n.card"
+                            class="ing-item__term"
+                            :term="term(n.card)"
+                            :word="n.text"
+                        />
+                        <template v-else>{{ n.text }}</template>
+                    </template>
+                </span>
                 <em
                     v-if="ing.optional"
                     class="ing-item__opt"
@@ -193,13 +259,21 @@ async function close() {
                     </span>
                 </span>
                 <span class="ing-item__name">
-                    <span class="ing-item__strike">{{ parts[1]!.name }}</span>
+                    <span class="ing-item__strike">
+                        <TermMark
+                            v-if="secondName.card"
+                            class="ing-item__term"
+                            :term="term(secondName.card)"
+                            :word="parts[1]!.name"
+                        />
+                        <template v-else>{{ parts[1]!.name }}</template>
+                    </span>
                 </span>
                 <span aria-hidden="true" />
                 <span aria-hidden="true" />
                 <span class="ing-item__mix">pół na pół</span>
             </template>
-        </button>
+        </component>
         <span
             v-if="link || hasSubs"
             class="ing-icons"
@@ -276,6 +350,24 @@ async function close() {
     cursor: pointer;
     text-align: left;
     color: var(--ink);
+}
+/* the checkbox of a row with a card: covers the whole row, so a click anywhere but the name checks it */
+div.ing-item {
+    position: relative;
+}
+.ing-check {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+}
+.ing-item__term {
+    position: relative;
+    z-index: 1;
+    /* a wrapped button takes its last line as the baseline; the amount belongs next to the first */
+    vertical-align: top;
 }
 .ing-item--roomy {
     padding: 11px 0;
@@ -359,7 +451,8 @@ async function close() {
 .ing-item.is-done .ing-item__name {
     color: var(--ink-muted);
 }
-.ing-item.is-done .ing-item__strike {
+.ing-item.is-done .ing-item__strike,
+.ing-item.is-done :deep(.term__word) {
     text-decoration: line-through;
 }
 

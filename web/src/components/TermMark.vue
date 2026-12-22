@@ -4,7 +4,7 @@ import { computed, inject, ref } from 'vue';
 import { COOK_TERMS, openTerm, showTerm } from '@/composables/useTermExplain';
 import type { ITerm } from '@/shared/utils/stepRefs';
 
-// A glossary term in step or hint text: the author's word with a dotted underline. A button, so it works from the
+// A glossary term in step or hint text, or an ingredient with a knowledge card: the word with a dotted underline. A button, so it works from the
 // keyboard; it opens on click only — on hover, explanations would pop up while reading, and touch has no hover.
 const props = defineProps<{ term: ITerm; word: string }>();
 
@@ -29,8 +29,12 @@ const onClick = (e: MouseEvent) => {
         :aria-expanded="open"
         :aria-label="`${word} — wyjaśnienie`"
         @click="onClick"
-        v-text="word"
-    />
+    >
+        <span
+            class="term__word"
+            v-text="word"
+        />
+    </button>
 </template>
 
 <style scoped>

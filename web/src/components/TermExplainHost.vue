@@ -7,7 +7,8 @@ import { closeTerm, openTerm } from '@/composables/useTermExplain';
 
 // The one open term explanation (App.vue). Popover by the word on desktop, a bottom sheet on a phone and in
 // cooking mode. Esc / ✕ / "Zamknij" / the backdrop close it and return focus to the word; on desktop a click
-// elsewhere closes it too. Keys are caught in the capture phase, so Esc doesn't also close cooking mode.
+// elsewhere closes it too. With a link inside ("Więcej"), Tab goes from the word into the popover and back.
+// Keys are caught in the capture phase, so Esc doesn't also close cooking mode.
 const uid = useId();
 const box = ref<HTMLElement>();
 const pos = ref<{ left: number; top: number } | null>(null);
@@ -29,8 +30,10 @@ function place() {
     pos.value = { left, top };
 }
 
+const focusable = () => [...(box.value?.querySelectorAll<HTMLElement>('button, a[href]') ?? [])];
+
 function trap(e: KeyboardEvent) {
-    const list = [...(box.value?.querySelectorAll<HTMLElement>('button') ?? [])];
+    const list = focusable();
     if (!list.length) return;
     const first = list[0]!;
     const last = list[list.length - 1]!;
@@ -46,6 +49,21 @@ function trap(e: KeyboardEvent) {
     }
 }
 
+// The popover sits at the end of the body, far from the word in Tab order: step in right after the word, and out
+// back to it. Leaving forwards closes it and lets Tab continue from the word.
+function tabThrough(e: KeyboardEvent) {
+    const list = focusable();
+    const at = document.activeElement;
+    if (at === cur.value?.anchor) {
+        if (e.shiftKey) return;
+        e.preventDefault();
+        list[0]?.focus();
+    } else if (at === (e.shiftKey ? list[0] : list[list.length - 1])) {
+        if (e.shiftKey) e.preventDefault();
+        closeTerm(true);
+    }
+}
+
 function onKey(e: KeyboardEvent) {
     if (e.key === 'Escape') {
         e.stopPropagation();
@@ -54,6 +72,8 @@ function onKey(e: KeyboardEvent) {
     } else if (sheet.value && e.key === 'Tab') {
         e.stopPropagation();
         trap(e);
+    } else if (e.key === 'Tab' && cur.value?.term.card) {
+        tabThrough(e);
     } else if (sheet.value && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
         // cooking mode turns steps with the arrows; the step stays while the sheet is open
         e.stopPropagation();
@@ -122,6 +142,7 @@ onBeforeUnmount(() => {
                 <TermExplainCard
                     :name="cur.term.name"
                     :explanation="cur.term.explanation"
+                    :more="cur.term.card"
                     :mode="cur.mode"
                     :heading-id="`${uid}-h`"
                     @close="closeTerm(true)"

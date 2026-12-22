@@ -3,10 +3,12 @@ import { useAuth0 } from '@auth0/auth0-vue';
 import { ref } from 'vue';
 
 import { confirmAction } from '@/composables/useConfirm';
+import { useTheme } from '@/composables/useTheme';
 import { clearNoteBackups, flushNoteBackups } from '@/data/api/ideas/notesBackup';
 
 const { isAuthenticated, isLoading, loginWithRedirect, logout } = useAuth0();
 const leaving = ref(false);
+const { dark, toggleTheme } = useTheme();
 
 // Sign-out first sends idea notes that are still waiting in the browser, then clears them; if some can't be sent,
 // the owner decides whether to sign out anyway (and lose them) or stay and try again later.
@@ -43,6 +45,19 @@ function onAuth() {
                 uszatakuchnia
                 <span class="footer__dot">.</span>
             </span>
+            <button
+                type="button"
+                class="footer__theme"
+                @click="toggleTheme"
+            >
+                <span
+                    class="footer__theme-dot"
+                    aria-hidden="true"
+                >
+                    {{ dark ? '☀' : '☾' }}
+                </span>
+                {{ dark ? 'Jasny motyw' : 'Ciemny motyw' }}
+            </button>
             <button
                 type="button"
                 class="footer__auth"
@@ -90,13 +105,37 @@ function onAuth() {
 .footer__auth:disabled {
     cursor: default;
 }
+/* phone only: on desktop the theme button is in the top bar */
+.footer__theme {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-left: auto;
+    padding: 0 4px;
+    border: none;
+    background: none;
+    color: var(--ink-dim);
+    font-size: 14px;
+    cursor: pointer;
+}
+.footer__theme-dot {
+    font-size: 16px;
+    line-height: 1;
+}
 
 @media (max-width: 900px) {
     .footer {
         margin-top: 48px;
     }
     .footer__inner {
-        padding: 24px 20px 32px;
+        padding: 16px 20px 24px;
+    }
+    .footer__theme {
+        display: inline-flex;
+    }
+    .footer__auth {
+        min-height: 44px;
     }
 }
 </style>

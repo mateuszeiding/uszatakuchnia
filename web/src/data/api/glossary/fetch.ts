@@ -5,6 +5,8 @@ import type { ITerm } from '@/shared/utils/stepRefs';
 export interface IGlossaryTerm extends ITerm {
     /** Recipes (drafts too) that mark the term; only for the owner. */
     usedIn?: number;
+    /** The linked card, drafts too; only for the owner. */
+    cardId?: number;
 }
 
 export interface ITermUsage {
@@ -16,6 +18,8 @@ export interface ITermUsage {
 export interface IUpsertTerm {
     name: string;
     explanation: string;
+    /** Missing = unchanged, null = no card. */
+    cardId?: number | null;
 }
 
 const path = (p: string) => p as NestedKeyUnion<EndpointsConfig, '/'>;
