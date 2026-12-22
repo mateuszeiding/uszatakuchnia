@@ -27,7 +27,7 @@
     "ingredient": "Makaron spaghetti",
     "terms": [],
     "image": null,
-    "status": "draft"
+    "status": "published"
   },
   {
     "topic": "Makarony",
@@ -59,7 +59,7 @@
     "ingredient": null,
     "terms": [],
     "image": null,
-    "status": "draft"
+    "status": "published"
   },
   {
     "topic": "Makarony",
@@ -91,7 +91,7 @@
     "ingredient": null,
     "terms": [],
     "image": null,
-    "status": "draft"
+    "status": "published"
   },
   {
     "topic": "Makarony",
@@ -116,7 +116,7 @@
     "ingredient": null,
     "terms": [],
     "image": null,
-    "status": "draft"
+    "status": "published"
   },
   {
     "topic": "Makarony",
@@ -141,7 +141,7 @@
     "ingredient": null,
     "terms": [],
     "image": null,
-    "status": "draft"
+    "status": "published"
   },
   {
     "topic": "Makarony",
@@ -166,7 +166,7 @@
     "ingredient": null,
     "terms": [],
     "image": null,
-    "status": "draft"
+    "status": "published"
   },
   {
     "topic": "Makarony",
@@ -196,7 +196,7 @@
     "ingredient": null,
     "terms": [],
     "image": null,
-    "status": "draft"
+    "status": "published"
   },
   {
     "topic": "Makarony",
@@ -226,7 +226,7 @@
     "ingredient": null,
     "terms": [],
     "image": null,
-    "status": "draft"
+    "status": "published"
   },
   {
     "topic": "Makarony",
@@ -258,7 +258,7 @@
     "ingredient": null,
     "terms": [],
     "image": null,
-    "status": "draft"
+    "status": "published"
   },
   {
     "topic": "Makarony",
@@ -290,7 +290,7 @@
     "ingredient": null,
     "terms": [],
     "image": null,
-    "status": "draft"
+    "status": "published"
   },
   {
     "topic": "Makarony",
@@ -315,7 +315,7 @@
     "ingredient": null,
     "terms": [],
     "image": null,
-    "status": "draft"
+    "status": "published"
   },
   {
     "topic": "Makarony",
@@ -347,6 +347,6 @@
     "ingredient": null,
     "terms": [],
     "image": null,
-    "status": "draft"
+    "status": "published"
   }
 ]
