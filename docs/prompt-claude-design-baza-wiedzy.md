@@ -31,12 +31,12 @@ Zaczynamy od **makaronów**, bo to zamknięty i łatwy do opisania zbiór. To te
 | obrazek (opcjonalnie) | rysunek albo zdjęcie kształtu |
 | krótki opis, 1–2 zdania | do listy i dymka |
 | opis, kilka zdań | także: z czym się myli |
-| cechy, lista „nazwa: wartość” | szerokość: 6–8 mm · ciasto: jajeczne · czas gotowania: 6–8 min |
+| cechy, lista „nazwa: wartość” | szerokość: ok. 5–7 mm · ciasto: jajeczne |
 | powiązany składnik (opcjonalnie) | składnik z bazy |
 
 - Wartości w tabeli są przykładowe. Prawdziwą treść przygotowuje analityk, a sprawdza właściciel.
 - **Cechy to dowolna lista**, bo mąka będzie miała typ, a makaron szerokość. W jednym temacie nazwy cech powinny się powtarzać, żeby karty dało się porównać.
-- Czas gotowania jest orientacyjny. Obok ma być wiadomo, że decyduje opakowanie.
+- **Bez czasu gotowania** (właściciel, 22.12): zależy od zbyt wielu rzeczy. Wymiary są orientacyjne, zawsze z „ok.”.
 - Grupy makaronów: długie, wstążki, rurki, małe kształty, płaty, nadziewane.
 
 ### Karta a składnik i słowniczek
