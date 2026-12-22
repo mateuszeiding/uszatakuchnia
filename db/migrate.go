@@ -36,7 +36,13 @@ var models = []any{
 	&entities.Challenge{},
 	&entities.ChallengeIngredient{},
 
-	&entities.GlossaryTerm{},
+	&entities.KnowledgeTopic{},
+	&entities.KnowledgeGroup{},
+	&entities.KnowledgeCard{},
+	&entities.KnowledgeCardAlias{},
+	&entities.KnowledgeCardFact{},
+
+	&entities.GlossaryTerm{}, // after the cards: card_id points at them
 
 	&entities.Idea{},
 
@@ -64,6 +70,11 @@ var migrateLock sync.Mutex
 var devResetTables = []string{
 	"ideas",
 	"glossary_terms",
+	"knowledge_card_facts",
+	"knowledge_card_aliases",
+	"knowledge_cards",
+	"knowledge_groups",
+	"knowledge_topics",
 	"challenge_ingredients",
 	"challenges",
 	"challenge_formats",

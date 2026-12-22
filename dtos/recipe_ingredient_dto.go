@@ -30,6 +30,9 @@ type RecipeIngredientDto struct {
 	// Weight of one "sztuka" with named sizes, for approximate pieces next to grams; nil = no such conversion.
 	Piece *PieceDto `json:"piece"`
 
+	// The ingredient's published knowledge card; nil = none. The name in the row opens it.
+	Card *KnowledgeCardRefDto `json:"card"`
+
 	// Drafts are returned too (with their status): the public page hides them, the form shows them.
 	LinkedRecipe *LinkedRecipeDto `json:"linkedRecipe"`
 
@@ -56,7 +59,8 @@ type RecipeSubstituteDto struct {
 	// Grams per 1 unit for the substitute, in its own unit when it has one (else the row's); nil = can't convert.
 	GramsPerUnit *GramsRangeDto `json:"gramsPerUnit"`
 	// As in the row, for the substitute.
-	Piece *PieceDto `json:"piece"`
+	Piece *PieceDto            `json:"piece"`
+	Card  *KnowledgeCardRefDto `json:"card"`
 	// The ingredient has any macro data (otherwise "no nutrition data").
 	HasNutrition bool `json:"hasNutrition"`
 	// The variant's share of the per-serving macros (mix = half main + half substitute); nil = the row doesn't count.

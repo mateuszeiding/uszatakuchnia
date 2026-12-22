@@ -41,13 +41,7 @@ func NormalizeChallengeRequest(req dtos.UpsertChallengeRequest) dtos.UpsertChall
 	req.Title = strings.Join(strings.Fields(req.Title), " ")
 	req.Format = strings.Join(strings.Fields(req.Format), " ")
 
-	desc := strings.ReplaceAll(req.Description, "\r\n", "\n")
-	lines := strings.Split(desc, "\n")
-	for i, l := range lines {
-		lines[i] = strings.TrimRight(l, " \t")
-	}
-	desc = strings.TrimSpace(strings.Join(lines, "\n"))
-	req.Description = manyBlankLines.ReplaceAllString(desc, "\n\n")
+	req.Description = cleanParagraphs(req.Description)
 
 	if req.Source != nil {
 		s := strings.Join(strings.Fields(*req.Source), " ")

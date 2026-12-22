@@ -16,8 +16,8 @@ import (
 // ─── Glossary (admin → Słowniczek; terms marked in steps and hints) ─────────────────
 //
 //	GET    /api/glossary                          public; the owner also gets usedIn
-//	POST   /api/glossary                          {name, explanation}
-//	PUT    /api/glossary/{id}                     {name, explanation}
+//	POST   /api/glossary                          {name, explanation, cardId}
+//	PUT    /api/glossary/{id}                     {name, explanation, cardId}; no cardId = unchanged, null = no card
 //	GET    /api/glossary/{id}/usage               owner: recipes that mark the term
 //	DELETE /api/glossary/{id}?replaceWith=<id>    marks point at another term
 //	DELETE /api/glossary/{id}?removeMarks=true    the words stay as plain text
@@ -25,11 +25,11 @@ import (
 func GlossaryList(w http.ResponseWriter, r *http.Request) {
 	conn := db.DB()
 	var terms []entities.GlossaryTerm
-	if err := conn.Order("lower(name), id").Find(&terms).Error; err != nil {
+	if err := services.PreloadTermCard(conn).Order("lower(name), id").Find(&terms).Error; err != nil {
 		resp.Error(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	// usage counts drafts, so only the owner sees it
+	// usage counts drafts and cardId may point at one, so only the owner sees them
 	var usage map[uint]map[uint]bool
 	if resp.IsOwner(r) {
 		var err error
@@ -40,10 +40,11 @@ func GlossaryList(w http.ResponseWriter, r *http.Request) {
 	}
 	out := make([]dtos.GlossaryTermDto, 0, len(terms))
 	for _, t := range terms {
-		d := dtos.GlossaryTermDto{ID: t.ID, Name: t.Name, Explanation: t.Explanation}
+		d := dtos.GlossaryTermDto{ID: t.ID, Name: t.Name, Explanation: t.Explanation, Card: services.KnowledgeCardRef(t.Card)}
 		if usage != nil {
 			n := len(usage[t.ID])
 			d.UsedIn = &n
+			d.CardID = t.CardID
 		}
 		out = append(out, d)
 	}
@@ -75,7 +76,13 @@ func saveGlossaryTerm(w http.ResponseWriter, r *http.Request, id uint) {
 		if id == 0 {
 			status = http.StatusCreated
 		}
-		resp.JSON(w, status, dtos.GlossaryTermDto{ID: t.ID, Name: t.Name, Explanation: t.Explanation})
+		if err := services.PreloadTermCard(db.DB()).First(&t, t.ID).Error; err != nil {
+			resp.Error(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		resp.JSON(w, status, dtos.GlossaryTermDto{
+			ID: t.ID, Name: t.Name, Explanation: t.Explanation, Card: services.KnowledgeCardRef(t.Card), CardID: t.CardID,
+		})
 	}
 }
 

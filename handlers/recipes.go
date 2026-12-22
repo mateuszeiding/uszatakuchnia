@@ -190,6 +190,10 @@ func RecipeGet(w http.ResponseWriter, r *http.Request) {
 		resp.Error(w, http.StatusInternalServerError, err.Error())
 		return
 	}
+	if err := services.FillKnowledgeCards(conn, dto.Ingredients); err != nil {
+		resp.Error(w, http.StatusInternalServerError, err.Error())
+		return
+	}
 	services.FillGramsPerUnit(dto.Ingredients, ix)
 	services.FillPieces(dto.Ingredients, ix)
 	services.FillLineNutrition(dto.Ingredients, entity, ix)

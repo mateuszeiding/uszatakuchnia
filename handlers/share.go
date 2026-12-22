@@ -18,7 +18,7 @@ import (
 )
 
 // Link previews in messengers (Messenger, WhatsApp, Slack…). Preview bots don't run JS,
-// so the recipe meta tags must come in the server's HTML. vercel.json routes ONLY their user agents
+// so the recipe and knowledge card meta tags must come in the server's HTML. vercel.json routes ONLY their user agents
 // here (rewrite with `has`); people get the static index.html without the function.
 //
 // The page = the app's index.html from the same deployment (hashed scripts match the build),
@@ -52,6 +52,7 @@ type pageMeta struct {
 	Description string
 	URL         string
 	Image       string
+	ImageAlt    string // set for a photo; the default image has its own alt and known dimensions
 	Type        string
 }
 
@@ -110,6 +111,45 @@ var loadShareRecipe = func(ctx context.Context, id uint) (*shareRecipe, error) {
 	return &rec, nil
 }
 
+// loadShareCard is swapped out in tests (no database). Published cards only.
+var loadShareCard = func(ctx context.Context, slug string) (*entities.KnowledgeCard, error) {
+	var c entities.KnowledgeCard
+	err := db.DB().WithContext(ctx).Where("slug = ? AND status = ?", slug, entities.KnowledgePublished).Take(&c).Error
+	if err != nil {
+		return nil, err
+	}
+	return &c, nil
+}
+
+// KnowledgeSharePage: a draft, a missing card or a DB error → generic meta, still 200, like recipes.
+func KnowledgeSharePage(w http.ResponseWriter, r *http.Request) {
+	origin := shareOrigin()
+	meta := genericMeta(origin)
+	ctx, cancel := context.WithTimeout(r.Context(), 4*time.Second)
+	defer cancel()
+	if c, err := loadShareCard(ctx, r.PathValue("slug")); err == nil && c.Status == entities.KnowledgePublished {
+		meta = knowledgeMeta(c, origin)
+	}
+	writeSharePage(ctx, w, origin, meta)
+}
+
+func knowledgeMeta(c *entities.KnowledgeCard, origin string) pageMeta {
+	m := pageMeta{
+		Title:       c.Name + " — Wiedza · " + siteName,
+		OGTitle:     c.Name + " — Wiedza",
+		Description: c.Summary,
+		Image:       absURL(origin, ogDefaultImage),
+		Type:        "article",
+	}
+	if origin != "" {
+		m.URL = origin + "/wiedza/" + c.Slug
+	}
+	if c.ImageURL != nil && c.ImageAlt != nil {
+		m.Image, m.ImageAlt = absURL(origin, *c.ImageURL), *c.ImageAlt
+	}
+	return m
+}
+
 func sharePage(w http.ResponseWriter, r *http.Request, shopping bool) {
 	origin := shareOrigin()
 	meta := genericMeta(origin)
@@ -125,6 +165,10 @@ func sharePage(w http.ResponseWriter, r *http.Request, shopping bool) {
 		meta = recipeMeta(rec, shopping, shoppingPortion(rec, r), origin, path)
 	}
 
+	writeSharePage(ctx, w, origin, meta)
+}
+
+func writeSharePage(ctx context.Context, w http.ResponseWriter, origin string, meta pageMeta) {
 	page := renderPage(indexTemplate(ctx, origin), meta)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	// short CDN cache: a recipe fix in the admin panel reaches previews within minutes
@@ -342,9 +386,13 @@ func metaBlock(m pageMeta) string {
 	card := "summary"
 	if m.Image != "" {
 		fmt.Fprintf(&b, "    <meta property=\"og:image\" content=\"%s\" />\n", e(m.Image))
-		fmt.Fprintf(&b, "    <meta property=\"og:image:width\" content=\"%d\" />\n", ogDefaultImageWidth)
-		fmt.Fprintf(&b, "    <meta property=\"og:image:height\" content=\"%d\" />\n", ogDefaultImageHeight)
-		fmt.Fprintf(&b, "    <meta property=\"og:image:alt\" content=\"%s\" />\n", e(ogDefaultImageAlt))
+		alt := m.ImageAlt
+		if alt == "" {
+			alt = ogDefaultImageAlt
+			fmt.Fprintf(&b, "    <meta property=\"og:image:width\" content=\"%d\" />\n", ogDefaultImageWidth)
+			fmt.Fprintf(&b, "    <meta property=\"og:image:height\" content=\"%d\" />\n", ogDefaultImageHeight)
+		}
+		fmt.Fprintf(&b, "    <meta property=\"og:image:alt\" content=\"%s\" />\n", e(alt))
 		card = "summary_large_image"
 	}
 	fmt.Fprintf(&b, "    <meta name=\"twitter:card\" content=\"%s\" />\n", card)

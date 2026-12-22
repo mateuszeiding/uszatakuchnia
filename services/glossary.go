@@ -52,6 +52,15 @@ func SaveGlossaryTerm(tx *gorm.DB, id uint, req dtos.UpsertGlossaryTermRequest) 
 	case utf8.RuneCountInString(expl) > MaxTermExplanationLen:
 		add("explanation", fmt.Sprintf("Wyjaśnienie może mieć najwyżej %d znaków", MaxTermExplanationLen))
 	}
+	if req.CardID.Value != nil {
+		var n int64
+		if err := tx.Model(&entities.KnowledgeCard{}).Where("id = ?", *req.CardID.Value).Count(&n).Error; err != nil {
+			return t, nil, err
+		}
+		if n == 0 {
+			add("cardId", "Nie ma takiej karty")
+		}
+	}
 	if len(errs) > 0 {
 		return t, errs, ErrTermInvalid
 	}
@@ -63,6 +72,9 @@ func SaveGlossaryTerm(tx *gorm.DB, id uint, req dtos.UpsertGlossaryTermRequest) 
 		return t, []dtos.FieldError{{Field: "name", Message: "Takie pojęcie już jest w słowniczku"}}, ErrTermTaken
 	}
 	t.Name, t.Explanation = name, expl
+	if req.CardID.Set {
+		t.CardID = req.CardID.Value
+	}
 	return t, nil, tx.Save(&t).Error
 }
 
@@ -187,11 +199,11 @@ func RecipeTerms(tx *gorm.DB, steps []entities.RecipeStep) ([]dtos.GlossaryTermD
 		return out, nil
 	}
 	var terms []entities.GlossaryTerm
-	if err := tx.Where("id IN ?", ids).Find(&terms).Error; err != nil {
+	if err := PreloadTermCard(tx).Where("id IN ?", ids).Find(&terms).Error; err != nil {
 		return nil, err
 	}
 	for _, t := range terms {
-		out = append(out, dtos.GlossaryTermDto{ID: t.ID, Name: t.Name, Explanation: t.Explanation})
+		out = append(out, dtos.GlossaryTermDto{ID: t.ID, Name: t.Name, Explanation: t.Explanation, Card: KnowledgeCardRef(t.Card)})
 	}
 	sort.Slice(out, func(i, j int) bool { return strings.ToLower(out[i].Name) < strings.ToLower(out[j].Name) })
 	return out, nil

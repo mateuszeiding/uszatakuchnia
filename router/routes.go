@@ -55,6 +55,23 @@ var Routes = []Route{
 	{http.MethodGet, "/api/glossary/{id}/usage", h.GlossaryUsage}, // owner
 	{http.MethodDelete, "/api/glossary/{id}", h.GlossaryDelete}, // ?replaceWith= | ?removeMarks=true
 
+	// Knowledge base. Writes live under cards/, topics/ and groups/, because {id} and {slug} can't share a place in
+	// a path; those three words are reserved slugs (services.reservedSlugs).
+	{http.MethodGet, "/api/knowledge", h.KnowledgeList}, // ?admin=true also returns drafts (owner)
+	{http.MethodGet, "/api/knowledge/{slug}", h.KnowledgeGet}, // draft: 404 for non-owners
+	{http.MethodPost, "/api/knowledge/cards", h.KnowledgeCardCreate},
+	{http.MethodGet, "/api/knowledge/cards/{id}", h.KnowledgeCardByID}, // owner
+	{http.MethodPut, "/api/knowledge/cards/{id}", h.KnowledgeCardUpdate},
+	{http.MethodDelete, "/api/knowledge/cards/{id}", h.KnowledgeCardDelete},
+	{http.MethodGet, "/api/knowledge/topics", h.KnowledgeTopicList}, // owner
+	{http.MethodPost, "/api/knowledge/topics", h.KnowledgeTopicCreate},
+	{http.MethodPut, "/api/knowledge/topics/{id}", h.KnowledgeTopicUpdate},
+	{http.MethodDelete, "/api/knowledge/topics/{id}", h.KnowledgeTopicDelete},
+	{http.MethodGet, "/api/knowledge/topics/{id}/fact-names", h.KnowledgeFactNames}, // owner
+	{http.MethodPost, "/api/knowledge/groups", h.KnowledgeGroupCreate},
+	{http.MethodPut, "/api/knowledge/groups/{id}", h.KnowledgeGroupUpdate},
+	{http.MethodDelete, "/api/knowledge/groups/{id}", h.KnowledgeGroupDelete}, // ?moveTo= | ?ungroup=true
+
 	// Ideas (owner only, reads too)
 	{http.MethodGet, "/api/ideas", h.IdeaList},
 	{http.MethodPost, "/api/ideas", h.IdeaCreate},
@@ -67,8 +84,9 @@ var Routes = []Route{
 	{http.MethodPost, "/api/photos", h.PhotoUpload},
 	{http.MethodGet, "/api/photos/{id}", h.PhotoGet},
 
-	// Pages for link-preview bots (Messenger, WhatsApp…): index.html with the recipe meta.
+	// Pages for link-preview bots (Messenger, WhatsApp…): index.html with the recipe or knowledge card meta.
 	// The only routes outside /api/; vercel.json sends only their user agents here (tested in router_test.go).
 	{http.MethodGet, "/recipes/{id}", h.RecipeSharePage},
 	{http.MethodGet, "/recipes/{id}/zakupy", h.ShoppingSharePage},
+	{http.MethodGet, "/wiedza/{slug}", h.KnowledgeSharePage},
 }
