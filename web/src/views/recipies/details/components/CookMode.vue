@@ -56,7 +56,9 @@ const hasBefore = computed(() => props.recipe.cautions.length > 0 || prep.value.
 
 // "Zanim zaczniesz" → "Mise en place" → steps, each after its own preparations. Resuming (some steps checked)
 // opens the step after the last checked one, or its preparations.
-const screens = computed(() => cookScreens(steps.value, props.mise, hasBefore.value));
+// The preparations are taken once: the switch flipped in another tab must not move the screens under the reader.
+const mise = props.mise;
+const screens = computed(() => cookScreens(steps.value, mise, hasBefore.value));
 const at = ref(resumeScreen(screens.value, steps.value, props.done, props.miseDone));
 const screen = computed(() => screens.value[at.value]!);
 
@@ -130,13 +132,18 @@ async function closeIng() {
     bar.value?.focusIngredients();
 }
 
+/** The step left with "Pokaż", not checked yet (an optional one may be skipped, so it isn't kept). */
+let leftOpen: number | null = null;
+function showAhead() {
+    if (step.value && !step.value.optional) leftOpen = step.value.stepNo;
+    at.value++;
+}
+
 function next() {
     if (step.value) emit('set-step', step.value.stepNo, true);
-    else if (miseScreen.value) {
-        // "Krok N →" after "Pokaż": the step left without "Dalej" is done now (an optional one may have been skipped)
-        const prevStep = steps.value.find((s) => s.stepNo === stepNo.value);
-        if (prevStep && !prevStep.optional) emit('set-step', prevStep.stepNo, true);
-    }
+    // "Krok N →" after "Pokaż": the step left without "Dalej" is done now
+    else if (leftOpen !== null) emit('set-step', leftOpen, true);
+    leftOpen = null;
     if (last.value) emit('close');
     else at.value++;
 }
@@ -147,6 +154,7 @@ function skip() {
 }
 function prev() {
     if (at.value === 0) return;
+    leftOpen = null;
     at.value--;
     if (step.value) emit('set-step', step.value.stepNo, false);
 }
@@ -294,7 +302,7 @@ onBeforeUnmount(() => {
                                 v-if="ahead"
                                 type="button"
                                 class="cook__ahead"
-                                @click="at++"
+                                @click="showAhead"
                             >
                                 <span>
                                     Do kroku {{ ahead.step }}: {{ thingsLeft(ahead.left) }} do
