@@ -66,8 +66,24 @@ Policzone 14 ocenionych zamian i 2 z leczo. Cechy składników, masy dań i ilo�
 
 **Wniosek:** warto iść do etapu 2 w węższej wersji: tylko ostrość, sól, kwas i dym, wyłącznie kierunek, bez liczb. Ocena autora zostaje obok. Etap 3 (zamienniki proponowane przez aplikację) nie ma na razie podstaw, bo podobny profil nie znaczy dobry zamiennik. Przed wpisaniem do bazy cechy trzeba sprawdzić w źródłach.
 
+## Kierunek po próbie: statystyki dania (26.12.2026, właściciel)
+
+Małe, orientacyjne statystyki potrawy, trochę jak w grze: ostrość, słoność, kwaśność i dym w skali 0–10, każda z własną ikoną (ostrość = płomyki). Bajer z pożytkiem: po zamianie od razu widać, że danie wyjdzie ostrzejsze albo bardziej octowe, niż miało być.
+
+- Pokazujemy różnicę względem przepisu: ile miało być i ile przybyło albo ubyło (innym kolorem i innym kształtem, nie samym kolorem).
+- Mają zajmować mało miejsca. To informacja przy okazji, nie główna treść strony.
+- Bez połówek i bez liczb udających dokładność.
+- Liczenie: moc składnika × gramy, suma dla całego dania, podzielona przez jego wagę, przeliczona na skalę 0–10. Ostrość skalą logarytmiczną, bo różnice są kilkunastokrotne.
+- Tłuszcz, słodycz i umami odpadają (wynik próby).
+
+Na później, osobno:
+
+- Przeliczanie ilości zamiennika z jego mocy, np. ocet 10% zamiast ryżowego: mniej więcej połowa. Do ustalenia, czy ilość zmienia się sama, czy to tylko podpowiedź.
+- Efekty specjalne, np. mrowienie pieprzu syczuańskiego.
+- Dokładność wyboru określa przepis przez drzewko: czasem konkretny składnik (biały pieprz), czasem cała gałąź („dowolny makaron”).
+
 ## Do ustalenia
 
-- Skala: miara (g soli na 100 g) tam, gdzie się da, i prosta skala tam, gdzie się nie da (ostrość, dym)?
-- Od jakiej różnicy pokazujemy podpowiedź, żeby nie pojawiała się przy każdej zamianie?
-- Czy podpowiedź ma radzić („daj mniej chili”), czy tylko opisywać („ostrzej”)?
+- Jak ustawić progi skali 0–10 dla każdej cechy, żeby typowe dania nie lądowały wszystkie w tym samym miejscu?
+- „Do smaku” (sól, ser): przepis nie podaje ilości, więc słoności nie da się policzyć wprost. Pomijamy cechę czy zakładamy ilość?
+- Co, gdy składnik nie ma jeszcze wpisanych cech?
