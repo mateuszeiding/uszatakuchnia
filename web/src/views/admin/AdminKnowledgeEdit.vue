@@ -28,7 +28,7 @@ import USpinner from '@/components/USpinner.vue';
 import { confirmAction } from '@/composables/useConfirm';
 import { showToast } from '@/composables/useToast';
 import { fetchGlossary, type IGlossaryTerm } from '@/data/api/glossary/fetch';
-import { fetchIngredientsWithClient } from '@/data/api/ingredients/fetch';
+import { fetchIngredientsWithClient, invalidateIngredients } from '@/data/api/ingredients/fetch';
 import {
     createKnowledgeCard,
     fetchAdminKnowledgeCard,
@@ -107,10 +107,11 @@ watch(cardId, load, { immediate: true });
 
 // suggestions only: without them the names are typed by hand
 watch(
-    () => form.value.topicId,
-    async (id) => {
-        const names = id ? await fetchFactNames(id).catch(() => []) : [];
-        if (id === form.value.topicId) factNames.value = names;
+    () => [form.value.topicId, form.value.ingredientId] as const,
+    async ([id, ingredient]) => {
+        const names = id ? await fetchFactNames(id, ingredient).catch(() => []) : [];
+        if (id === form.value.topicId && ingredient === form.value.ingredientId)
+            factNames.value = names;
     }
 );
 
@@ -119,7 +120,8 @@ const dirty = computed(
 );
 
 // ingredient rows and popovers in recipes carry the card too
-const afterChange = () => Promise.all([invalidateKnowledge(qc), invalidateRecipes(qc)]);
+const afterChange = () =>
+    Promise.all([invalidateKnowledge(qc), invalidateRecipes(qc), invalidateIngredients(qc)]);
 
 async function save() {
     errors.value = validateForm(form.value);

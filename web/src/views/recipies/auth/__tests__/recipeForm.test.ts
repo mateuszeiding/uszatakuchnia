@@ -133,7 +133,7 @@ describe('zamienniki w formularzu', () => {
                     unitId: 1,
                     optional: false,
                     substitutes: [
-                        { ingredientId: 11, name: 'Wieprzowina', mix: false },
+                        { ingredientId: 11, name: 'Wieprzowina', mix: false, rating: 'fallback' },
                         { ingredientId: 11, name: 'Wieprzowina', mix: true },
                     ],
                 },
@@ -142,8 +142,22 @@ describe('zamienniki w formularzu', () => {
         const f = fromRecipe(r);
         const it = f.ingGroups[0]!.items[0]!;
         expect(it.substitutes).toEqual([
-            { ingredientId: 11, name: 'Wieprzowina', mix: false, qty: '', unitId: null },
-            { ingredientId: 11, name: 'Wieprzowina', mix: true, qty: '', unitId: null },
+            {
+                ingredientId: 11,
+                name: 'Wieprzowina',
+                mix: false,
+                qty: '',
+                unitId: null,
+                rating: 'fallback',
+            },
+            {
+                ingredientId: 11,
+                name: 'Wieprzowina',
+                mix: true,
+                qty: '',
+                unitId: null,
+                rating: null,
+            },
         ]);
         it.substitutes.push({
             ingredientId: 10,
@@ -151,10 +165,11 @@ describe('zamienniki w formularzu', () => {
             mix: false,
             qty: '',
             unitId: null,
+            rating: null,
         });
         expect(toRequest(f, 'draft').ingredients[0]!.substitutes).toEqual([
-            { ingredientId: 11, mix: false, quantity: null, unitId: null },
-            { ingredientId: 11, mix: true, quantity: null, unitId: null },
+            { ingredientId: 11, mix: false, quantity: null, unitId: null, rating: 'fallback' },
+            { ingredientId: 11, mix: true, quantity: null, unitId: null, rating: null },
         ]);
     });
 
@@ -187,7 +202,7 @@ describe('zamienniki w formularzu', () => {
         const s = f.ingGroups[0]!.items[0]!.substitutes[0]!;
         expect(s).toMatchObject({ qty: '0,5', unitId: 2 });
         expect(toRequest(f, 'draft').ingredients[0]!.substitutes).toEqual([
-            { ingredientId: 11, mix: true, quantity: '0,5', unitId: 2 },
+            { ingredientId: 11, mix: true, quantity: '0,5', unitId: 2, rating: null },
         ]);
         const units = [
             { id: 1, name: 'g', noQty: false },

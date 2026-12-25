@@ -191,7 +191,7 @@ func RecipeGet(w http.ResponseWriter, r *http.Request) {
 		resp.Error(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	if err := services.FillKnowledgeCards(conn, dto.Ingredients); err != nil {
+	if err := services.FillKnowledgeCards(conn, dto.Ingredients, ix); err != nil {
 		resp.Error(w, http.StatusInternalServerError, err.Error())
 		return
 	}

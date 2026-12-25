@@ -14,3 +14,9 @@ func pathID(r *http.Request) uint {
 	id, _ := strconv.ParseUint(r.PathValue("id"), 10, 64)
 	return uint(id)
 }
+
+// queryID returns an id from the query string; 0 when it's missing or not a number.
+func queryID(r *http.Request, name string) uint {
+	id, _ := strconv.ParseUint(r.URL.Query().Get(name), 10, 32)
+	return uint(id)
+}

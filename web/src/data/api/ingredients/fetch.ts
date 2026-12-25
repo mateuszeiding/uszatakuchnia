@@ -22,12 +22,13 @@ export const invalidateIngredients = (qc: QueryClient) =>
     qc.invalidateQueries({ queryKey: LIST_KEY });
 
 /** Full ingredient state. PUT overwrites everything: missing nutrition / conversions / parentId = clear.
- *  Only pieceSizes stay as they are when missing ([] = remove them). */
+ *  Only pieceSizes ([] = remove them) and summary (null = none) stay as they are when missing. */
 export interface IIngredientPayload {
     name: string;
     typeCode: string;
     allergens: string[];
     parentId: number | null;
+    summary?: string | null;
     skipShopping: boolean;
     /** Own macros per 100 g; an omitted key = no own data. */
     nutrition: Macros;
@@ -44,6 +45,15 @@ export const createIngredient = (payload: INewIngredientPayload): Promise<Ingred
 
 export const updateIngredient = (id: number, payload: IIngredientPayload): Promise<IngredientDto> =>
     API.Client.put<IngredientDto>(`ingredients/${id}`, payload);
+
+/** Adds sub-ingredients and moves loose ones under the parent, all or nothing (422 with the first problem). */
+export const addVarieties = (
+    parentId: number,
+    body: {
+        items: { name: string; summary: string | null }[];
+        move: { id: number; summary: string | null }[];
+    }
+) => API.Client.post<unknown>(`ingredients/${parentId}/varieties`, body);
 
 /** 409 = the ingredient is used in recipes (body: { usedIn }). */
 export const deleteIngredient = (id: number) =>

@@ -3,10 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { buildShopping, sumText } from '../shoppingList';
 import {
     activeSubs,
+    byRating,
     effectiveLines,
     nameParts,
+    optionAbout,
     optionAllergens,
     optionName,
+    ratingLabel,
     swapSummary,
     variantNutrition,
 } from '../substitutes';
@@ -34,6 +37,8 @@ const sub = (id: number, name: string, x: Partial<IRecipeSubstitute> = {}): IRec
     gramsPerUnit: { min: 1, max: 1 },
     hasNutrition: true,
     nutrition: null,
+    about: null,
+    rating: null,
     ...x,
 });
 
@@ -141,5 +146,49 @@ describe('nameParts', () => {
             expect(parts.map((p) => p.card?.slug)).toEqual(slugs);
             expect(parts.map((p) => p.text).join(' + ')).toBe(optionName(pasta, s));
         }
+    });
+});
+
+describe('rating and description', () => {
+    it('lists good, medium, fallback, then not rated, keeping the author’s order inside', () => {
+        const rated = [
+            sub(1, 'a', { rating: null }),
+            sub(2, 'b', { rating: 'fallback' }),
+            sub(3, 'c', { rating: 'good' }),
+            sub(4, 'd', { rating: 'medium' }),
+            sub(5, 'e', { rating: 'good' }),
+            sub(6, 'f', { rating: null }),
+        ];
+        expect(byRating(rated).map((s) => s.name)).toEqual(['c', 'e', 'd', 'b', 'a', 'f']);
+        expect(rated[0]!.name).toBe('a');
+        expect(rated.slice(0, 4).map((s) => ratingLabel(s.rating))).toEqual([
+            null,
+            'awaryjny',
+            'dobry',
+            'średni',
+        ]);
+    });
+
+    it('describes the option; half and half describes the substitute', () => {
+        const row = new RecipeIngredientDto({ ingredientName: 'masło', about: 'Tłuszcz z mleka.' });
+        const about = 'Tłuszcz roślinny.';
+        expect(optionAbout(row, null)).toBe('Tłuszcz z mleka.');
+        expect(optionAbout(row, sub(1, 'margaryna', { about }))).toBe(about);
+        expect(optionAbout(row, sub(1, 'margaryna', { about, mix: true }))).toBe(
+            'Po połowie. Margaryna: tłuszcz roślinny.'
+        );
+        expect(optionAbout(row, sub(1, 'margaryna', { about: null, mix: true }))).toBe(
+            'Po połowie.'
+        );
+        expect(optionAbout(row, sub(1, 'margaryna', { about: null }))).toBe('');
+    });
+
+    it('an API without the new fields: not rated, no description', () => {
+        const old = sub(1, 'x');
+        delete (old as Partial<IRecipeSubstitute>).rating;
+        delete (old as Partial<IRecipeSubstitute>).about;
+        const row = new RecipeIngredientDto({ substitutes: [old] });
+        expect(row.substitutes[0]).toMatchObject({ rating: null, about: null });
+        expect(row).toMatchObject({ about: null, hasParent: false });
     });
 });

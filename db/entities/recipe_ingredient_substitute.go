@@ -18,7 +18,16 @@ type RecipeIngredientSubstitute struct {
 	Quantity *string `gorm:"type:varchar(32);check:chk_recsub_qty_blank,quantity IS NULL OR btrim(quantity) <> ''"`
 	UnitID   *uint   `gorm:"index:ix_recsub_unit;check:chk_recsub_qty_unit,(quantity IS NULL) = (unit_id IS NULL)"`
 	Unit     *Unit   `gorm:"foreignKey:UnitID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:RESTRICT"`
+
+	// How good this swap is in this recipe: SubstituteGood / Medium / Fallback; nil = the author hasn't rated it.
+	Rating *string `gorm:"type:varchar(16);check:chk_recsub_rating,rating IS NULL OR rating IN ('good', 'medium', 'fallback')"`
 }
+
+const (
+	SubstituteGood     = "good"     // the dish turns out as it should
+	SubstituteMedium   = "medium"   // works, but a bit worse or different
+	SubstituteFallback = "fallback" // only when there is nothing else
+)
 
 // OwnAmount: the substitute has its own quantity and unit.
 func (s RecipeIngredientSubstitute) OwnAmount() bool { return s.Quantity != nil && s.UnitID != nil }

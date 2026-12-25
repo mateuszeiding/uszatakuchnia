@@ -68,7 +68,10 @@ func UpsertIngredient(conn *gorm.DB, id uint, req dtos.IngredientRequest, okStat
 	if ix, err = LoadNutritionIndex(conn); err != nil {
 		return fail(http.StatusInternalServerError, err.Error())
 	}
-	out := mappers.MapIngredientToDto(ing)
-	FillIngredientNutrition(&out, ix)
-	return UpsertResult{okStatus, out}
+	out := []dtos.IngredientDto{mappers.MapIngredientToDto(ing)}
+	FillIngredientNutrition(&out[0], ix)
+	if err := FillIngredientCards(conn, out); err != nil {
+		return fail(http.StatusInternalServerError, err.Error())
+	}
+	return UpsertResult{okStatus, out[0]}
 }

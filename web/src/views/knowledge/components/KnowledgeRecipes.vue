@@ -1,10 +1,15 @@
 <script lang="ts" setup>
 import { computed, nextTick, ref } from 'vue';
 
-// Recipes with the card's ingredient: five, the rest on request. Same tab: this is ordinary navigation.
-const props = defineProps<{ name: string; recipes: { id: number; name: string }[] }>();
+import type { IKnowledgeRecipe } from '@/data/dtos/knowledge/KnowledgeDto';
+import { keepType } from '@/shared/utils/knowledge';
+import { inlineName } from '@/shared/utils/knowledgeTree';
 
-const FIRST = 5;
+// Recipes with the card's ingredient, then with something below it (its name quietly on the right): three, the rest on
+// request. Same tab: this is ordinary navigation.
+const props = defineProps<{ recipes: IKnowledgeRecipe[]; root: string }>();
+
+const FIRST = 3;
 const all = ref(false);
 const shown = computed(() => (all.value ? props.recipes : props.recipes.slice(0, FIRST)));
 
@@ -23,8 +28,7 @@ async function showAll() {
             id="k-recipes"
             class="kc-label"
         >
-            Przepisy z {{ name.toLowerCase() }}
-            <span class="kr__count">· {{ recipes.length }}</span>
+            Przepisy
         </h2>
         <ul
             ref="list"
@@ -40,10 +44,10 @@ async function showAll() {
                 >
                     <span>{{ r.name }}</span>
                     <span
-                        class="kr__arrow"
-                        aria-hidden="true"
+                        v-if="r.ingredient"
+                        class="kr__kind"
                     >
-                        →
+                        {{ keepType(inlineName(r.ingredient, root)) }}
                     </span>
                 </RouterLink>
             </li>
@@ -51,10 +55,10 @@ async function showAll() {
         <button
             v-if="!all && recipes.length > FIRST"
             type="button"
-            class="kr__more"
+            class="kc-more"
             @click="showAll"
         >
-            Pokaż wszystkie ({{ recipes.length }})
+            Pokaż wszystkie
         </button>
     </section>
 </template>
@@ -65,9 +69,11 @@ async function showAll() {
     margin: 0;
     padding: 0;
 }
-.kr__count,
-.kr__arrow {
+.kr__kind {
+    font-size: 13px;
+    font-weight: 400;
     color: var(--ink-muted);
+    text-align: right;
 }
 .kr__row {
     display: flex;
@@ -87,17 +93,6 @@ async function showAll() {
 }
 .kr__row:hover {
     color: var(--accent);
-}
-.kr__more {
-    min-height: 44px;
-    margin-top: 6px;
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--accent);
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
 }
 
 @media (max-width: 900px) {

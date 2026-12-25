@@ -1,43 +1,65 @@
 <script lang="ts" setup>
 import { useQueryClient } from '@tanstack/vue-query';
 import { computed, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 
 import KnowledgeFacts from './components/KnowledgeFacts.vue';
+import KnowledgeFromRecipe from './components/KnowledgeFromRecipe.vue';
 import KnowledgeNotFound from './components/KnowledgeNotFound.vue';
 import KnowledgeRecipes from './components/KnowledgeRecipes.vue';
 import KnowledgeSimilar from './components/KnowledgeSimilar.vue';
+import KnowledgeTree from './components/KnowledgeTree.vue';
 
 import { API } from '@/data/api/API';
-import { fetchKnowledgeCardWithClient } from '@/data/api/knowledge/fetch';
+import { fetchKnowledgeCardWithClient, type ICardOrigin } from '@/data/api/knowledge/fetch';
 import type { IKnowledgeCard } from '@/data/dtos/knowledge/KnowledgeDto';
 import { paragraphs } from '@/shared/utils/challenges';
+import { keepType } from '@/shared/utils/knowledge';
 import { setTitle } from '@/shared/utils/title';
 
-// Knowledge card. The DOM order is the phone order: header, image, facts, text, recipes, similar;
-// on desktop image + facts and text + recipes stand side by side.
+// Knowledge card, one column and one order for every topic: header, image, kinds and varieties, facts, text, similar,
+// recipes. An empty section disappears with its heading.
+// In the address: ?przepis=&skladnik= (opened from a recipe row), ?odmiana= (a variety found by its name).
 const props = defineProps<{ slug: string }>();
 
+const route = useRoute();
 const qc = useQueryClient();
+
+const idParam = (name: string) => {
+    const v = route.query[name];
+    return typeof v === 'string' && /^[1-9]\d{0,8}$/.test(v) ? v : null;
+};
+const origin = computed<ICardOrigin | null>(() => {
+    const recipe = idParam('przepis');
+    const ingredient = idParam('skladnik');
+    return recipe && ingredient ? { recipe, ingredient } : null;
+});
+const mark = computed(() => Number(idParam('odmiana')) || null);
+/** What to load; also tells a late answer from the current one. */
+const wanted = computed(() => JSON.stringify([props.slug, origin.value]));
+
 const card = ref<IKnowledgeCard>();
 const state = ref<'loading' | 'ready' | 'missing' | 'failed'>('loading');
 
-async function load(slug: string) {
+/** On the way to another page the query empties before this view goes away. */
+const left = () => route.params.slug !== props.slug;
+
+async function load(key: string) {
+    if (left()) return;
     state.value = 'loading';
     try {
-        const c = await fetchKnowledgeCardWithClient(qc, slug);
-        if (slug !== props.slug) return; // another card opened meanwhile
+        const c = await fetchKnowledgeCardWithClient(qc, props.slug, origin.value);
+        if (key !== wanted.value || left()) return; // another card or page opened meanwhile
         card.value = c;
         state.value = 'ready';
         setTitle(`${c.name} — Wiedza`);
     } catch (e) {
-        if (slug !== props.slug) return;
+        if (key !== wanted.value || left()) return;
         const status = (e as { response?: { status?: number } }).response?.status;
         state.value = status === 404 ? 'missing' : 'failed';
     }
 }
-watch(() => props.slug, load, { immediate: true });
-
-const aside = computed(() => !!card.value && (!!card.value.image || card.value.facts.length > 0));
+watch(wanted, load, { immediate: true });
 </script>
 
 <template>
@@ -92,13 +114,21 @@ const aside = computed(() => !!card.value && (!!card.value.image || card.value.f
                     >
                         <RouterLink to="/wiedza">Wiedza</RouterLink>
                         <span aria-hidden="true">/</span>
-                        <span>{{ card.topic.name }}</span>
-                        <template v-if="card.group">
-                            <span aria-hidden="true">/</span>
-                            <span>{{ card.group.name }}</span>
+                        <RouterLink
+                            v-if="card.tree?.up"
+                            :to="`/wiedza/${card.tree.up.slug}`"
+                        >
+                            {{ card.tree.up.name }}
+                        </RouterLink>
+                        <template v-else>
+                            <span>{{ card.topic.name }}</span>
+                            <template v-if="card.group">
+                                <span aria-hidden="true">/</span>
+                                <span>{{ card.group.name }}</span>
+                            </template>
                         </template>
                     </nav>
-                    <h1 class="kc__title">{{ card.name }}</h1>
+                    <h1 class="kc__title">{{ keepType(card.name) }}</h1>
                     <p
                         v-if="card.aliases.length"
                         class="kc__aka"
@@ -107,54 +137,50 @@ const aside = computed(() => !!card.value && (!!card.value.image || card.value.f
                         <span class="kc__aka-list">{{ card.aliases.join(', ') }}</span>
                     </p>
                     <p class="kc__summary">{{ card.summary }}</p>
+                    <KnowledgeFromRecipe
+                        v-if="card.from && card.tree"
+                        :from="card.from"
+                        :root="card.tree.root"
+                    />
                 </header>
+                <img
+                    v-if="card.image"
+                    class="kc__img"
+                    :src="API.resolveUrl(card.image.url)!"
+                    :alt="card.image.alt"
+                />
+                <KnowledgeTree
+                    v-if="card.tree?.children.length"
+                    :key="`${card.id}-${mark}`"
+                    :tree="card.tree"
+                    :mark="mark"
+                    :from="card.from"
+                />
+                <KnowledgeFacts
+                    v-if="card.facts.length"
+                    :facts="card.facts"
+                />
                 <div
-                    v-if="aside || card.body || card.recipes.length"
-                    class="kc__grid"
-                    :class="{ 'kc__grid--single': !aside }"
+                    v-if="card.body"
+                    class="kc__body"
                 >
-                    <div
-                        v-if="aside"
-                        class="kc__col"
+                    <p
+                        v-for="(p, i) in paragraphs(card.body)"
+                        :key="i"
                     >
-                        <img
-                            v-if="card.image"
-                            class="kc__img"
-                            :src="API.resolveUrl(card.image.url)!"
-                            :alt="card.image.alt"
-                        />
-                        <KnowledgeFacts
-                            v-if="card.facts.length"
-                            :facts="card.facts"
-                        />
-                    </div>
-                    <div
-                        v-if="card.body || card.recipes.length"
-                        class="kc__col kc__col--main"
-                    >
-                        <div
-                            v-if="card.body"
-                            class="kc__body"
-                        >
-                            <p
-                                v-for="(p, i) in paragraphs(card.body)"
-                                :key="i"
-                            >
-                                {{ p }}
-                            </p>
-                        </div>
-                        <KnowledgeRecipes
-                            v-if="card.recipes.length"
-                            :key="card.id"
-                            :name="card.name"
-                            :recipes="card.recipes"
-                        />
-                    </div>
+                        {{ p }}
+                    </p>
                 </div>
                 <KnowledgeSimilar
                     v-if="card.group && card.similar.length"
                     :group="card.group.name"
                     :cards="card.similar"
+                />
+                <KnowledgeRecipes
+                    v-if="card.recipes.length"
+                    :key="card.id"
+                    :recipes="card.recipes"
+                    :root="card.tree?.root ?? ''"
                 />
             </article>
         </template>
@@ -170,7 +196,8 @@ const aside = computed(() => !!card.value && (!!card.value.image || card.value.f
 .kc__page {
     display: flex;
     flex-direction: column;
-    gap: 32px;
+    gap: 28px;
+    max-width: 820px;
 }
 .kc__crumbs {
     display: flex;
@@ -201,33 +228,14 @@ const aside = computed(() => !!card.value && (!!card.value.image || card.value.f
     color: var(--ink-dim);
 }
 .kc__summary {
-    max-width: 680px;
     margin-top: 16px;
     font-size: 19px;
     line-height: 1.5;
     color: var(--ink-dim);
 }
-.kc__grid {
-    display: grid;
-    grid-template-columns: 400px minmax(0, 1fr);
-    gap: 48px;
-    align-items: start;
-}
-.kc__grid--single {
-    grid-template-columns: minmax(0, 720px);
-}
-.kc__col {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    min-width: 0;
-}
-.kc__col--main {
-    gap: 28px;
-    max-width: 680px;
-}
 .kc__img {
     width: 100%;
+    max-width: 480px;
     height: auto;
     border: 1px solid var(--rule);
     border-radius: var(--r-xl);
@@ -261,11 +269,24 @@ const aside = computed(() => !!card.value && (!!card.value.image || card.value.f
     padding: 0;
     border: none;
 }
+/* "Pokaż wszystkie" under a list */
+.kc :deep(.kc-more) {
+    min-height: 44px;
+    margin-top: 6px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
 .kc__draft {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 4px 12px;
+    max-width: 820px;
     margin-bottom: 16px;
     padding: 10px 14px;
     border: 1px solid var(--prep-line);
@@ -312,10 +333,8 @@ const aside = computed(() => !!card.value && (!!card.value.image || card.value.f
     .kc {
         padding: 16px 16px 8px;
     }
-    .kc__page,
-    .kc__col,
-    .kc__col--main {
-        gap: 22px;
+    .kc__page {
+        gap: 24px;
     }
     .kc__title {
         font-size: 36px;
@@ -324,13 +343,6 @@ const aside = computed(() => !!card.value && (!!card.value.image || card.value.f
     .kc__summary {
         margin-top: 12px;
         font-size: 17px;
-    }
-    .kc__grid {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 22px;
-    }
-    .kc__col--main {
-        max-width: none;
     }
     .kc__body {
         font-size: 16px;

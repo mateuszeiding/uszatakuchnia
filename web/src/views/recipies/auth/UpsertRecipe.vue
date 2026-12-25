@@ -43,6 +43,7 @@ import { confirmAction } from '@/composables/useConfirm';
 import { showToast } from '@/composables/useToast';
 import { fetchGlossary } from '@/data/api/glossary/fetch';
 import { fetchIngredientsWithClient, invalidateIngredients } from '@/data/api/ingredients/fetch';
+import { invalidateKnowledge } from '@/data/api/knowledge/fetch';
 import {
     createRecipe,
     deleteRecipe,
@@ -217,6 +218,7 @@ async function submit(
         lastSaved.value = new Date();
         showErrors.value = null;
         invalidateRecipes(qc);
+        invalidateKnowledge(qc);
         showToast(toast);
         if (created) router.replace({ name: 'recipe-edit', params: { id: res.id } });
         return true;
@@ -312,6 +314,7 @@ async function removeRecipe() {
     if (!ok) return;
     await deleteRecipe(recipeId.value);
     invalidateRecipes(qc);
+    invalidateKnowledge(qc);
     showToast('Przepis usunięty');
     leaving = true;
     router.push(PANEL);

@@ -142,22 +142,3 @@ func TestKnowledgeCardRefHidesDrafts(t *testing.T) {
 		t.Errorf("published card: %+v", r)
 	}
 }
-
-func TestSetKnowledgeCards(t *testing.T) {
-	one, two, three := uint(1), uint(2), uint(3)
-	rows := []dtos.RecipeIngredientDto{
-		{IngredientID: 1, Substitutes: []dtos.RecipeSubstituteDto{{IngredientID: 2}, {IngredientID: 3}}},
-		{IngredientID: 4},
-	}
-	setKnowledgeCards(rows, []entities.KnowledgeCard{
-		{Slug: "a", Status: entities.KnowledgePublished, IngredientID: &one},
-		{Slug: "b", Status: entities.KnowledgePublished, IngredientID: &two},
-		{Slug: "c", Status: entities.KnowledgeDraft, IngredientID: &three},
-	})
-	if rows[0].Card == nil || rows[0].Card.Slug != "a" || rows[1].Card != nil {
-		t.Errorf("rows: %+v %+v", rows[0].Card, rows[1].Card)
-	}
-	if s := rows[0].Substitutes; s[0].Card == nil || s[0].Card.Slug != "b" || s[1].Card != nil {
-		t.Errorf("substitutes: %+v", s)
-	}
-}

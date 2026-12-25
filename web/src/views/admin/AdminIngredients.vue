@@ -2,6 +2,8 @@
 import { useQueryClient } from '@tanstack/vue-query';
 import { computed, onMounted, ref } from 'vue';
 
+import AddVarietiesModal from './components/AddVarietiesModal.vue';
+
 import UIcon from '@/components/UIcon.vue';
 import UModal from '@/components/UModal.vue';
 import USpinner from '@/components/USpinner.vue';
@@ -12,17 +14,25 @@ import {
     fetchIngredientsWithClient,
     invalidateIngredients,
 } from '@/data/api/ingredients/fetch';
+import { invalidateKnowledge } from '@/data/api/knowledge/fetch';
+import { invalidateRecipes } from '@/data/api/recipe/fetch';
 import { fetchDictionariesWithClient } from '@/data/api/taxonomy/fetch';
 import type { IngredientDto } from '@/data/dtos/ingredients/IngredientDto';
 import type { IDictionaries } from '@/data/dtos/taxonomy/DictionariesDto';
+import { plural } from '@/shared/utils/challenges';
+import { MAX_DEPTH, treeRows } from '@/shared/utils/ingredientTree';
+import { normalize } from '@/shared/utils/search';
 
-// An ingredient in use can't be deleted.
+// The ingredient tree as an indented table, closed at first; a search opens the branches with a hit and shows the way to
+// it. An ingredient in use can't be deleted.
 const qc = useQueryClient();
 const ingredients = ref<IngredientDto[]>([]);
 const dicts = ref<IDictionaries>();
 const loading = ref(true);
 const search = ref('');
 const onlyAllergens = ref(false);
+const opened = ref(new Set<number>());
+const addingTo = ref<IngredientDto | null>(null);
 const blocked = ref<IngredientDto | null>(null);
 
 onMounted(async () => {
@@ -37,33 +47,62 @@ const allergenLabel = computed(() =>
     Object.fromEntries((dicts.value?.allergens ?? []).map((a) => [a.code, a.label]))
 );
 
-const filtered = computed(() => {
-    const q = search.value.trim().toLowerCase();
-    return ingredients.value.filter(
-        (i) =>
-            `${i.name} ${i.type?.name ?? ''}`.toLowerCase().includes(q) &&
-            (!onlyAllergens.value || i.allergens.length)
-    );
-});
+const q = computed(() => normalize(search.value.trim()));
+const rows = computed(() =>
+    treeRows(
+        ingredients.value,
+        opened.value,
+        q.value || onlyAllergens.value
+            ? (i) =>
+                  normalize(`${i.name} ${i.type?.name ?? ''}`).includes(q.value) &&
+                  (!onlyAllergens.value || i.allergens.length > 0)
+            : null
+    )
+);
+const named = (i: IngredientDto) => !!q.value && normalize(i.name).includes(q.value);
 
-const plural = (n: number) => (n === 1 ? 'przepisie' : 'przepisach');
+function toggle(id: number) {
+    const next = new Set(opened.value);
+    if (!next.delete(id)) next.add(id);
+    opened.value = next;
+}
+
+async function onVarieties(count: number) {
+    if (addingTo.value) opened.value = new Set([...opened.value, addingTo.value.id]);
+    addingTo.value = null;
+    showToast(`Dodane odmiany: ${count}`);
+    await invalidateIngredients(qc);
+    invalidateRecipes(qc);
+    invalidateKnowledge(qc);
+    ingredients.value = await fetchIngredientsWithClient(qc);
+}
+
+const inRecipes = (n: number) => (n === 1 ? 'przepisie' : 'przepisach');
 
 async function remove(ing: IngredientDto) {
     if (ing.usedIn > 0) {
         blocked.value = ing;
         return;
     }
+    const inside = ingredients.value.filter((i) => i.parentId === ing.id).length;
     const ok = await confirmAction({
         title: `Usunąć „${ing.name}”?`,
-        body: 'Składnik nie jest używany w żadnym przepisie.',
+        body:
+            'Składnik nie jest używany w żadnym przepisie.' +
+            (inside
+                ? ` Ma pod sobą ${inside} ${plural(inside, 'składnik, który zostanie', 'składniki, które zostaną', 'składników, które zostaną')} w bazie bez składnika nadrzędnego.`
+                : ''),
         confirmLabel: 'Usuń',
         danger: true,
     });
     if (!ok) return;
     try {
         await deleteIngredient(ing.id);
-        ingredients.value = ingredients.value.filter((i) => i.id !== ing.id);
+        ingredients.value = ingredients.value
+            .filter((i) => i.id !== ing.id)
+            .map((i) => (i.parentId === ing.id ? { ...i, parentId: null } : i));
         invalidateIngredients(qc);
+        invalidateKnowledge(qc);
         showToast('Składnik usunięty');
     } catch {
         showToast('Nie udało się usunąć składnika');
@@ -142,10 +181,58 @@ async function remove(ing: IngredientDto) {
             </tbody>
             <tbody v-else>
                 <tr
-                    v-for="ing in filtered"
+                    v-for="{ ing, level, inside, open, forced } in rows"
                     :key="ing.id"
                 >
-                    <td class="cell-name">{{ ing.name }}</td>
+                    <td class="cell-name">
+                        <span
+                            class="node"
+                            :class="`node--${level}`"
+                        >
+                            <button
+                                v-if="inside"
+                                type="button"
+                                class="node__toggle"
+                                :aria-expanded="open"
+                                :aria-label="`${open ? 'Zwiń' : 'Rozwiń'}: ${ing.name}`"
+                                :disabled="forced"
+                                @click="toggle(ing.id)"
+                            >
+                                <svg
+                                    class="node__chevron"
+                                    :class="{ 'is-open': open }"
+                                    width="12"
+                                    height="12"
+                                    viewBox="0 0 12 12"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M4.5 3L7.5 6 4.5 9"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.6"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </button>
+                            <span class="node__name">
+                                <mark
+                                    v-if="named(ing)"
+                                    class="node__hit"
+                                    v-text="ing.name"
+                                />
+                                <template v-else>{{ ing.name }}</template>
+                                <span
+                                    v-if="inside && !open"
+                                    class="node__count"
+                                >
+                                    <span class="sr-only">w środku:</span>
+                                    {{ inside }}
+                                </span>
+                            </span>
+                        </span>
+                    </td>
                     <td class="cell-type">{{ ing.type?.name }}</td>
                     <td>
                         <div
@@ -170,6 +257,15 @@ async function remove(ing: IngredientDto) {
                     <td class="num">{{ ing.usedIn }}</td>
                     <td>
                         <div class="actions">
+                            <button
+                                v-if="level < MAX_DEPTH"
+                                type="button"
+                                class="add-btn"
+                                :aria-label="`Dodaj odmiany: ${ing.name}`"
+                                @click="addingTo = ing"
+                            >
+                                + Odmiany
+                            </button>
                             <RouterLink
                                 :to="`/admin/ingredients/${ing.id}`"
                                 class="tbl-btn"
@@ -190,7 +286,7 @@ async function remove(ing: IngredientDto) {
                         </div>
                     </td>
                 </tr>
-                <tr v-if="!filtered.length">
+                <tr v-if="!rows.length">
                     <td
                         colspan="5"
                         class="empty-row"
@@ -202,14 +298,22 @@ async function remove(ing: IngredientDto) {
         </table>
     </div>
 
+    <AddVarietiesModal
+        v-if="addingTo"
+        :parent="addingTo"
+        :all="ingredients"
+        @saved="onVarieties"
+        @close="addingTo = null"
+    />
+
     <UModal
         v-if="blocked"
         :title="`Nie można usunąć „${blocked.name}”`"
         @close="blocked = null"
     >
         <p class="modal__text">
-            Składnik jest używany w {{ blocked.usedIn }} {{ plural(blocked.usedIn) }}. Najpierw usuń
-            go z tych przepisów albo zmień jego nazwę, jeśli to duplikat.
+            Składnik jest używany w {{ blocked.usedIn }} {{ inRecipes(blocked.usedIn) }}. Najpierw
+            usuń go z tych przepisów albo zmień jego nazwę, jeśli to duplikat.
         </p>
         <template #footer>
             <button
@@ -277,10 +381,80 @@ async function remove(ing: IngredientDto) {
     border-radius: inherit;
 }
 .col-actions {
-    width: 84px;
+    width: 176px;
 }
 .cell-name {
     font-weight: 600;
+}
+.node {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    /* names without a toggle line up with the ones that have it */
+    padding-left: 32px;
+}
+.node:has(.node__toggle) {
+    padding-left: 0;
+}
+.node--2 {
+    margin-left: 26px;
+    font-weight: 500;
+}
+.node--3 {
+    margin-left: 52px;
+    font-weight: 500;
+}
+.node__toggle {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: var(--r-md);
+    background: none;
+    color: var(--ink-dim);
+    cursor: pointer;
+}
+.node__toggle:disabled {
+    cursor: default;
+}
+.node__chevron.is-open {
+    transform: rotate(90deg);
+}
+.node__name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.node__hit {
+    border-radius: 3px;
+    background: var(--accent-soft);
+    color: var(--ink);
+}
+.node__count {
+    margin-left: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--ink-muted);
+}
+.add-btn {
+    margin-right: 6px;
+    padding: 6px 0;
+    border: none;
+    background: none;
+    color: var(--ink-dim);
+    font-size: 13px;
+    text-decoration: underline;
+    text-decoration-color: var(--rule-strong);
+    text-underline-offset: 3px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.add-btn:hover {
+    color: var(--accent);
 }
 .cell-type,
 .muted {

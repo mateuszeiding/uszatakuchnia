@@ -1,7 +1,8 @@
 <script lang="ts" setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import type { IngredientDto } from '@/data/dtos/ingredients/IngredientDto';
+import { type IIngredientOption, searchIngredients } from '@/shared/utils/ingredientTree';
 
 const props = defineProps<{
     id: string;
@@ -21,22 +22,17 @@ const hi = ref(0);
 const root = ref<HTMLElement>();
 const listId = computed(() => `${props.id}-list`);
 
-type Opt = { kind: 'match'; ing: IngredientDto } | { kind: 'add' };
+// general ingredients first, then kinds and varieties with what they sit under on the right
+const MAX = 20;
+type Opt = ({ kind: 'match' } & IIngredientOption) | { kind: 'add' };
 
 const options = computed<Opt[]>(() => {
     const q = props.name.trim().toLowerCase();
     if (!q) return [];
-    const matches = props.ingredients
-        .filter((i) => i.name.toLowerCase().includes(q))
-        .sort(
-            (a, b) =>
-                Number(!a.name.toLowerCase().startsWith(q)) -
-                Number(!b.name.toLowerCase().startsWith(q))
-        )
-        .slice(0, 8);
-    const exact = matches.some((m) => m.name.toLowerCase() === q);
+    const matches = searchIngredients(props.ingredients, q, MAX);
+    const exact = props.ingredients.some((i) => i.name.toLowerCase() === q);
     return [
-        ...matches.map((ing): Opt => ({ kind: 'match', ing })),
+        ...matches.map((m): Opt => ({ kind: 'match', ...m })),
         ...(exact ? [] : [{ kind: 'add' } as Opt]),
     ];
 });
@@ -58,6 +54,11 @@ function choose(o: Opt | undefined) {
     open.value = false;
 }
 
+async function scrollHi() {
+    await nextTick();
+    document.getElementById(`${listId.value}-${hi.value}`)?.scrollIntoView({ block: 'nearest' });
+}
+
 function onKey(e: KeyboardEvent) {
     const n = options.value.length;
     if (!expanded.value) {
@@ -70,9 +71,11 @@ function onKey(e: KeyboardEvent) {
     if (e.key === 'ArrowDown') {
         e.preventDefault();
         hi.value = (hi.value + 1) % n;
+        scrollHi();
     } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         hi.value = (hi.value - 1 + n) % n;
+        scrollHi();
     } else if (e.key === 'Enter') {
         e.preventDefault();
         choose(options.value[hi.value]);
@@ -137,7 +140,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown));
                 <template v-if="o.kind === 'add'">+ Dodaj „{{ name.trim() }}” do bazy</template>
                 <template v-else>
                     <span>{{ o.ing.name }}</span>
-                    <span class="ing-suggest__type">{{ o.ing.type?.name }}</span>
+                    <span class="ing-suggest__under">{{ o.under }}</span>
                 </template>
             </li>
         </ul>
@@ -165,7 +168,8 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown));
     border: 1px solid var(--rule-strong);
     border-radius: var(--r-lg);
     box-shadow: var(--shadow-menu);
-    overflow: hidden;
+    max-height: 290px;
+    overflow-y: auto;
 }
 .ing-suggest__opt {
     display: flex;
@@ -185,8 +189,9 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown));
 .ing-suggest__opt.is-add:not(:first-child) {
     border-top: 1px solid var(--rule);
 }
-.ing-suggest__type {
-    font-size: 12px;
+.ing-suggest__under {
+    font-size: 13px;
+    text-align: right;
     color: var(--ink-muted);
 }
 </style>

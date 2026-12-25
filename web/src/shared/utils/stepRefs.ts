@@ -4,7 +4,7 @@
 // - glossary term: {{term:<id>|<word>}} — wraps the author's word, adds nothing.
 // The API (services/steprefs.go) rejects kinds it doesn't know, so here an unknown kind just renders nothing.
 
-import type { IKnowledgeCardRef } from '@/data/dtos/knowledge/KnowledgeDto';
+import type { IKnowledgeCardLink } from '@/data/dtos/knowledge/KnowledgeDto';
 import type { RecipeIngredientDto } from '@/data/dtos/recipe/RecipeIngredientDto';
 import type { IUnit } from '@/data/dtos/taxonomy/DictionariesDto';
 import { scaleQuantity } from '@/shared/utils/quantity';
@@ -60,7 +60,7 @@ export interface ITerm {
     name: string;
     explanation: string;
     /** Published knowledge card behind "Więcej"; none = the popover ends with the text. */
-    card?: IKnowledgeCardRef | null;
+    card?: (IKnowledgeCardLink & { query?: Record<string, string> }) | null;
 }
 
 const REF_RE = /\{\{([^{}:|]*):([^{}|]*)(?:\|([^{}]*))?\}\}/g;

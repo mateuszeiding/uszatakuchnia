@@ -255,6 +255,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
                             :sub="chosenSub(ing, subs)"
                             :allergen-label="allergenLabel"
                             :recipe-allergens="recipe.allergens"
+                            :recipe-id="recipe.id"
                             roomy
                             @toggle="emit('toggle-ing', ing.sortOrder)"
                             @sub="emit('sub', ing.sortOrder, $event)"

@@ -131,6 +131,9 @@ type UpsertSubstituteRequest struct {
 	// Always both: one without the other, an unparsable or non-positive quantity or an unknown unit = 422.
 	Quantity *string `json:"quantity"`
 	UnitId   *uint   `json:"unitId"`
+	// "good" | "medium" | "fallback" | null (not rated); anything else = 422. Missing = the rating this swap (row,
+	// ingredient, mix) already has, so a client that doesn't know the field can't wipe ratings; none on create.
+	Rating Optional[string] `json:"rating"`
 }
 
 // FieldError is a validation error attached to a form field (e.g. "ingredients[2].quantity").

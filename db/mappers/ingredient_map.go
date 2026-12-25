@@ -15,6 +15,7 @@ func MapIngredientToDto(e entities.Ingredient) dtos.IngredientDto {
 		ID:        e.ID,
 		Name:      e.Name,
 		ParentID:  e.ParentID,
+		Summary:   e.Summary,
 		Allergens: mapIngredientAllergenCodes(e.Allergens),
 		Type:      ingredientType,
 		Image:     MapImageToDto(&e.Image),

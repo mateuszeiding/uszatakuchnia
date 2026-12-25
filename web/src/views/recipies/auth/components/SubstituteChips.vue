@@ -6,10 +6,12 @@ import { type IIngItem, type ISubItem, subAmountError, subHasOwn } from '../reci
 import UFieldError from '@/components/form/UFieldError.vue';
 import type { IUnit } from '@/data/dtos/taxonomy/DictionariesDto';
 import { parseQty, scaleQuantity, unitLabel } from '@/shared/utils/quantity';
+import { lowerFirst, ratingLabel, SUB_RATINGS } from '@/shared/utils/substitutes';
 
 // The "Zamienniki:" line under an ingredient row: one chip per substitute. A chip without its own amount has a quiet
-// "inna ilość"; with one, the amount sits in the chip ("0,5 sztuki") and a click edits it. The editor below the chips
-// takes quantity + unit together ("Gotowe"), or clears both ("Jak oryginał"). Nothing is saved until "Zapisz".
+// "ilość i ocena"; with one, the amount sits in the chip ("0,5 sztuki") and a click edits it. The editor below the chips
+// takes the rating (at once) and quantity + unit together ("Gotowe"), or clears both ("Jak oryginał", the rating stays).
+// Nothing is saved until "Zapisz".
 const props = defineProps<{ item: IIngItem; units: IUnit[] }>();
 const emit = defineEmits<{ remove: [s: ISubItem] }>();
 
@@ -45,8 +47,7 @@ const halves = computed(() => {
         0.5
     );
     if (!main.qty) return null;
-    const lower = (x: string) => x.toLowerCase();
-    return `${main.qty} ${main.unit} ${lower(props.item.name)} + ${sub.qty} ${sub.unit} ${lower(s.name)}`;
+    return `${main.qty} ${main.unit} ${lowerFirst(props.item.name)} + ${sub.qty} ${sub.unit} ${lowerFirst(s.name)}`;
 });
 
 async function focusAmountBtn(s: ISubItem) {
@@ -64,7 +65,9 @@ async function open(s: ISubItem) {
     unitId.value = subHasOwn(s) ? s.unitId : null;
     error.value = '';
     await nextTick();
-    document.getElementById(`${uid}-qty`)?.focus();
+    // on the chosen rating, or the first one
+    const ratings = [...document.querySelectorAll<HTMLInputElement>(`input[name="${uid}-rating"]`)];
+    (ratings.find((r) => r.checked) ?? ratings[0])?.focus();
 }
 
 function close() {
@@ -123,6 +126,7 @@ function remove(s: ISubItem) {
                 :class="{ 'is-editing': editing === s }"
             >
                 <span class="subs-chip__title">{{ label(s) }}</span>
+                <span class="subs-chip__rating">· {{ ratingLabel(s.rating) ?? 'bez oceny' }}</span>
                 <button
                     :id="`${uid}-${chipKey(s)}`"
                     type="button"
@@ -132,12 +136,12 @@ function remove(s: ISubItem) {
                     :aria-controls="editing === s ? `${uid}-editor` : undefined"
                     :aria-label="
                         subHasOwn(s)
-                            ? `Ilość zamiennika ${s.name}: ${amountLabel(s.qty, s.unitId)} — zmień`
-                            : `Inna ilość zamiennika ${s.name}`
+                            ? `${amountLabel(s.qty, s.unitId)}, ilość i ocena: ${label(s)}`
+                            : `Ilość i ocena: ${label(s)}`
                     "
                     @click="open(s)"
                 >
-                    {{ subHasOwn(s) ? amountLabel(s.qty, s.unitId) : 'inna ilość' }}
+                    {{ subHasOwn(s) ? amountLabel(s.qty, s.unitId) : 'ilość i ocena' }}
                 </button>
                 <button
                     type="button"
@@ -167,14 +171,38 @@ function remove(s: ISubItem) {
             :id="`${uid}-editor`"
             class="subs-editor"
             role="group"
-            :aria-labelledby="`${uid}-title`"
+            :aria-label="`Ilość i ocena: ${label(editing)}`"
             @keydown="onKey"
         >
-            <p
-                :id="`${uid}-title`"
-                class="subs-editor__title"
-            >
-                Ilość przy całym przepisie: {{ editing.name.toLowerCase() }}
+            <fieldset class="subs-editor__ratings">
+                <legend class="subs-editor__title">
+                    Ocena
+                    <span
+                        v-if="!editing.rating"
+                        class="subs-editor__unrated"
+                    >
+                        · jeszcze bez oceny, czytelnik zobaczy zamiennik bez etykiety
+                    </span>
+                </legend>
+                <label
+                    v-for="r in SUB_RATINGS"
+                    :key="r.value"
+                    class="subs-editor__rating"
+                >
+                    <input
+                        v-model="editing.rating"
+                        type="radio"
+                        :name="`${uid}-rating`"
+                        :value="r.value"
+                    />
+                    <span>
+                        <strong>{{ r.label }}</strong>
+                        — {{ r.hint }}
+                    </span>
+                </label>
+            </fieldset>
+            <p class="subs-editor__title">
+                Ilość przy całym przepisie: {{ lowerFirst(editing.name) }}
             </p>
             <div class="subs-editor__fields">
                 <label class="subs-editor__field">
@@ -286,8 +314,13 @@ function remove(s: ISubItem) {
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+.subs-chip__rating {
+    font-weight: 400;
+    white-space: nowrap;
+    color: var(--ink-dim);
+}
 .subs-chip__amount {
-    margin-left: 6px;
+    margin-left: 4px;
     padding: 2px 4px;
     border: none;
     border-radius: var(--r-sm);
@@ -328,8 +361,8 @@ function remove(s: ISubItem) {
 }
 
 .subs-editor {
-    max-width: 520px;
-    padding: 12px;
+    max-width: 540px;
+    padding: 16px;
     background: var(--bg);
     border: 1px solid var(--rule-strong);
     border-radius: var(--r-lg);
@@ -339,6 +372,40 @@ function remove(s: ISubItem) {
     font-size: 13px;
     font-weight: 600;
     color: var(--ink);
+}
+.subs-editor__ratings {
+    min-width: 0;
+    margin: 0 0 14px;
+    padding: 0;
+    border: none;
+}
+.subs-editor__ratings .subs-editor__title {
+    margin-bottom: 4px;
+    padding: 0;
+}
+.subs-editor__unrated {
+    font-weight: 400;
+    color: var(--ink-dim);
+}
+.subs-editor__rating {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 32px;
+    font-size: 14px;
+    color: var(--ink-dim);
+    cursor: pointer;
+}
+.subs-editor__rating strong {
+    font-weight: 600;
+    color: var(--ink);
+}
+.subs-editor__rating input {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--accent-fill);
 }
 .subs-editor__fields {
     display: flex;

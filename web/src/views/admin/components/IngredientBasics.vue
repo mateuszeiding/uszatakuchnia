@@ -3,15 +3,24 @@ import type { IIngredientForm } from '../ingredientForm';
 
 import UFieldError from '@/components/form/UFieldError.vue';
 import type { IngredientDto } from '@/data/dtos/ingredients/IngredientDto';
+import type { IKnowledgeCardRef } from '@/data/dtos/knowledge/KnowledgeDto';
 import type { IDictionaries } from '@/data/dtos/taxonomy/DictionariesDto';
+import { MAX_SUMMARY } from '@/shared/utils/ingredientTree';
+import { keepType } from '@/shared/utils/knowledge';
 
 defineProps<{
     dicts: IDictionaries;
     /** Allowed parents (excluding the ingredient itself and its descendants). */
-    parents: IngredientDto[];
-    childCount: number;
+    parents: { id: number; label: string }[];
+    /** Kinds and varieties under it, each with its own. */
+    children: { ing: IngredientDto; inside: string }[];
+    /** Its place allows sub-ingredients (level 1 or 2) and it's already saved. */
+    canAdd: boolean;
+    /** Published card: its summary stands instead of the description. */
+    card: IKnowledgeCardRef | null;
     errors: Record<string, string>;
 }>();
+const emit = defineEmits<{ 'add-varieties': [] }>();
 const form = defineModel<IIngredientForm>({ required: true });
 
 function toggleAllergen(code: string) {
@@ -52,7 +61,9 @@ function toggleAllergen(code: string) {
                     id="ing-parent"
                     v-model="form.parentId"
                     class="select"
+                    :class="{ 'is-invalid': errors.parentId }"
                     :aria-invalid="!!errors.parentId || undefined"
+                    :aria-describedby="errors.parentId ? 'ing-parent-err' : undefined"
                 >
                     <option :value="null">— brak</option>
                     <option
@@ -60,16 +71,15 @@ function toggleAllergen(code: string) {
                         :key="p.id"
                         :value="p.id"
                     >
-                        {{ p.name }}
+                        {{ p.label }}
                     </option>
                 </select>
-                <span
-                    v-if="childCount"
-                    class="field-hint"
+                <div
+                    v-if="errors.parentId"
+                    id="ing-parent-err"
                 >
-                    {{ childCount }} {{ childCount === 1 ? 'podskładnik' : 'podskładniki' }}
-                </span>
-                <UFieldError v-if="errors.parentId">{{ errors.parentId }}</UFieldError>
+                    <UFieldError>{{ errors.parentId }}</UFieldError>
+                </div>
             </div>
             <div class="field">
                 <label
@@ -97,6 +107,85 @@ function toggleAllergen(code: string) {
                 </select>
                 <UFieldError v-if="errors.typeCode">{{ errors.typeCode }}</UFieldError>
             </div>
+        </div>
+        <div
+            v-if="card"
+            class="field"
+        >
+            <span class="field-label">Czym się różni i do czego</span>
+            <p class="basics__card">
+                {{ card.summary }}
+                <span class="basics__source">
+                    Z
+                    <RouterLink :to="`/wiedza/${card.slug}`">karty w Wiedzy</RouterLink>
+                    <span>{{ ', tam to zmienisz.' }}</span>
+                </span>
+            </p>
+        </div>
+        <div
+            v-else
+            class="field"
+        >
+            <label
+                for="ing-summary"
+                class="field-label"
+            >
+                Czym się różni i do czego
+            </label>
+            <input
+                id="ing-summary"
+                v-model="form.summary"
+                class="input"
+                :class="{ 'is-invalid': errors.summary }"
+                :maxlength="MAX_SUMMARY"
+                :aria-invalid="!!errors.summary || undefined"
+                aria-describedby="ing-summary-hint"
+                autocomplete="off"
+            />
+            <span
+                id="ing-summary-hint"
+                class="field-hint"
+            >
+                Opcjonalnie, do {{ MAX_SUMMARY }} znaków. Widać w Wiedzy i przy wyborze zamiennika.
+            </span>
+            <UFieldError v-if="errors.summary">{{ errors.summary }}</UFieldError>
+        </div>
+        <div
+            v-if="children.length || canAdd"
+            class="field"
+        >
+            <h3 class="field-label">Rodzaje i odmiany</h3>
+            <ul
+                v-if="children.length"
+                class="basics__kids"
+            >
+                <li
+                    v-for="c in children"
+                    :key="c.ing.id"
+                    class="basics__kid"
+                >
+                    <RouterLink
+                        :to="`/admin/ingredients/${c.ing.id}`"
+                        class="basics__kid-link"
+                    >
+                        {{ keepType(c.ing.name) }}
+                    </RouterLink>
+                    <span
+                        v-if="c.inside"
+                        class="basics__inside"
+                    >
+                        — {{ c.inside }}
+                    </span>
+                </li>
+            </ul>
+            <button
+                v-if="canAdd"
+                type="button"
+                class="btn btn--secondary btn--sm basics__add"
+                @click="emit('add-varieties')"
+            >
+                + Odmiany
+            </button>
         </div>
         <div
             class="field"
@@ -159,6 +248,43 @@ function toggleAllergen(code: string) {
     display: grid;
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
     gap: 16px;
+}
+.basics__card {
+    font-size: 14px;
+    line-height: 1.5;
+}
+.basics__source,
+.basics__source a {
+    color: var(--ink-muted);
+}
+.basics__source a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.basics__kids {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.basics__kid {
+    padding: 8px 0;
+    border-top: 1px solid var(--rule);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+.basics__kid-link {
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--rule-strong);
+    text-underline-offset: 3px;
+}
+.basics__inside {
+    color: var(--ink-dim);
+}
+.basics__add {
+    align-self: flex-start;
+    margin-top: 6px;
 }
 .basics__chips {
     display: flex;

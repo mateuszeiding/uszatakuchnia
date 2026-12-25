@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/vue-query';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRouter } from 'vue-router';
 
+import AddVarietiesModal from './components/AddVarietiesModal.vue';
 import ConversionsTable from './components/ConversionsTable.vue';
 import IngredientBasics from './components/IngredientBasics.vue';
 import NutritionStateNote from './components/NutritionStateNote.vue';
@@ -29,11 +30,14 @@ import {
     invalidateIngredients,
     updateIngredient,
 } from '@/data/api/ingredients/fetch';
+import { invalidateKnowledge } from '@/data/api/knowledge/fetch';
 import { invalidateRecipes } from '@/data/api/recipe/fetch';
 import { fetchDictionariesWithClient } from '@/data/api/taxonomy/fetch';
 import type { IngredientDto } from '@/data/dtos/ingredients/IngredientDto';
 import type { IDictionaries } from '@/data/dtos/taxonomy/DictionariesDto';
 import { LOADING_DICTIONARIES } from '@/data/dtos/taxonomy/loadingDictionaries';
+import { childrenOf, MAX_DEPTH, pathLabel, pathOf } from '@/shared/utils/ingredientTree';
+import { shortName } from '@/shared/utils/knowledgeTree';
 import { NUTRIENTS } from '@/shared/utils/nutrition';
 import { PIECE_UNIT } from '@/shared/utils/pieces';
 
@@ -78,6 +82,31 @@ const dirty = computed(() => !loading.value && JSON.stringify(form.value) !== sa
 const children = computed(() =>
     ingredientId.value == null ? [] : all.value.filter((i) => i.parentId === ingredientId.value)
 );
+/** Kinds and varieties, each with the names under it. */
+const kids = computed(() => {
+    if (ingredientId.value == null) return [];
+    const root = pathOf(ingredientId.value, all.value)[0]?.name ?? '';
+    return childrenOf(ingredientId.value, all.value).map((ing) => ({
+        ing,
+        inside: childrenOf(ing.id, all.value)
+            .map((i) => shortName(i.name, root))
+            .join(', '),
+    }));
+});
+const canAdd = computed(
+    () => !!current.value && pathOf(current.value.id, all.value).length < MAX_DEPTH
+);
+const adding = ref(false);
+// the form keeps what is typed; only the list around it is new
+async function onVarieties(count: number) {
+    adding.value = false;
+    showToast(`Dodane odmiany: ${count}`);
+    await invalidateIngredients(qc);
+    invalidateRecipes(qc);
+    invalidateKnowledge(qc);
+    all.value = await fetchIngredientsWithClient(qc);
+}
+
 const parents = computed(() => {
     const blocked =
         ingredientId.value == null
@@ -85,7 +114,8 @@ const parents = computed(() => {
             : selfAndDescendants(ingredientId.value, all.value);
     return all.value
         .filter((i) => !blocked.has(i.id))
-        .sort((a, b) => a.name.localeCompare(b.name, 'pl'));
+        .map((i) => ({ id: i.id, label: pathLabel(pathOf(i.id, all.value)) }))
+        .sort((a, b) => a.label.localeCompare(b.label, 'pl'));
 });
 const parent = computed(() => all.value.find((i) => i.id === form.value.parentId));
 const inherited = computed(() => inheritedFromChildren(children.value));
@@ -112,12 +142,13 @@ async function save() {
     }
     saving.value = true;
     try {
-        const payload = toPayload(form.value, pieceUnitId.value);
+        const payload = toPayload(form.value, pieceUnitId.value, !current.value?.card);
         if (ingredientId.value != null) await updateIngredient(ingredientId.value, payload);
         else await createIngredient(payload);
         await invalidateIngredients(qc);
         // ingredient macros change the kcal on recipe list cards (60 s cache)
         invalidateRecipes(qc);
+        invalidateKnowledge(qc);
         showToast(ingredientId.value != null ? 'Składnik zapisany' : 'Składnik dodany');
         leaving = true;
         router.push(LIST);
@@ -223,8 +254,11 @@ onBeforeRouteUpdate(guard);
                 v-model="form"
                 :dicts="dicts ?? LOADING_DICTIONARIES"
                 :parents="parents"
-                :child-count="children.length"
+                :children="kids"
+                :can-add="canAdd"
+                :card="current?.card ?? null"
                 :errors="errors"
+                @add-varieties="adding = true"
             />
         </section>
 
@@ -312,6 +346,13 @@ onBeforeRouteUpdate(guard);
             </button>
         </div>
     </form>
+    <AddVarietiesModal
+        v-if="adding && current"
+        :parent="current"
+        :all="all"
+        @saved="onVarieties"
+        @close="adding = false"
+    />
 </template>
 
 <style scoped>

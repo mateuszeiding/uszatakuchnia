@@ -1,6 +1,7 @@
 package services
 
 import (
+	"encoding/json"
 	"testing"
 
 	"uszatakuchnia/db/entities"
@@ -82,5 +83,25 @@ func TestFillLineNutritionSubstitutes(t *testing.T) {
 	}
 	if items[0].Substitutes[0].GramsPerUnit == nil || items[0].Substitutes[0].GramsPerUnit.Min != 1 {
 		t.Errorf("gramsPerUnit zamiennika: %+v", items[0].Substitutes[0].GramsPerUnit)
+	}
+}
+
+func TestSubstituteRatingRequest(t *testing.T) {
+	for _, r := range []string{"good", "medium", "fallback"} {
+		if !validRating(r) {
+			t.Errorf("%s: rejected", r)
+		}
+	}
+	for _, r := range []string{"", "Good", "ok", "dobry"} {
+		if validRating(r) {
+			t.Errorf("%q: accepted", r)
+		}
+	}
+	var req dtos.UpsertSubstituteRequest
+	if err := json.Unmarshal([]byte(`{"ingredientId":1}`), &req); err != nil || req.Rating.Set {
+		t.Errorf("missing field: %+v, %v", req.Rating, err)
+	}
+	if err := json.Unmarshal([]byte(`{"ingredientId":1,"rating":null}`), &req); err != nil || !req.Rating.Set || req.Rating.Value != nil {
+		t.Errorf("null: %+v, %v", req.Rating, err)
 	}
 }

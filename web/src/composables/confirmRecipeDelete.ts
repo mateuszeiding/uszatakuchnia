@@ -2,6 +2,7 @@ import { confirmAction } from './useConfirm';
 
 import { API } from '@/data/api/API';
 import type { RecipeDto, RecipeStatus } from '@/data/dtos/recipe/RecipeDto';
+import { lowerFirst } from '@/shared/utils/substitutes';
 
 /**
  * If ingredient rows of other recipes link to it: a paragraph and a "Przepis · składnik" list
@@ -28,7 +29,7 @@ export async function confirmRecipeDelete(r: {
     return confirmAction({
         title: `Usunąć „${r.name || 'ten przepis'}”?`,
         body: lead + links,
-        items: from.map((x) => `${x.recipeName} · ${x.ingredientName.toLowerCase()}`),
+        items: from.map((x) => `${x.recipeName} · ${lowerFirst(x.ingredientName)}`),
         note: 'Tej operacji nie da się cofnąć.',
         confirmLabel: 'Usuń przepis',
         danger: true,

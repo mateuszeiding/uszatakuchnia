@@ -47,6 +47,10 @@ func IngredientList(w http.ResponseWriter, r *http.Request) {
 		dtos[i].UsedIn = usedIn[dtos[i].ID]
 		services.FillIngredientNutrition(&dtos[i], ix)
 	}
+	if err := services.FillIngredientCards(conn, dtos); err != nil {
+		resp.JSON(w, http.StatusInternalServerError, map[string]any{"error": err.Error()})
+		return
+	}
 	resp.JSON(w, http.StatusOK, dtos)
 }
 
@@ -67,6 +71,17 @@ func IngredientUpdate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	res := services.UpsertIngredient(db.DB(), pathID(r), req, http.StatusOK)
+	resp.JSON(w, res.Status, res.Body)
+}
+
+// IngredientAddVarieties: many sub-ingredients of {id} at once, in one transaction.
+func IngredientAddVarieties(w http.ResponseWriter, r *http.Request) {
+	var req dtos.AddVarietiesRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		resp.Error(w, http.StatusBadRequest, "invalid body")
+		return
+	}
+	res := services.AddVarieties(db.DB(), pathID(r), req)
 	resp.JSON(w, res.Status, res.Body)
 }
 

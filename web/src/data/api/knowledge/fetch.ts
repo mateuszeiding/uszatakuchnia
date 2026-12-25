@@ -9,6 +9,7 @@ import type {
     IKnowledgeListItem,
     IKnowledgeTopic,
     IKnowledgeTopicRef,
+    IKnowledgeVariety,
     IUpsertKnowledgeCard,
 } from '@/data/dtos/knowledge/KnowledgeDto';
 
@@ -23,12 +24,33 @@ export const fetchKnowledgeWithClient = (qc: QueryClient) =>
         staleTime: STALE,
     });
 
-/** A card by its address; a draft is 404 unless the owner asks. */
-export const fetchKnowledgeCardWithClient = (qc: QueryClient, slug: string) =>
+/** Kinds and varieties without their own card, found by name in the browser. */
+export const fetchKnowledgeVarietiesWithClient = (qc: QueryClient) =>
     qc.fetchQuery({
-        queryKey: ['knowledge', slug],
+        queryKey: ['knowledge', 'varieties'],
+        queryFn: () => API.Client.get<IKnowledgeVariety[]>(path('knowledge/varieties')),
+        staleTime: STALE,
+    });
+
+/** The recipe row the reader came from; the card then says what to buy for it. */
+export interface ICardOrigin {
+    recipe: string;
+    ingredient: string;
+}
+
+/** A card by its address; a draft is 404 unless the owner asks. */
+export const fetchKnowledgeCardWithClient = (
+    qc: QueryClient,
+    slug: string,
+    origin: ICardOrigin | null = null
+) =>
+    qc.fetchQuery({
+        queryKey: ['knowledge', 'card', slug, origin],
         queryFn: () =>
-            API.Client.get<IKnowledgeCard>(path(`knowledge/${encodeURIComponent(slug)}`)),
+            API.Client.get<IKnowledgeCard>(
+                path(`knowledge/${encodeURIComponent(slug)}`),
+                origin ? { ...origin } : undefined
+            ),
         staleTime: STALE,
         retry: false,
     });
@@ -62,5 +84,9 @@ export const createKnowledgeTopic = (name: string) =>
 export const createKnowledgeGroup = (topicId: number, name: string) =>
     API.Client.post<IKnowledgeGroupRef>('knowledge/groups', { topicId, name });
 
-export const fetchFactNames = (topicId: number) =>
-    API.Client.get<IKnowledgeFactName[]>(path(`knowledge/topics/${topicId}/fact-names`));
+/** With an ingredient: the names its siblings' cards use come first. */
+export const fetchFactNames = (topicId: number, ingredientId: number | null = null) =>
+    API.Client.get<IKnowledgeFactName[]>(
+        path(`knowledge/topics/${topicId}/fact-names`),
+        ingredientId ? { ingredient: String(ingredientId) } : undefined
+    );

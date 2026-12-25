@@ -5,11 +5,16 @@ import { useRoute, useRouter } from 'vue-router';
 
 import KnowledgeSearch from './components/KnowledgeSearch.vue';
 import KnowledgeTopicSection from './components/KnowledgeTopicSection.vue';
+import KnowledgeVarietyHits from './components/KnowledgeVarietyHits.vue';
 
-import { fetchKnowledgeWithClient } from '@/data/api/knowledge/fetch';
-import type { IKnowledgeListItem } from '@/data/dtos/knowledge/KnowledgeDto';
+import {
+    fetchKnowledgeVarietiesWithClient,
+    fetchKnowledgeWithClient,
+} from '@/data/api/knowledge/fetch';
+import type { IKnowledgeListItem, IKnowledgeVariety } from '@/data/dtos/knowledge/KnowledgeDto';
 import { plural } from '@/shared/utils/challenges';
 import { knowledgeSections } from '@/shared/utils/knowledge';
+import { findVarieties } from '@/shared/utils/knowledgeTree';
 
 // Knowledge base: every published card, grouped by topic and group. The search stays in the URL (?q=).
 const route = useRoute();
@@ -17,12 +22,17 @@ const router = useRouter();
 const qc = useQueryClient();
 
 const items = ref<IKnowledgeListItem[]>([]);
+const varieties = ref<IKnowledgeVariety[]>([]);
 const loading = ref(true);
 const failed = ref(false);
 
 onMounted(async () => {
     try {
-        items.value = await fetchKnowledgeWithClient(qc);
+        [items.value, varieties.value] = await Promise.all([
+            fetchKnowledgeWithClient(qc),
+            // without them the search still finds cards
+            fetchKnowledgeVarietiesWithClient(qc).catch(() => []),
+        ]);
     } catch {
         failed.value = true;
     } finally {
@@ -46,7 +56,8 @@ watch(fromUrl, (q) => {
 
 const q = computed(() => query.value.trim());
 const sections = computed(() => knowledgeSections(items.value, q.value));
-const found = computed(() => sections.value.reduce((n, s) => n + s.count, 0));
+const hits = computed(() => findVarieties(varieties.value, q.value));
+const found = computed(() => sections.value.reduce((n, s) => n + s.count, 0) + hits.value.length);
 const topics = computed(() => [...new Set(items.value.map((c) => c.topic.name))]);
 const status = computed(() =>
     q.value
@@ -81,7 +92,7 @@ const status = computed(() =>
                 placeholder="Szukaj, np. tagliatelle albo wstążki"
             />
             <span
-                class="sr-only"
+                :class="q && !loading && found ? 'kl__count' : 'sr-only'"
                 role="status"
             >
                 {{ loading ? 'Wczytywanie…' : status }}
@@ -102,9 +113,9 @@ const status = computed(() =>
                 v-else-if="!found"
                 class="kl__none"
             >
-                <p class="kl__none-title">Nie ma karty „{{ q }}”.</p>
+                <p class="kl__none-title">Nie ma „{{ q }}”.</p>
                 <p class="kl__none-text">
-                    Szukamy po nazwach i innych nazwach. Sprawdź pisownię albo przejrzyj wszystkie
+                    Szukamy w nazwach kart i odmian. Sprawdź pisownię albo przejrzyj wszystkie
                     {{ topics.length === 1 ? topics[0]!.toLowerCase() : 'karty' }}.
                 </p>
                 <button
@@ -116,6 +127,10 @@ const status = computed(() =>
                 </button>
             </div>
             <template v-else>
+                <KnowledgeVarietyHits
+                    v-if="hits.length"
+                    :varieties="hits"
+                />
                 <KnowledgeTopicSection
                     v-for="s in sections"
                     :key="s.topic.id"
@@ -208,5 +223,12 @@ const status = computed(() =>
     .kl__skeleton-tile {
         height: 150px;
     }
+}
+.kl__count {
+    display: block;
+    margin-top: 16px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--ink-muted);
 }
 </style>

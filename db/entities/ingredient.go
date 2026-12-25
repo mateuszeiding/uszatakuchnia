@@ -9,6 +9,9 @@ type Ingredient struct {
 	TypeID uint           `gorm:"not null;index:ix_ingredients_type"`
 	Type   IngredientType `gorm:"foreignKey:TypeID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:RESTRICT"`
 
+	// What sets it apart and what it's for, in one sentence; nil = none. The published card's summary wins over it.
+	Summary *string `gorm:"type:varchar(160);check:chk_ingredients_summary_blank,summary IS NULL OR btrim(summary) <> ''"`
+
 	SkipShopping bool `gorm:"not null;default:false"`
 
 	// Macros per 100 g, approximate (brands differ). *Min nil = no own data (inherited from sub-ingredients),

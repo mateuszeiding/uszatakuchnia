@@ -16,6 +16,8 @@ func MapRecipeIngredientToDto(e entities.RecipeIngredient) dtos.RecipeIngredient
 		Section:        e.Section,
 		IngredientID:   e.IngredientID,
 		IngredientName: e.Ingredient.Name,
+		HasParent:      e.Ingredient.ParentID != nil,
+		About:          e.Ingredient.Summary, // the card's summary replaces it in services.FillKnowledgeCards
 		Quantity:       e.Quantity,
 		UnitID:         e.UnitID,
 		Unit:           unit,
@@ -47,6 +49,9 @@ func mapSubstitutes(a []entities.RecipeIngredientSubstitute) []dtos.RecipeSubsti
 			IngredientID:   s.IngredientID,
 			Name:           s.Ingredient.Name,
 			Mix:            s.Mix,
+			Rating:         s.Rating,
+			HasParent:      s.Ingredient.ParentID != nil,
+			About:          s.Ingredient.Summary,
 			Quantity:       quantity,
 			UnitID:         unitID,
 			Unit:           unit,
