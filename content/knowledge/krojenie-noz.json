@@ -2,11 +2,11 @@
   {
     "topic": "Krojenie",
     "group": "praca nożem",
-    "name": "Chwyt za ostrze",
-    "slug": "chwyt-za-ostrze",
-    "aliases": ["chwyt szczypcowy", "pinch grip"],
+    "name": "Chwyt szczypcowy",
+    "slug": "chwyt-szczypcowy",
+    "aliases": ["chwyt za ostrze", "pinch grip"],
     "summary": "Kciuk i palec wskazujący trzymają ostrze tuż przy rękojeści, reszta dłoni rękojeść. Nóż mniej się kiwa i łatwiej nim kierować.",
-    "body": "Złap ostrze z boków tam, gdzie wychodzi z rękojeści: kciuk z jednej strony, zgięty palec wskazujący z drugiej. Pozostałe trzy palce obejmują rękojeść. Trzymaj pewnie, ale bez ściskania.\n\nTo podstawowy chwyt do krojenia warzyw, owoców i mięsa nożem szefa kuchni albo santoku. Palce leżą na bokach ostrza, nigdy pod krawędzią tnącą. Druga ręka trzyma jedzenie palcami w pazur.\n\nCzęsty błąd to palec wskazujący wyprostowany na grzbiecie noża. Przy zwykłym krojeniu ostrze łatwiej wtedy ucieka na boki. Jeśli chwyt za ostrze ci nie leży, możesz objąć całą dłonią samą rękojeść, byle nóż siedział w ręce pewnie.",
+    "body": "Złap ostrze z boków tam, gdzie wychodzi z rękojeści: kciuk z jednej strony, zgięty palec wskazujący z drugiej. Pozostałe trzy palce obejmują rękojeść. Trzymaj pewnie, ale bez ściskania.\n\nTo podstawowy chwyt do krojenia warzyw, owoców i mięsa nożem szefa kuchni albo santoku. Palce leżą na bokach ostrza, nigdy pod krawędzią tnącą. Druga ręka trzyma jedzenie palcami w pazur.\n\nCzęsty błąd to palec wskazujący wyprostowany na grzbiecie noża. Przy zwykłym krojeniu ostrze łatwiej wtedy ucieka na boki. Jeśli ten chwyt ci nie leży, możesz objąć całą dłonią samą rękojeść, byle nóż siedział w ręce pewnie.",
     "facts": [
       { "name": "do czego", "value": "większość krojenia na desce", "note": null },
       { "name": "jaki nóż", "value": "szefa kuchni, santoku", "note": null }
@@ -127,23 +127,6 @@
     "facts": [
       { "name": "do czego", "value": "steki, pieczenie, mostek, mięso na paski", "note": null },
       { "name": "jaki nóż", "value": "szefa kuchni albo długi do plastrowania", "note": null }
-    ],
-    "ingredient": null,
-    "terms": [],
-    "image": null,
-    "status": "draft"
-  },
-  {
-    "topic": "Krojenie",
-    "group": "praca nożem",
-    "name": "Krojenie na ukos",
-    "slug": "krojenie-na-ukos",
-    "aliases": ["krojenie po skosie", "bias cut"],
-    "summary": "Nóż ustawiony skośnie do długości warzywa, zwykle ok. 45 stopni. Plaster ma większą powierzchnię niż przy cięciu prosto.",
-    "body": "Obróć warzywo albo nóż o ok. 45 stopni i krój zwykłym ruchem, trzymając ostrze pionowo. Zmienia się tylko kierunek cięcia na desce. Im mocniejszy skos, tym dłuższy plaster.\n\nWiększa powierzchnia łatwiej się rumieni, a kawałki mogą dojść trochę szybciej, dlatego tak kroi się warzywa do smażenia na dużym ogniu. Dużo zależy też od grubości plasterka.\n\nDruga ręka też musi się obrócić: knykcie ustaw równolegle do ostrza. Jeśli zostaną jak przy cięciu prosto, kciuk albo mały palec może wyjść na linię noża.",
-    "facts": [
-      { "name": "do czego", "value": "marchew, pietruszka, cukinia, seler naciowy, dymka", "note": null },
-      { "name": "jaki nóż", "value": "szefa kuchni, santoku", "note": null }
     ],
     "ingredient": null,
     "terms": [],
