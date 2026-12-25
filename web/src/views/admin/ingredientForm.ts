@@ -4,6 +4,7 @@
 import type { IIngredientPayload } from '@/data/api/ingredients/fetch';
 import type { IngredientDto } from '@/data/dtos/ingredients/IngredientDto';
 import type { IUnit } from '@/data/dtos/taxonomy/DictionariesDto';
+import { MAX_SUMMARY } from '@/shared/utils/ingredientTree';
 import { type Macros, type NutrientKey, NUTRIENTS, type Range } from '@/shared/utils/nutrition';
 import type { IPiece, IPieceSize } from '@/shared/utils/pieces';
 
@@ -30,6 +31,8 @@ export interface IIngredientForm {
     name: string;
     typeCode: string;
     parentId: number | null;
+    /** What sets it apart and what it's for; hidden and untouched when a published card says it. */
+    summary: string;
     allergens: string[];
     skipShopping: boolean;
     nutrition: Record<NutrientKey, IRangeInput>;
@@ -157,6 +160,7 @@ export function formFromIngredient(ing?: IngredientDto): IIngredientForm {
         name: ing?.name ?? '',
         typeCode: ing?.type.code ?? '',
         parentId: ing?.parentId ?? null,
+        summary: ing?.summary ?? '',
         allergens: [...(ing?.allergens ?? [])],
         skipShopping: ing?.skipShopping ?? false,
         nutrition,
@@ -181,6 +185,8 @@ export function validateForm(
     const errs: Record<string, string> = {};
     if (!f.name.trim()) errs.name = 'Podaj nazwę';
     if (!f.typeCode) errs.typeCode = 'Wybierz typ';
+    if ([...f.summary.trim()].length > MAX_SUMMARY)
+        errs.summary = `Opis może mieć najwyżej ${MAX_SUMMARY} znaków`;
     for (const { key } of NUTRIENTS) {
         const st = rowState(f.nutrition[key]);
         if ('err' in st) errs[`nutrition.${key}`] = st.err;
@@ -213,7 +219,12 @@ export function mapServerErrors(
     return out;
 }
 
-export function toPayload(f: IIngredientForm, pieceUnitId: number | null): IIngredientPayload {
+/** withSummary: false = the ingredient's card says it, so the stored text is left alone. */
+export function toPayload(
+    f: IIngredientForm,
+    pieceUnitId: number | null,
+    withSummary = true
+): IIngredientPayload {
     const nutrition: Macros = {};
     for (const { key } of NUTRIENTS) {
         const st = rowState(f.nutrition[key]);
@@ -224,6 +235,7 @@ export function toPayload(f: IIngredientForm, pieceUnitId: number | null): IIngr
         typeCode: f.typeCode,
         allergens: f.allergens,
         parentId: f.parentId,
+        ...(withSummary ? { summary: f.summary.trim() || null } : {}),
         skipShopping: f.skipShopping,
         nutrition,
         conversions: f.conversions.flatMap((c) => {

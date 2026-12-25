@@ -107,10 +107,11 @@ watch(cardId, load, { immediate: true });
 
 // suggestions only: without them the names are typed by hand
 watch(
-    () => form.value.topicId,
-    async (id) => {
-        const names = id ? await fetchFactNames(id).catch(() => []) : [];
-        if (id === form.value.topicId) factNames.value = names;
+    () => [form.value.topicId, form.value.ingredientId] as const,
+    async ([id, ingredient]) => {
+        const names = id ? await fetchFactNames(id, ingredient).catch(() => []) : [];
+        if (id === form.value.topicId && ingredient === form.value.ingredientId)
+            factNames.value = names;
     }
 );
 

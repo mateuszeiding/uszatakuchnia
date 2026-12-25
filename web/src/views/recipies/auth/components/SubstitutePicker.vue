@@ -4,6 +4,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { type ISubItem, subHasOwn } from '../recipeForm';
 
 import type { IngredientDto } from '@/data/dtos/ingredients/IngredientDto';
+import { searchIngredients } from '@/shared/utils/ingredientTree';
 
 // Adding a substitute: search the ingredient database (excluding the main ingredient and ones already added both ways);
 // each result offers "zamiast" and "pół na pół". ↑ ↓ to pick, Enter = "zamiast" ("pół na pół" if "zamiast" is already added), Esc closes.
@@ -25,20 +26,14 @@ const listId = computed(() => `${props.id}-list`);
 const has = (id: number, mix: boolean) =>
     props.current.some((s) => s.ingredientId === id && s.mix === mix);
 
-const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l');
-
-const results = computed(() => {
-    const n = norm(q.value.trim());
-    return props.ingredients
-        .filter((i) => i.id !== props.mainId && !(has(i.id, false) && has(i.id, true)))
-        .filter((i) => !n || norm(i.name).includes(n))
-        .sort(
-            (a, b) =>
-                Number(!norm(a.name).startsWith(n)) - Number(!norm(b.name).startsWith(n)) ||
-                a.name.localeCompare(b.name, 'pl')
-        )
-        .slice(0, 8);
-});
+const taken = (id: number) => id === props.mainId || (has(id, false) && has(id, true));
+const MAX = 20;
+const found = computed(() =>
+    searchIngredients(props.ingredients, q.value, Infinity)
+        .filter((o) => !taken(o.ing.id))
+        .slice(0, MAX)
+);
+const results = computed(() => found.value.map((o) => o.ing));
 
 watch(q, () => (hi.value = 0));
 
@@ -53,6 +48,7 @@ function add(i: IngredientDto | undefined, mix: boolean) {
         mix,
         qty: own ? twin.qty : '',
         unitId: own ? twin.unitId : null,
+        rating: null,
     });
 }
 
@@ -133,7 +129,15 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown));
                 :class="{ 'is-hi': k === hi }"
                 @mouseenter="hi = k"
             >
-                <span class="spick__name">{{ i.name }}</span>
+                <span class="spick__name">
+                    {{ i.name }}
+                    <span
+                        v-if="found[k]!.under"
+                        class="spick__under"
+                    >
+                        {{ found[k]!.under }}
+                    </span>
+                </span>
                 <span class="spick__btns">
                     <button
                         type="button"
@@ -194,6 +198,12 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocDown));
 }
 .spick__input {
     width: 100%;
+}
+.spick__under {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--ink-muted);
 }
 .spick__list {
     list-style: none;

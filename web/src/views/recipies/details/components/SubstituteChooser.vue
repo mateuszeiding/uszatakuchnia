@@ -8,8 +8,18 @@ import type {
     RecipeIngredientDto,
 } from '@/data/dtos/recipe/RecipeIngredientDto';
 import type { IUnit } from '@/data/dtos/taxonomy/DictionariesDto';
-import { optionAllergens, optionName, variantAmount } from '@/shared/utils/substitutes';
+import { keepType } from '@/shared/utils/knowledge';
+import {
+    byRating,
+    lowerFirst,
+    optionAbout,
+    optionAllergens,
+    optionName,
+    ratingLabel,
+    variantAmount,
+} from '@/shared/utils/substitutes';
 
+// Every option says all of it at the moment of choosing: full name, rating in a word, what it is, amount.
 // Teleported: the ingredient list scrolls inside the panel and must not clip the popover.
 const props = defineProps<{
     ing: RecipeIngredientDto;
@@ -29,7 +39,7 @@ const uid = useId();
 const root = ref<HTMLElement>();
 const pos = ref<{ left: number; top: number } | null>(null);
 
-const options = computed(() => [null, ...props.ing.substitutes]);
+const options = computed(() => [null, ...byRating(props.ing.substitutes)]);
 const isOn = (o: IRecipeSubstitute | null) =>
     o === null
         ? !props.selected
@@ -47,8 +57,9 @@ const added = (o: IRecipeSubstitute | null) =>
 const amountOf = (o: IRecipeSubstitute | null) =>
     variantAmount(props.ing, o, props.units, props.ratio);
 
-const note = (o: IRecipeSubstitute | null) =>
-    o === null ? 'w przepisie' : o.mix ? 'po połowie ilości' : '';
+/** The word before the description; '' = the author hasn't rated it. */
+const tag = (o: IRecipeSubstitute | null) => (o ? (ratingLabel(o.rating) ?? '') : 'w przepisie');
+const noData = (o: IRecipeSubstitute | null) => !!o && !o.mix && !o.hasNutrition;
 
 function place() {
     if (props.sheet || !props.anchor || !root.value) return;
@@ -142,7 +153,7 @@ onBeforeUnmount(() => {
                     :id="`${uid}-h`"
                     class="subs__title"
                 >
-                    Czym zastąpić: {{ ing.ingredientName.toLowerCase() }}
+                    Czym zastąpić: {{ keepType(lowerFirst(ing.ingredientName)) }}
                 </h3>
                 <button
                     v-if="sheet"
@@ -172,7 +183,7 @@ onBeforeUnmount(() => {
                 :aria-labelledby="`${uid}-h`"
             >
                 <label
-                    v-for="(o, i) in options"
+                    v-for="o in options"
                     :key="o ? `${o.ingredientId}-${o.mix}` : 'main'"
                     class="subs__opt"
                     :class="{ 'is-on': isOn(o) }"
@@ -187,19 +198,30 @@ onBeforeUnmount(() => {
                         "
                     />
                     <span class="subs__body">
-                        <span class="subs__name">{{ optionName(ing, o) }}</span>
+                        <span class="subs__name">{{ keepType(optionName(ing, o)) }}</span>
                         <span
-                            v-if="note(o) || added(o).length || (o && !o.mix && !o.hasNutrition)"
+                            v-if="tag(o) || optionAbout(ing, o)"
                             class="subs__desc"
                         >
-                            {{ note(o) }}
+                            <span
+                                v-if="tag(o)"
+                                class="subs__tag"
+                                :class="`subs__tag--${o?.rating ?? 'recipe'}`"
+                                v-text="tag(o)"
+                            />
+                            {{ optionAbout(ing, o) }}
+                        </span>
+                        <span
+                            v-if="added(o).length || noData(o)"
+                            class="subs__note"
+                        >
                             <span
                                 v-if="added(o).length"
                                 class="subs__alg"
                             >
-                                {{ note(o) ? ' · ' : '' }}zawiera: {{ added(o).join(', ') }}
+                                zawiera: {{ added(o).join(', ') }}
                             </span>
-                            <template v-if="o && !o.mix && !o.hasNutrition">
+                            <template v-if="noData(o)">
                                 {{ added(o).length ? ' · ' : '' }}bez danych o wartościach
                                 odżywczych
                             </template>
@@ -214,12 +236,6 @@ onBeforeUnmount(() => {
                             <QtyText :text="a.qty" />
                             {{ a.unit }}
                         </template>
-                    </span>
-                    <span
-                        v-if="i === 0"
-                        class="sr-only"
-                    >
-                        (składnik z przepisu)
                     </span>
                 </label>
             </div>
@@ -240,10 +256,12 @@ onBeforeUnmount(() => {
 }
 .subs--pop {
     position: fixed;
-    width: 340px;
+    width: 400px;
     max-width: calc(100vw - 16px);
     border-radius: var(--r-xl);
-    padding: 12px;
+    padding: 14px 16px;
+    max-height: calc(100vh - 16px);
+    overflow-y: auto;
     box-shadow: 0 12px 32px rgba(10, 10, 15, 0.18);
 }
 .subs--sheet {
@@ -251,7 +269,8 @@ onBeforeUnmount(() => {
     left: 0;
     right: 0;
     bottom: 0;
-    max-height: 85vh;
+    max-height: 92vh;
+    max-height: 92dvh;
     overflow-y: auto;
     border-radius: 16px 16px 0 0;
     border-bottom: none;
@@ -273,14 +292,17 @@ onBeforeUnmount(() => {
 }
 .subs__head {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 8px;
     margin-bottom: 6px;
 }
 .subs__title {
+    min-width: 0;
     font-size: 15px;
     font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
 }
 .subs--sheet .subs__title {
     font-size: 17px;
@@ -288,7 +310,7 @@ onBeforeUnmount(() => {
 .subs__close {
     width: 44px;
     height: 44px;
-    margin: -8px -10px -8px 0;
+    margin: -10px -10px -8px 0;
     border: none;
     background: none;
     color: var(--ink-muted);
@@ -307,7 +329,7 @@ onBeforeUnmount(() => {
     grid-template-columns: 20px minmax(0, 1fr) auto;
     gap: 10px;
     align-items: start;
-    padding: 9px 4px;
+    padding: 10px 4px;
     cursor: pointer;
 }
 .subs__opt + .subs__opt {
@@ -315,7 +337,7 @@ onBeforeUnmount(() => {
 }
 .subs--sheet .subs__opt {
     min-height: 52px;
-    padding: 12px 4px;
+    padding: 11px 4px;
 }
 .subs__radio {
     width: 16px;
@@ -328,19 +350,55 @@ onBeforeUnmount(() => {
 }
 .subs__name {
     display: block;
-    font-size: 14px;
-    font-weight: 500;
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
 }
 .subs--sheet .subs__name {
     font-size: 16px;
 }
-.subs__opt.is-on .subs__name {
-    font-weight: 600;
-}
 .subs__desc {
     display: block;
-    margin-top: 1px;
-    font-size: 12px;
+    margin-top: 3px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--ink-dim);
+}
+.subs--sheet .subs__desc {
+    font-size: 14.5px;
+}
+/* the word says the rating; the look only helps */
+.subs__tag {
+    display: inline-block;
+    margin-right: 5px;
+    padding: 0 7px;
+    border: 1px solid transparent;
+    border-radius: var(--r-pill);
+    vertical-align: 1px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 19px;
+    white-space: nowrap;
+    color: var(--ink);
+}
+.subs__tag--recipe {
+    border-color: var(--rule);
+    color: var(--ink-muted);
+}
+.subs__tag--good {
+    background: var(--accent-soft);
+}
+.subs__tag--medium {
+    border-color: var(--rule-strong);
+}
+.subs__tag--fallback {
+    border-color: var(--ink-faint);
+}
+.subs__note {
+    display: block;
+    margin-top: 2px;
+    font-size: 12.5px;
     color: var(--ink-muted);
 }
 .subs__alg {
@@ -348,7 +406,8 @@ onBeforeUnmount(() => {
     font-weight: 600;
 }
 .subs__qty {
-    padding-top: 1px;
+    padding-top: 2px;
+    text-align: right;
     font-family: var(--font-mono);
     font-size: 13px;
     font-weight: 600;
@@ -356,10 +415,10 @@ onBeforeUnmount(() => {
     white-space: nowrap;
 }
 .subs__foot {
-    margin: 8px 0 0;
+    margin: 6px 0 0;
     padding-top: 8px;
     border-top: 1px solid var(--rule);
-    font-size: 12px;
+    font-size: 12.5px;
     line-height: 1.45;
     color: var(--ink-muted);
 }

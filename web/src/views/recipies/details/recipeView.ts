@@ -3,6 +3,7 @@ import type { ILinkedRecipe, RecipeIngredientDto } from '@/data/dtos/recipe/Reci
 import type { RecipeStepDto } from '@/data/dtos/recipe/RecipeStepDto';
 import type { IUnit } from '@/data/dtos/taxonomy/DictionariesDto';
 import { scaleQuantity } from '@/shared/utils/quantity';
+import { lowerFirst } from '@/shared/utils/substitutes';
 
 export interface ISection<T> {
     label: string | null;
@@ -44,7 +45,7 @@ export function usefulRecipes(items: RecipeIngredientDto[]): IUsefulRecipe[] {
     for (const ing of items) {
         const r = publicLink(ing);
         if (!r) continue;
-        const name = ing.ingredientName.toLowerCase();
+        const name = lowerFirst(ing.ingredientName);
         const seen = out.find((x) => x.id === r.id);
         if (seen) {
             if (!seen.for.includes(name)) seen.for.push(name);

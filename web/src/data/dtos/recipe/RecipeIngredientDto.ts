@@ -10,6 +10,9 @@ export interface ILinkedRecipe {
     image: string | null;
 }
 
+/** The author's rating of a swap: "dobry" / "średni" / "awaryjny". */
+export type SubRating = 'good' | 'medium' | 'fallback';
+
 export interface IRecipeSubstitute {
     ingredientId: number;
     name: string;
@@ -29,6 +32,10 @@ export interface IRecipeSubstitute {
     piece: IPiece | null;
     /** The ingredient's published knowledge card; the name in the row opens it. */
     card: IKnowledgeCardRef | null;
+    /** What it is and what it's for (the card's summary, else the ingredient's own); null = none. */
+    about: string | null;
+    /** null = the author hasn't rated it. */
+    rating: SubRating | null;
     /** The ingredient has macro data (otherwise "no nutrition data"). */
     hasNutrition: boolean;
     /** The variant's share of the per-serving macros; null = the row doesn't count. */
@@ -63,6 +70,10 @@ export class RecipeIngredientDto {
     piece: IPiece | null = null;
     /** The ingredient's published knowledge card; the name in the row opens it. */
     card: IKnowledgeCardRef | null = null;
+    /** What it is and what it's for (the card's summary, else the ingredient's own); null = none. */
+    about: string | null = null;
+    /** The ingredient sits under another one in the tree. */
+    hasParent: boolean = false;
     /** Recipe link; drafts come too, and the public page hides them (publicLink). */
     linkedRecipe: ILinkedRecipe | null = null;
     /** This row's share of the per-serving macros (shares add up to the recipe's nutrition); null = the row doesn't count. */
@@ -79,6 +90,8 @@ export class RecipeIngredientDto {
             unit: s.unit ?? null,
             piece: s.piece ?? null,
             card: s.card ?? null,
+            about: s.about ?? null,
+            rating: s.rating ?? null,
         }));
     }
 }

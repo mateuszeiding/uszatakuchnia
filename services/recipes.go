@@ -255,6 +255,9 @@ func ReplaceRecipeChildren(tx *gorm.DB, recipeID uint, req dtos.UpsertRecipeRequ
 		}
 	}
 
+	if err := keepRatings(tx, recipeID, req.Ingredients); err != nil {
+		return err
+	}
 	if err := tx.Where("recipe_id = ?", recipeID).Delete(&entities.RecipeIngredient{}).Error; err != nil {
 		return err
 	}

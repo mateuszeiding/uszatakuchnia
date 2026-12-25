@@ -13,6 +13,9 @@ import (
 
 const msgMaxBelowMin = "Max nie może być mniejsze niż min"
 
+// MaxIngredientSummaryLen matches the column (characters), like the card summary.
+const MaxIngredientSummaryLen = 160
+
 // ValidateIngredientRequest validates macros, conversions and the parent of ingredient selfID (0 = new).
 // "Max without min" can't occur in the JSON (min is required in a pair); the form enforces it.
 func ValidateIngredientRequest(req dtos.IngredientRequest, ix *NutritionIndex, selfID uint) []dtos.FieldError {
@@ -52,11 +55,12 @@ func ValidateIngredientRequest(req dtos.IngredientRequest, ix *NutritionIndex, s
 		validatePieceSizes(*req.PieceSizes, seen[ix.UnitIDByName[entities.PieceUnitName]], add)
 	}
 
+	if req.Summary.Value != nil {
+		validateSummary(*req.Summary.Value, "summary", add)
+	}
 	if req.ParentID != nil {
-		if _, exists := ix.Names[*req.ParentID]; !exists {
-			add("parentId", "Nieznany składnik nadrzędny")
-		} else if selfID != 0 && ix.isSelfOrDescendant(*req.ParentID, selfID) {
-			add("parentId", "Składnik nie może być własnym podskładnikiem")
+		if msg := ix.parentError(selfID, *req.ParentID); msg != "" {
+			add("parentId", msg)
 		}
 	}
 	return errs
@@ -92,6 +96,9 @@ func SaveIngredient(tx *gorm.DB, ing *entities.Ingredient, req dtos.IngredientRe
 	ing.TypeID = typeID
 	ing.ParentID = req.ParentID
 	ing.SkipShopping = req.SkipShopping
+	if req.Summary.Set {
+		ing.Summary = cleanSummary(req.Summary.Value)
+	}
 	for _, k := range entities.NutrientKeys {
 		if r, ok := req.Nutrition[k]; ok {
 			ing.SetMacro(k, &r)

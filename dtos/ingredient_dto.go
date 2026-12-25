@@ -3,13 +3,17 @@ package dtos
 import "uszatakuchnia/db/entities"
 
 type IngredientDto struct {
-	ID        uint      `json:"id"`
-	Name      string    `json:"name"`
-	ParentID  *uint     `json:"parentId"`
-	Allergens []string  `json:"allergens"` // codes from entities.Allergens
-	UsedIn    int       `json:"usedIn"`    // list only
-	Type      TypeDto   `json:"type"`
-	Image     *ImageDto `json:"image"`
+	ID       uint   `json:"id"`
+	Name     string `json:"name"`
+	ParentID *uint  `json:"parentId"`
+	// Own short description ("what sets it apart and what it's for"); nil = none. Where a card is published,
+	// readers see the card's summary instead.
+	Summary   *string              `json:"summary"`
+	Card      *KnowledgeCardRefDto `json:"card"`      // the published card; nil = none
+	Allergens []string             `json:"allergens"` // codes from entities.Allergens
+	UsedIn    int                  `json:"usedIn"`    // list only
+	Type      TypeDto              `json:"type"`
+	Image     *ImageDto            `json:"image"`
 	// Never added to the shopping list (e.g. water).
 	SkipShopping bool `json:"skipShopping"`
 
@@ -34,15 +38,34 @@ type ConversionDto struct {
 
 // A missing key in Nutrition = no own data.
 type IngredientRequest struct {
-	Name         string                         `json:"name"`
-	TypeCode     string                         `json:"typeCode"`
-	Allergens    []string                       `json:"allergens"`
-	ParentID     *uint                          `json:"parentId"`
+	Name      string   `json:"name"`
+	TypeCode  string   `json:"typeCode"`
+	Allergens []string `json:"allergens"`
+	ParentID  *uint    `json:"parentId"`
+	// Up to 160 characters. Missing = unchanged, null or blank = none.
+	Summary      Optional[string]               `json:"summary"`
 	SkipShopping bool                           `json:"skipShopping"`
 	Nutrition    map[string]entities.MacroRange `json:"nutrition"`
 	Conversions  []ConversionRequest            `json:"conversions"`
 	// Named sizes of one piece in order. Missing (or null) = leave them as they are, [] = remove them all.
 	PieceSizes *[]IngredientPieceSizeRequest `json:"pieceSizes"`
+}
+
+// AddVarietiesRequest adds many sub-ingredients under one parent, all or nothing.
+type AddVarietiesRequest struct {
+	Items []VarietyRequest `json:"items"` // new ingredients
+	Move  []MoveRequest    `json:"move"`  // existing ones without a parent, moved under this one
+}
+
+type VarietyRequest struct {
+	Name    string  `json:"name"`
+	Summary *string `json:"summary"`
+}
+
+// MoveRequest: the summary is saved only when the ingredient has none.
+type MoveRequest struct {
+	ID      uint    `json:"id"`
+	Summary *string `json:"summary"`
 }
 
 type ConversionRequest struct {

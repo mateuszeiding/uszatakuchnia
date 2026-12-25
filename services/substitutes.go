@@ -49,6 +49,9 @@ func validateSubstitutes(tx *gorm.DB, req dtos.UpsertRecipeRequest, units map[ui
 			}
 			seen[o] = true
 			validateSubstituteAmount(s, units, f, add)
+			if r := s.Rating.Value; r != nil && !validRating(*r) {
+				add(f+".rating", "Ocena: good, medium, fallback albo null")
+			}
 		}
 	}
 	return nil
@@ -91,13 +94,70 @@ func substituteAmount(s dtos.UpsertSubstituteRequest) (*string, *uint) {
 	return &q, s.UnitId
 }
 
+func validRating(r string) bool {
+	return r == entities.SubstituteGood || r == entities.SubstituteMedium || r == entities.SubstituteFallback
+}
+
+// swap identifies one substitution within a recipe; the rating belongs to it, not to the substitute alone.
+type swap struct {
+	rowKey       string
+	main, option uint
+	mix          bool
+}
+
+// keepRatings fills in the ratings a request leaves out with the ones the recipe already has. Call before the old
+// rows are deleted. A row sent without a key matches by its ingredient, unless rows with it are rated differently.
+func keepRatings(tx *gorm.DB, recipeID uint, items []dtos.UpsertIngredientRequest) error {
+	missing := false
+	for _, it := range items {
+		for _, s := range it.Substitutes {
+			missing = missing || !s.Rating.Set
+		}
+	}
+	if !missing {
+		return nil
+	}
+	var rows []struct {
+		RowKey string
+		Main   uint
+		Option uint
+		Mix    bool
+		Rating *string
+	}
+	if err := tx.Table("recipe_ingredient_substitutes s").
+		Select("ri.key AS row_key, ri.ingredient_id AS main, s.ingredient_id AS option, s.mix, s.rating").
+		Joins("JOIN recipe_ingredients ri ON ri.recipe_id = s.recipe_id AND ri.sort_order = s.sort_order").
+		Where("s.recipe_id = ?", recipeID).Scan(&rows).Error; err != nil {
+		return err
+	}
+	saved := map[swap]*string{}
+	for _, r := range rows {
+		saved[swap{r.RowKey, r.Main, r.Option, r.Mix}] = r.Rating
+		anyRow := swap{"", r.Main, r.Option, r.Mix}
+		if prev, seen := saved[anyRow]; seen && (prev == nil || r.Rating == nil || *prev != *r.Rating) {
+			saved[anyRow] = nil
+		} else {
+			saved[anyRow] = r.Rating
+		}
+	}
+	for i := range items {
+		it := &items[i]
+		for j := range it.Substitutes {
+			if s := &it.Substitutes[j]; !s.Rating.Set {
+				s.Rating = dtos.Optional[string]{Set: true, Value: saved[swap{strings.TrimSpace(it.Key), it.IngredientId, s.IngredientId, s.Mix}]}
+			}
+		}
+	}
+	return nil
+}
+
 // createSubstitutes saves a row's substitutes (the row exists already; the old ones went with the cascade when rows were replaced).
 func createSubstitutes(tx *gorm.DB, recipeID uint, sortOrder int, subs []dtos.UpsertSubstituteRequest) error {
 	for k, s := range subs {
 		qty, unitID := substituteAmount(s)
 		row := entities.RecipeIngredientSubstitute{
 			RecipeID: recipeID, SortOrder: sortOrder, Position: k + 1, IngredientID: s.IngredientId, Mix: s.Mix,
-			Quantity: qty, UnitID: unitID,
+			Quantity: qty, UnitID: unitID, Rating: s.Rating.Value,
 		}
 		if err := tx.Omit("Ingredient", "Unit").Create(&row).Error; err != nil {
 			return err

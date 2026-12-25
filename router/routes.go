@@ -14,7 +14,7 @@ var Routes = []Route{
 	{http.MethodGet, "/api/recipes/list", h.RecipeList}, // ?admin=true also returns drafts (owner)
 	{http.MethodPost, "/api/recipes", h.RecipeCreate},
 	{http.MethodPost, "/api/recipes/raw-weight", h.RecipeRawWeight}, // form hint, owner
-	{http.MethodGet, "/api/recipes/{id}", h.RecipeGet}, // draft: 404 for non-owners
+	{http.MethodGet, "/api/recipes/{id}", h.RecipeGet},              // draft: 404 for non-owners
 	{http.MethodPut, "/api/recipes/{id}", h.RecipeUpdate},
 	{http.MethodDelete, "/api/recipes/{id}", h.RecipeDelete},
 
@@ -22,6 +22,7 @@ var Routes = []Route{
 	{http.MethodGet, "/api/ingredients/list", h.IngredientList},
 	{http.MethodPost, "/api/ingredients", h.IngredientCreate},
 	{http.MethodPut, "/api/ingredients/{id}", h.IngredientUpdate},
+	{http.MethodPost, "/api/ingredients/{id}/varieties", h.IngredientAddVarieties}, // many sub-ingredients at once
 	{http.MethodDelete, "/api/ingredients/{id}", h.IngredientDelete},
 	{http.MethodGet, "/api/enums/ingredient", h.IngredientTypes},
 
@@ -53,12 +54,13 @@ var Routes = []Route{
 	{http.MethodPost, "/api/glossary", h.GlossaryCreate},
 	{http.MethodPut, "/api/glossary/{id}", h.GlossaryUpdate},
 	{http.MethodGet, "/api/glossary/{id}/usage", h.GlossaryUsage}, // owner
-	{http.MethodDelete, "/api/glossary/{id}", h.GlossaryDelete}, // ?replaceWith= | ?removeMarks=true
+	{http.MethodDelete, "/api/glossary/{id}", h.GlossaryDelete},   // ?replaceWith= | ?removeMarks=true
 
 	// Knowledge base. Writes live under cards/, topics/ and groups/, because {id} and {slug} can't share a place in
-	// a path; those three words are reserved slugs (services.reservedSlugs).
+	// a path; those words and varieties are reserved slugs (services.reservedSlugs).
 	{http.MethodGet, "/api/knowledge", h.KnowledgeList}, // ?admin=true also returns drafts (owner)
-	{http.MethodGet, "/api/knowledge/{slug}", h.KnowledgeGet}, // draft: 404 for non-owners
+	{http.MethodGet, "/api/knowledge/varieties", h.KnowledgeVarieties},
+	{http.MethodGet, "/api/knowledge/{slug}", h.KnowledgeGet}, // ?recipe=&ingredient=; draft: 404 for non-owners
 	{http.MethodPost, "/api/knowledge/cards", h.KnowledgeCardCreate},
 	{http.MethodGet, "/api/knowledge/cards/{id}", h.KnowledgeCardByID}, // owner
 	{http.MethodPut, "/api/knowledge/cards/{id}", h.KnowledgeCardUpdate},

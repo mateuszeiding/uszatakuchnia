@@ -39,26 +39,32 @@ defineProps<{ facts: IKnowledgeFact[] }>();
 }
 .kf__row {
     display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-columns: 200px minmax(0, 1fr);
     gap: 12px;
     padding: 10px 0;
     border-bottom: 1px solid var(--rule);
     overflow-wrap: anywhere;
 }
 .kf__name {
-    font-size: 14px;
+    font-size: 15px;
     color: var(--ink-muted);
 }
 .kf__value {
     margin: 0;
     font-size: 15px;
-    font-weight: 600;
+    line-height: 1.45;
 }
 .kf__note {
     display: block;
     margin-top: 2px;
     font-size: 12.5px;
-    font-weight: 400;
     color: var(--ink-muted);
+}
+
+@media (max-width: 900px) {
+    .kf__row {
+        grid-template-columns: 116px minmax(0, 1fr);
+        gap: 8px;
+    }
 }
 </style>

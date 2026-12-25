@@ -2,6 +2,7 @@
 import BookIcon from '@/components/BookIcon.vue';
 import UIcon from '@/components/UIcon.vue';
 import type { ExplainMode } from '@/composables/useTermExplain';
+import type { ITerm } from '@/shared/utils/stepRefs';
 
 // The explanation of a term: name + text. The host places it (popover / sheet); the panel shows it as a preview.
 withDefaults(
@@ -11,7 +12,7 @@ withDefaults(
         mode?: ExplainMode;
         headingId?: string;
         /** Knowledge card with the whole story; its link opens a new tab, so the recipe and its progress stay. */
-        more?: { slug: string; name: string } | null;
+        more?: ITerm['card'];
         /** Panel preview: no close button. */
         preview?: boolean;
     }>(),
@@ -66,7 +67,7 @@ const emit = defineEmits<{ close: [] }>();
         </div>
         <RouterLink
             v-if="more"
-            :to="`/wiedza/${more.slug}`"
+            :to="{ path: `/wiedza/${more.slug}`, query: more.query }"
             class="explain__more"
             target="_blank"
             rel="noopener"

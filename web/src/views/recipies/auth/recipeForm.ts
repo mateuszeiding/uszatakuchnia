@@ -10,7 +10,7 @@ import {
 } from './portionForm';
 
 import type { IUpsertRecipeRequest, RecipeDto, RecipeStatus } from '@/data/dtos/recipe/RecipeDto';
-import type { ILinkedRecipe } from '@/data/dtos/recipe/RecipeIngredientDto';
+import type { ILinkedRecipe, SubRating } from '@/data/dtos/recipe/RecipeIngredientDto';
 import type { IDictionaries, IUnit } from '@/data/dtos/taxonomy/DictionariesDto';
 import { fmtLitres, parseLitres } from '@/shared/utils/capacity';
 import { cautionRows, cautionTexts, type ICautionRow } from '@/shared/utils/cautions';
@@ -67,6 +67,8 @@ export interface ISubItem {
      *  '' / null = like the main ingredient. */
     qty: string;
     unitId: number | null;
+    /** null = not rated yet: the reader sees no label. */
+    rating: SubRating | null;
 }
 
 /** The substitute has its own amount (the editor only commits both fields together). */
@@ -249,6 +251,7 @@ export function fromRecipe(r: RecipeDto): IRecipeForm {
                 mix: s.mix,
                 qty: s.quantity != null && s.unitId != null ? s.quantity : '',
                 unitId: s.quantity != null && s.unitId != null ? s.unitId : null,
+                rating: s.rating,
             })),
         })
     );
@@ -360,6 +363,7 @@ export function toRequest(f: IRecipeForm, status: RecipeStatus): IUpsertRecipeRe
                             mix: s.mix,
                             quantity: subHasOwn(s) ? s.qty.trim() : null,
                             unitId: subHasOwn(s) ? s.unitId : null,
+                            rating: s.rating,
                         })),
                 }))
         ),

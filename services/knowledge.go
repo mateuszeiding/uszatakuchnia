@@ -40,7 +40,7 @@ var (
 )
 
 // reservedSlugs share a place in the path with GET /api/knowledge/{slug}.
-var reservedSlugs = map[string]bool{"cards": true, "topics": true, "groups": true}
+var reservedSlugs = map[string]bool{"cards": true, "topics": true, "groups": true, "varieties": true}
 
 var (
 	slugPattern  = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
@@ -111,8 +111,11 @@ func ListKnowledgeCards(tx *gorm.DB, admin bool) ([]dtos.KnowledgeListItemDto, e
 	return out, nil
 }
 
+// KnowledgeOrigin is the recipe and its ingredient the reader opened the card from; zero = not from a recipe.
+type KnowledgeOrigin struct{ RecipeID, IngredientID uint }
+
 // GetKnowledgeCard finds a card by id (≠ 0) or slug. A reader (not the owner) gets a draft as not found.
-func GetKnowledgeCard(tx *gorm.DB, id uint, slug string, owner bool) (dtos.KnowledgeCardDto, error) {
+func GetKnowledgeCard(tx *gorm.DB, id uint, slug string, owner bool, from KnowledgeOrigin) (dtos.KnowledgeCardDto, error) {
 	q := tx.Preload("Topic").Preload("Group").Preload("Aliases", bySort).Preload("Facts", bySort).Preload("Ingredient")
 	if id != 0 {
 		q = q.Where("id = ?", id)
@@ -132,30 +135,34 @@ func GetKnowledgeCard(tx *gorm.DB, id uint, slug string, owner bool) (dtos.Knowl
 	d := dtos.KnowledgeCardDto{
 		KnowledgeListItemDto: knowledgeListItem(c),
 		Body:                 c.Body,
-		Facts:                make([]dtos.KnowledgeFactDto, 0, len(c.Facts)),
+		Facts:                factDtos(c.Facts),
 		Similar:              []dtos.KnowledgeListItemDto{},
 		Recipes:              []dtos.KnowledgeRecipeDto{},
 	}
-	for _, f := range c.Facts {
-		d.Facts = append(d.Facts, dtos.KnowledgeFactDto{Name: f.Name, Value: f.Value, Note: f.Note})
+	family := []uint{c.ID} // cards left out of "similar"
+	if c.IngredientID != nil {
+		tree, err := loadIngredientTree(tx)
+		if err != nil {
+			return d, err
+		}
+		family = append(family, tree.familyCards(*c.IngredientID)...)
+		d.Tree = tree.dto(*c.IngredientID)
+		if d.Recipes, err = tree.recipesBelow(tx, *c.IngredientID); err != nil {
+			return d, err
+		}
+		if d.From, err = tree.fromRecipe(tx, *c.IngredientID, from.RecipeID, from.IngredientID); err != nil {
+			return d, err
+		}
 	}
 	if c.GroupID != nil {
 		var similar []entities.KnowledgeCard
 		if err := byName(tx.Omit("body").Preload("Topic").Preload("Group").Preload("Aliases", bySort)).
-			Where("group_id = ? AND id <> ? AND status = ?", *c.GroupID, c.ID, entities.KnowledgePublished).
+			Where("group_id = ? AND id NOT IN ? AND status = ?", *c.GroupID, family, entities.KnowledgePublished).
 			Limit(maxSimilarCards).Find(&similar).Error; err != nil {
 			return d, err
 		}
 		for _, s := range similar {
 			d.Similar = append(d.Similar, knowledgeListItem(s))
-		}
-	}
-	if c.IngredientID != nil {
-		if err := tx.Model(&entities.Recipe{}).Select("id, name").
-			Where("status = ?", entities.StatusPublished).
-			Where("EXISTS (SELECT 1 FROM recipe_ingredients ri WHERE ri.recipe_id = recipes.id AND ri.ingredient_id = ?)", *c.IngredientID).
-			Order("lower(name), id").Scan(&d.Recipes).Error; err != nil {
-			return d, err
 		}
 	}
 	if owner {
@@ -232,37 +239,59 @@ func KnowledgeCardRef(c *entities.KnowledgeCard) *dtos.KnowledgeCardRefDto {
 	return &dtos.KnowledgeCardRefDto{Slug: c.Slug, Name: c.Name, Summary: c.Summary}
 }
 
-// FillKnowledgeCards sets `card` on rows and substitutes with one query for the whole recipe.
-func FillKnowledgeCards(tx *gorm.DB, rows []dtos.RecipeIngredientDto) error {
-	ids := []uint{}
-	for _, r := range rows {
-		ids = append(ids, r.IngredientID)
-		for _, s := range r.Substitutes {
-			ids = append(ids, s.IngredientID)
-		}
-	}
-	if len(ids) == 0 {
-		return nil
+// publishedCardRefs: ingredient id → its published card.
+func publishedCardRefs(tx *gorm.DB, ingredientIDs []uint) (map[uint]*dtos.KnowledgeCardRefDto, error) {
+	refs := map[uint]*dtos.KnowledgeCardRefDto{}
+	if len(ingredientIDs) == 0 {
+		return refs, nil
 	}
 	var cards []entities.KnowledgeCard
 	if err := tx.Select("slug, name, summary, status, ingredient_id").
-		Where("ingredient_id IN ? AND status = ?", uniqueUints(ids), entities.KnowledgePublished).
+		Where("ingredient_id IN ? AND status = ?", uniqueUints(ingredientIDs), entities.KnowledgePublished).
 		Find(&cards).Error; err != nil {
-		return err
+		return nil, err
 	}
-	setKnowledgeCards(rows, cards)
-	return nil
-}
-
-func setKnowledgeCards(rows []dtos.RecipeIngredientDto, cards []entities.KnowledgeCard) {
-	refs := map[uint]*dtos.KnowledgeCardRefDto{}
 	for i := range cards {
 		refs[*cards[i].IngredientID] = KnowledgeCardRef(&cards[i])
 	}
+	return refs, nil
+}
+
+// FillKnowledgeCards sets `card` on rows and substitutes, and `about` from it, with one query for the whole recipe.
+func FillKnowledgeCards(tx *gorm.DB, rows []dtos.RecipeIngredientDto, ix *NutritionIndex) error {
+	ids := []uint{}
+	for _, r := range rows {
+		ids = append(ids, r.IngredientID, ix.root(r.IngredientID))
+		for _, s := range r.Substitutes {
+			ids = append(ids, s.IngredientID, ix.root(s.IngredientID))
+		}
+	}
+	refs, err := publishedCardRefs(tx, ids)
+	if err != nil {
+		return err
+	}
+	setKnowledgeCards(rows, refs, ix)
+	return nil
+}
+
+func setKnowledgeCards(rows []dtos.RecipeIngredientDto, refs map[uint]*dtos.KnowledgeCardRefDto, ix *NutritionIndex) {
+	fill := func(id uint, card **dtos.KnowledgeCardRefDto, about **string) {
+		ref := refs[id]
+		if ref == nil {
+			return
+		}
+		c := *ref
+		if root := ix.root(id); root != id && refs[root] != nil {
+			c.Overview = &dtos.KnowledgeCardLinkDto{Slug: refs[root].Slug, Name: refs[root].Name}
+		}
+		*card, *about = &c, &c.Summary
+	}
 	for i := range rows {
-		rows[i].Card = refs[rows[i].IngredientID]
-		for j := range rows[i].Substitutes {
-			rows[i].Substitutes[j].Card = refs[rows[i].Substitutes[j].IngredientID]
+		r := &rows[i]
+		fill(r.IngredientID, &r.Card, &r.About)
+		for j := range r.Substitutes {
+			s := &r.Substitutes[j]
+			fill(s.IngredientID, &s.Card, &s.About)
 		}
 	}
 }
@@ -815,12 +844,17 @@ func DeleteKnowledgeGroup(conn *gorm.DB, id, moveTo uint, ungroup bool) (int64, 
 }
 
 // KnowledgeFactNames: fact names used in the topic, the most common first (form suggestions; drafts count too).
-func KnowledgeFactNames(tx *gorm.DB, topicID uint) ([]dtos.KnowledgeFactNameDto, error) {
+// With an ingredient, names from its siblings' cards come before the rest: that's what the overview compares.
+func KnowledgeFactNames(tx *gorm.DB, topicID, ingredientID uint) ([]dtos.KnowledgeFactNameDto, error) {
 	out := []dtos.KnowledgeFactNameDto{}
 	err := tx.Table("knowledge_card_facts f").
 		Select("min(f.name) AS name, count(DISTINCT f.card_id) AS cards").
 		Joins("JOIN knowledge_cards c ON c.id = f.card_id").
-		Where("c.topic_id = ?", topicID).
-		Group("lower(f.name)").Order("cards DESC, name").Scan(&out).Error
+		Joins("LEFT JOIN ingredients i ON i.id = c.ingredient_id").
+		Joins("LEFT JOIN ingredients me ON me.id = ?", ingredientID).
+		Where("c.topic_id = ? OR (i.parent_id = me.parent_id AND i.id <> me.id)", topicID).
+		Group("lower(f.name)").
+		Order("COALESCE(bool_or(i.parent_id = me.parent_id AND i.id <> me.id), false) DESC, cards DESC, name").
+		Scan(&out).Error
 	return out, err
 }

@@ -57,6 +57,9 @@ export function knowledgeSections(cards: IKnowledgeListItem[], query: string): I
 /** "długie" → "Długie": groups are stored in lower case, as they read mid-sentence. */
 export const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/** "typ C" never breaks between the word and the letter. */
+export const keepType = (s: string) => s.replace(/\(typ /g, '(typ\u00a0');
+
 /** The address made from a name, for the form preview; the API does the same (services.Slugify). */
 export const slugify = (s: string) =>
     normalize(s)

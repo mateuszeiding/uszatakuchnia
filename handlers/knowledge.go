@@ -15,7 +15,9 @@ import (
 // ─── Knowledge base (/wiedza; admin → Wiedza) ─────────────────
 //
 //	GET    /api/knowledge                          published cards; ?admin=true (owner) adds drafts and links
-//	GET    /api/knowledge/{slug}                   card + similar + recipes; a draft is 404 for readers
+//	GET    /api/knowledge/{slug}                   card + tree + similar + recipes; a draft is 404 for readers;
+//	                                               ?recipe=<id>&ingredient=<id>: opened from that recipe's row
+//	GET    /api/knowledge/varieties                sub-ingredients without a card, below a published one
 //	GET    /api/knowledge/cards/{id}               the same by id, owner (form)
 //	POST   /api/knowledge/cards                    no status = draft
 //	PUT    /api/knowledge/cards/{id}               a missing field = unchanged, null = cleared
@@ -23,7 +25,7 @@ import (
 //	GET    /api/knowledge/topics                   owner: topics, groups, card counts
 //	POST   /api/knowledge/topics                   {name, slug?, sort?}; PUT /{id} the same
 //	DELETE /api/knowledge/topics/{id}              409 while it has cards
-//	GET    /api/knowledge/topics/{id}/fact-names   owner: form suggestions
+//	GET    /api/knowledge/topics/{id}/fact-names   owner: form suggestions; ?ingredient=<id>: siblings' names first
 //	POST   /api/knowledge/groups                   {topicId, name, sort?}; PUT /{id} {name?, sort?}
 //	DELETE /api/knowledge/groups/{id}?moveTo=<id>  or ?ungroup=true: the cards stay without a group
 
@@ -62,15 +64,22 @@ func KnowledgeList(w http.ResponseWriter, r *http.Request) {
 }
 
 func KnowledgeGet(w http.ResponseWriter, r *http.Request) {
-	card, err := services.GetKnowledgeCard(db.DB(), 0, r.PathValue("slug"), resp.IsOwner(r))
+	card, err := services.GetKnowledgeCard(db.DB(), 0, r.PathValue("slug"), resp.IsOwner(r),
+		services.KnowledgeOrigin{RecipeID: queryID(r, "recipe"), IngredientID: queryID(r, "ingredient")})
 	knowledgeResult(w, http.StatusOK, card, nil, err)
+}
+
+// KnowledgeVarieties is public: ingredient names below published cards, for the search on the knowledge page.
+func KnowledgeVarieties(w http.ResponseWriter, r *http.Request) {
+	list, err := services.ListKnowledgeVarieties(db.DB())
+	knowledgeResult(w, http.StatusOK, list, nil, err)
 }
 
 func KnowledgeCardByID(w http.ResponseWriter, r *http.Request) {
 	if !resp.RequireOwner(w, r) {
 		return
 	}
-	card, err := services.GetKnowledgeCard(db.DB(), pathID(r), "", true)
+	card, err := services.GetKnowledgeCard(db.DB(), pathID(r), "", true, services.KnowledgeOrigin{})
 	knowledgeResult(w, http.StatusOK, card, nil, err)
 }
 
@@ -90,7 +99,7 @@ func saveKnowledgeCard(w http.ResponseWriter, r *http.Request, id uint) {
 		knowledgeResult(w, 0, nil, fields, err)
 		return
 	}
-	card, err := services.GetKnowledgeCard(conn, saved, "", true)
+	card, err := services.GetKnowledgeCard(conn, saved, "", true, services.KnowledgeOrigin{})
 	knowledgeResult(w, createdOr200(id), card, nil, err)
 }
 
@@ -140,7 +149,7 @@ func KnowledgeFactNames(w http.ResponseWriter, r *http.Request) {
 	if !resp.RequireOwner(w, r) {
 		return
 	}
-	list, err := services.KnowledgeFactNames(db.DB(), pathID(r))
+	list, err := services.KnowledgeFactNames(db.DB(), pathID(r), queryID(r, "ingredient"))
 	knowledgeResult(w, http.StatusOK, list, nil, err)
 }
 

@@ -7,8 +7,10 @@ import type { IKnowledgeCardRef } from '@/data/dtos/knowledge/KnowledgeDto';
 import type {
     IRecipeSubstitute,
     RecipeIngredientDto,
+    SubRating,
 } from '@/data/dtos/recipe/RecipeIngredientDto';
 import type { IUnit } from '@/data/dtos/taxonomy/DictionariesDto';
+import { capitalize } from '@/shared/utils/knowledge';
 import {
     type IRecipeNutrition,
     isUnreliable,
@@ -42,12 +44,48 @@ export function activeSubs(
     return out;
 }
 
-const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+export const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 /** Option name: the main ingredient, a substitute or a mix "Wołowina + wieprzowina mielona". */
 export function optionName(ing: RecipeIngredientDto, sub: IRecipeSubstitute | null): string {
     if (!sub) return ing.ingredientName;
     return sub.mix ? `${ing.ingredientName} + ${lowerFirst(sub.name)}` : sub.name;
+}
+
+// ─── Rating and description of an option ───────────────────────────────────────
+
+/** In the order the chooser lists them. */
+export const SUB_RATINGS: { value: SubRating; label: string; hint: string }[] = [
+    { value: 'good', label: 'dobry', hint: 'przepis wyjdzie jak trzeba' },
+    {
+        value: 'medium',
+        label: 'średni',
+        hint: 'zadziała, ale wyjdzie trochę gorzej albo inaczej',
+    },
+    { value: 'fallback', label: 'awaryjny', hint: 'tylko gdy nie masz nic innego' },
+];
+
+/** "dobry" / "średni" / "awaryjny"; null = not rated. */
+export const ratingLabel = (r: SubRating | null): string | null =>
+    SUB_RATINGS.find((x) => x.value === r)?.label ?? null;
+
+/** 0 good, 1 medium, 2 fallback, 3 not rated. */
+export function ratingRank(r: SubRating | null): number {
+    const i = SUB_RATINGS.findIndex((x) => x.value === r);
+    return i < 0 ? SUB_RATINGS.length : i;
+}
+
+/** Best first, not rated last; the author's order inside a rating. */
+export const byRating = <T extends { rating: SubRating | null }>(subs: T[]): T[] =>
+    [...subs].sort((a, b) => ratingRank(a.rating) - ratingRank(b.rating));
+
+/** What the option is and what it's for; half and half describes the substitute. '' = nothing to say. */
+export function optionAbout(ing: RecipeIngredientDto, sub: IRecipeSubstitute | null): string {
+    if (!sub) return ing.about ?? '';
+    if (!sub.mix) return sub.about ?? '';
+    return sub.about
+        ? `Po połowie. ${capitalize(sub.name)}: ${lowerFirst(sub.about)}`
+        : 'Po połowie.';
 }
 
 /** The option's name in pieces, each with its ingredient's knowledge card: joined with " + " they give optionName. */

@@ -1,6 +1,7 @@
 import { ImageDto } from './ImageDto';
 import type { IType } from './IType';
 
+import type { IKnowledgeCardRef } from '@/data/dtos/knowledge/KnowledgeDto';
 import { IngredientType } from '@/shared/enums/IngredientType';
 import type { Macros } from '@/shared/utils/nutrition';
 import type { IPiece, IPieceSize } from '@/shared/utils/pieces';
@@ -18,6 +19,10 @@ export class IngredientDto {
     id: number = 0;
     name: string = '';
     parentId: number | null = null;
+    /** Own short description: what sets it apart and what it's for. With a published card readers see its summary. */
+    summary: string | null = null;
+    /** Published knowledge card. */
+    card: IKnowledgeCardRef | null = null;
 
     type: IType<IngredientType> = {
         name: '',

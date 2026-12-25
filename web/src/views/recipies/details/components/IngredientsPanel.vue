@@ -290,6 +290,7 @@ onBeforeUnmount(() => ro?.disconnect());
                             :sub="chosenSub(ing, subs)"
                             :allergen-label="allergenLabel"
                             :recipe-allergens="recipe?.allergens"
+                            :recipe-id="recipe?.id"
                             @toggle="emit('toggle', ing.sortOrder)"
                             @sub="emit('sub', ing.sortOrder, $event)"
                         />

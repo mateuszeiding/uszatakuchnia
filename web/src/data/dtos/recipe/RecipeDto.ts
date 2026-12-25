@@ -1,4 +1,4 @@
-import { RecipeIngredientDto } from './RecipeIngredientDto';
+import { RecipeIngredientDto, type SubRating } from './RecipeIngredientDto';
 import { RecipeStepDto } from './RecipeStepDto';
 
 import { API } from '@/data/api/API';
@@ -173,6 +173,8 @@ export interface IUpsertRecipeRequest {
             mix: boolean;
             quantity: string | null;
             unitId: number | null;
+            /** null = not rated; a missing field would leave the saved one. */
+            rating: SubRating | null;
         }[];
     }[];
     equipment: {

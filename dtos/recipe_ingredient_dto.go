@@ -19,6 +19,11 @@ type RecipeIngredientDto struct {
 	// How much of the row we eat, in % (100 all, 0 strained, 1–99 a part); substitutes inherit it.
 	EatenPct int `json:"eatenPct"`
 
+	// The ingredient sits under another one in the tree.
+	HasParent bool `json:"hasParent"`
+	// What it is and what it's for: the published card's summary, else the ingredient's own; nil = none.
+	About *string `json:"about"`
+
 	Allergens []string `json:"allergens"`
 
 	// Store aisle (shopping list).
@@ -48,6 +53,11 @@ type RecipeSubstituteDto struct {
 	IngredientID uint   `json:"ingredientId"`
 	Name         string `json:"name"`
 	Mix          bool   `json:"mix"` // "half and half" with the main ingredient
+	// "good" | "medium" | "fallback"; nil = not rated.
+	Rating *string `json:"rating"`
+	// As in the row, for the substitute.
+	HasParent bool    `json:"hasParent"`
+	About     *string `json:"about"`
 	// Own amount for the whole recipe (full, also with mix), as in the row: quantity text, unit id and name.
 	// All nil = the row's quantity and unit.
 	Quantity       *string              `json:"quantity"`

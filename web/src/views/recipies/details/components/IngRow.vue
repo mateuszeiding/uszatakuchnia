@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, nextTick, ref } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 
 import { publicLink } from '../recipeView';
 
@@ -11,6 +11,7 @@ import SwapIcon from '@/components/SwapIcon.vue';
 import TermMark from '@/components/TermMark.vue';
 import type { ISubChoice } from '@/composables/useCookingProgress';
 import { useNarrow } from '@/composables/useNarrow';
+import { closeTerm, openTerm } from '@/composables/useTermExplain';
 import type { IKnowledgeCardRef } from '@/data/dtos/knowledge/KnowledgeDto';
 import type {
     IRecipeSubstitute,
@@ -18,8 +19,10 @@ import type {
 } from '@/data/dtos/recipe/RecipeIngredientDto';
 import type { IUnit } from '@/data/dtos/taxonomy/DictionariesDto';
 import { eatenTag } from '@/shared/utils/eaten';
+import { recipeQuery } from '@/shared/utils/knowledgeTree';
 import {
     hasOwnAmount,
+    lowerFirst,
     nameParts,
     optionName,
     partAmount,
@@ -43,6 +46,8 @@ const props = defineProps<{
     /** Recipe allergens (for "zawiera: …" in the substitute chooser). */
     recipeAllergens?: string[];
     roomy?: boolean;
+    /** The card opened from the row says what to buy for this recipe. */
+    recipeId?: number;
 }>();
 const emit = defineEmits<{ toggle: []; sub: [choice: ISubChoice | null] }>();
 
@@ -73,7 +78,19 @@ const firstPieces = computed(() =>
     parts.value.length === 2 && !twoLines.value ? null : parts.value[0]!.pieces
 );
 // names with a knowledge card open its explanation (like a term in a step)
-const term = (c: IKnowledgeCardRef) => ({ id: 0, name: c.name, explanation: c.summary, card: c });
+// ("Więcej" goes to the general ingredient's card when there is one; from a specific kind it carries the recipe along)
+const term = (c: IKnowledgeCardRef) => ({
+    id: 0,
+    name: c.name,
+    explanation: c.summary,
+    card: {
+        ...(c.overview ?? { slug: c.slug, name: c.name }),
+        query:
+            props.recipeId && props.ing.hasParent
+                ? recipeQuery(props.recipeId, props.ing.ingredientId)
+                : undefined,
+    },
+});
 /** The name on the first line, in pieces that have their own card or none. */
 const names = computed(() => {
     const all = nameParts(props.ing, swapped.value);
@@ -85,9 +102,11 @@ const fmt = (a: { qty: string; unit: string }) => [a.qty, a.unit].filter(Boolean
 
 // "zamiast: …": the last word stays on one line with " · {amount}", so a narrow row never starts with "·"
 const mainWords = computed(() => {
-    const words = props.ing.ingredientName.toLowerCase().split(' ');
+    const words = lowerFirst(props.ing.ingredientName).split(' ');
     return { head: words.slice(0, -1).join(' '), last: words[words.length - 1] ?? '' };
 });
+/** A fallback says so in the second line; the other ratings only in the chooser. */
+const fallback = computed(() => (swapped.value?.rating === 'fallback' ? 'awaryjnie ' : ''));
 // "(odcedzany)" / "(wchłania się ok. 15%)"; a substitute inherits the row's setting
 const eaten = computed(() => eatenTag(props.ing.eatenPct));
 
@@ -104,13 +123,13 @@ const label = computed(() => {
         eaten.value,
     ];
     const rest = twoLines.value
-        ? [fmt(p[1]!.amount), hint(p[1]!), p[1]!.name, 'pół na pół']
+        ? [fmt(p[1]!.amount), hint(p[1]!), p[1]!.name, `${fallback.value}pół na pół`]
         : !swapped.value
           ? []
           : swapped.value.mix
-            ? ['pół na pół']
+            ? [`${fallback.value}pół na pół`]
             : [
-                  `zamiast: ${props.ing.ingredientName.toLowerCase()}`,
+                  `${fallback.value}zamiast: ${lowerFirst(props.ing.ingredientName)}`,
                   own.value && `· ${fmt(mainAmount.value)}`,
               ];
     return [...first, ...rest].filter(Boolean).join(' ');
@@ -128,6 +147,15 @@ const swapLabel = computed(
 );
 
 const onClick = () => emit('toggle');
+
+// one thing open at a time: the explanation of the name or the chooser
+function openChooser() {
+    closeTerm();
+    open.value = true;
+}
+watch(openTerm, (t) => {
+    if (t) open.value = false;
+});
 
 async function close() {
     open.value = false;
@@ -230,16 +258,18 @@ async function close() {
                     v-if="swapped && !twoLines"
                     class="ing-item__instead"
                 >
-                    <template v-if="swapped.mix">pół na pół</template>
+                    <template v-if="swapped.mix">{{ fallback }}pół na pół</template>
                     <template v-else>
                         <template v-if="own">
-                            zamiast: {{ mainWords.head }}
+                            {{ fallback }}zamiast: {{ mainWords.head }}
                             <span class="ing-item__nowrap">
                                 {{ mainWords.last }}
                                 <span class="ing-item__was">· {{ fmt(mainAmount) }}</span>
                             </span>
                         </template>
-                        <template v-else>zamiast: {{ ing.ingredientName.toLowerCase() }}</template>
+                        <template v-else>
+                            {{ fallback }}zamiast: {{ lowerFirst(ing.ingredientName) }}
+                        </template>
                     </template>
                 </span>
             </span>
@@ -271,7 +301,7 @@ async function close() {
                 </span>
                 <span aria-hidden="true" />
                 <span aria-hidden="true" />
-                <span class="ing-item__mix">pół na pół</span>
+                <span class="ing-item__mix">{{ fallback }}pół na pół</span>
             </template>
         </component>
         <span
@@ -288,7 +318,7 @@ async function close() {
                 :aria-expanded="open"
                 :aria-label="swapLabel"
                 :title="`Zamienniki: ${ing.substitutes.length}`"
-                @click="open ? close() : (open = true)"
+                @click="open ? close() : openChooser()"
             >
                 <span class="ing-icon__sq">
                     <SwapIcon />
