@@ -74,7 +74,8 @@ Małe, orientacyjne statystyki potrawy, trochę jak w grze: ostrość, słonoś�
 - Mają zajmować mało miejsca. To informacja przy okazji, nie główna treść strony.
 - Bez połówek i bez liczb udających dokładność.
 - Liczenie: moc składnika × gramy, suma dla całego dania, podzielona przez jego wagę, przeliczona na skalę 0–10. Ostrość skalą logarytmiczną, bo różnice są kilkunastokrotne.
-- Tłuszcz, słodycz i umami odpadają (wynik próby).
+- Cech może być więcej niż cztery (właściciel, po obejrzeniu designu). Słodycz, umami i tłustość wyszły w próbie niepewnie, więc o ich zmianie piszemy tylko przy wyraźnej różnicy, z osobnym progiem dla każdej cechy.
+- Blok stoi poza listą składników: tam są dokładne ilości, a to dodatek orientacyjny, który można zignorować.
 
 Na później, osobno:
 
