@@ -1,0 +1,713 @@
+[
+  {
+    "name": "Kiełbasa",
+    "parent": null,
+    "typeCode": "MEAT",
+    "allergens": [],
+    "summary": "Mielone mięso w osłonce. Podsuszana jest twarda i intensywna, parzona soczysta, a surową trzeba ugotować albo usmażyć.",
+    "nutrition": {},
+    "conversions": []
+  },
+  {
+    "name": "Kiełbasa podsuszana",
+    "parent": "Kiełbasa",
+    "typeCode": "MEAT",
+    "allergens": [],
+    "summary": "Zwarta, z mocnym smakiem, zwykle wędzona. Dobrze się przysmaża i oddaje tłuszcz do dania.",
+    "nutrition": {},
+    "conversions": []
+  },
+  {
+    "name": "Kiełbasa parzona",
+    "parent": "Kiełbasa",
+    "typeCode": "MEAT",
+    "allergens": [],
+    "summary": "Gotowa do jedzenia, miękka i soczysta. Łagodniejsza od podsuszanej, dobra na ciepło i z patelni.",
+    "nutrition": {},
+    "conversions": []
+  },
+  {
+    "name": "Kiełbasa surowa",
+    "parent": "Kiełbasa",
+    "typeCode": "MEAT",
+    "allergens": [],
+    "summary": "Nie nadaje się do jedzenia bez obróbki. Trzeba ją ugotować, upiec albo usmażyć.",
+    "nutrition": {},
+    "conversions": []
+  },
+  {
+    "name": "Kiełbasa myśliwska",
+    "parent": "Kiełbasa podsuszana",
+    "typeCode": "MEAT",
+    "allergens": [],
+    "summary": "Mocno wędzona i sucha, z wyraźnym aromatem dymu. Alergeny zależą od producenta, sprawdź etykietę.",
+    "nutrition": {
+      "kcal": {
+        "min": 310,
+        "max": 450
+      },
+      "protein": {
+        "min": 22,
+        "max": 30
+      },
+      "fat": {
+        "min": 25,
+        "max": 38
+      },
+      "carbs": {
+        "min": 0,
+        "max": 2
+      },
+      "fiber": {
+        "min": 0,
+        "max": null
+      }
+    },
+    "conversions": []
+  },
+  {
+    "name": "Kabanosy",
+    "parent": "Kiełbasa podsuszana",
+    "typeCode": "MEAT",
+    "allergens": [],
+    "summary": "Cienkie, suche i wędzone, często z kminkiem. Szybko się przysmażają. Alergeny zależą od producenta, sprawdź etykietę.",
+    "nutrition": {
+      "kcal": {
+        "min": 380,
+        "max": 520
+      },
+      "protein": {
+        "min": 22,
+        "max": 30
+      },
+      "fat": {
+        "min": 30,
+        "max": 45
+      },
+      "carbs": {
+        "min": 0,
+        "max": 3
+      },
+      "fiber": {
+        "min": 0,
+        "max": null
+      }
+    },
+    "conversions": []
+  },
+  {
+    "name": "Chorizo",
+    "parent": "Kiełbasa podsuszana",
+    "typeCode": "MEAT",
+    "allergens": [],
+    "summary": "Hiszpańska, z wędzoną papryką, łagodna albo ostra. Smażona barwi tłuszcz na czerwono. Alergeny zależą od producenta, sprawdź etykietę.",
+    "nutrition": {
+      "kcal": {
+        "min": 380,
+        "max": 490
+      },
+      "protein": {
+        "min": 20,
+        "max": 28
+      },
+      "fat": {
+        "min": 30,
+        "max": 42
+      },
+      "carbs": {
+        "min": 1,
+        "max": 4
+      },
+      "fiber": {
+        "min": 0,
+        "max": null
+      }
+    },
+    "conversions": []
+  },
+  {
+    "name": "Kiełbasa podsuszana z gęsiną",
+    "parent": "Kiełbasa podsuszana",
+    "typeCode": "MEAT",
+    "allergens": [],
+    "summary": "Podsuszana kiełbasa z dodatkiem mięsa z gęsi. Alergeny zależą od producenta, sprawdź etykietę.",
+    "nutrition": {
+      "kcal": {
+        "min": 350,
+        "max": 480
+      },
+      "protein": {
+        "min": 20,
+        "max": 28
+      },
+      "fat": {
+        "min": 28,
+        "max": 40
+      },
+      "carbs": {
+        "min": 0,
+        "max": 3
+      },
+      "fiber": {
+        "min": 0,
+        "max": null
+      }
+    },
+    "conversions": []
+  },
+  {
+    "name": "Kiełbasa śląska",
+    "parent": "Kiełbasa parzona",
+    "typeCode": "MEAT",
+    "allergens": [],
+    "summary": "Gruba, lekko wędzona i soczysta. Najczęściej z grilla, patelni albo do jednogarnkowych dań. Alergeny zależą od producenta, sprawdź etykietę.",
+    "nutrition": {
+      "kcal": {
+        "min": 210,
+        "max": 300
+      },
+      "protein": {
+        "min": 11,
+        "max": 17
+      },
+      "fat": {
+        "min": 17,
+        "max": 27
+      },
+      "carbs": {
+        "min": 0,
+        "max": 3
+      },
+      "fiber": {
+        "min": 0,
+        "max": null
+      }
+    },
+    "conversions": []
+  },
+  {
+    "name": "Kiełbasa biała surowa",
+    "parent": "Kiełbasa surowa",
+    "typeCode": "MEAT",
+    "allergens": [],
+    "summary": "Niewędzona, z czosnkiem i majerankiem. Do żurku, pieczenia i na patelnię. Alergeny zależą od producenta, sprawdź etykietę.",
+    "nutrition": {
+      "kcal": {
+        "min": 220,
+        "max": 310
+      },
+      "protein": {
+        "min": 13,
+        "max": 18
+      },
+      "fat": {
+        "min": 17,
+        "max": 27
+      },
+      "carbs": {
+        "min": 0,
+        "max": 2
+      },
+      "fiber": {
+        "min": 0,
+        "max": null
+      }
+    },
+    "conversions": []
+  },
+  {
+    "name": "Ser twardy",
+    "parent": null,
+    "typeCode": "DAIRY",
+    "allergens": [
+      "milk"
+    ],
+    "summary": "Długo dojrzewający, słony ser do tarcia. Pasuje na makaron, do sosów i zapiekanek.",
+    "nutrition": {},
+    "conversions": [
+      {
+        "unit": "łyżka",
+        "gramsMin": 5,
+        "gramsMax": 7
+      }
+    ]
+  },
+  {
+    "name": "Ocet",
+    "parent": null,
+    "typeCode": "OTHER",
+    "allergens": [],
+    "summary": "Daje potrawie kwas. Rodzaje różnią się mocą i smakiem, więc nie zamieniaj ich łyżka za łyżkę.",
+    "nutrition": {},
+    "conversions": [
+      {
+        "unit": "ml",
+        "gramsMin": 1.01,
+        "gramsMax": null
+      },
+      {
+        "unit": "łyżka",
+        "gramsMin": 15,
+        "gramsMax": null
+      },
+      {
+        "unit": "łyżeczka",
+        "gramsMin": 5,
+        "gramsMax": null
+      }
+    ]
+  },
+  {
+    "name": "Ocet winny",
+    "parent": "Ocet",
+    "typeCode": "OTHER",
+    "allergens": [
+      "sulphites"
+    ],
+    "summary": "Z wina białego albo czerwonego, zwykle 6% kwasu. Do sosów i sałatek.",
+    "nutrition": {
+      "kcal": {
+        "min": 18,
+        "max": 25
+      },
+      "protein": {
+        "min": 0,
+        "max": null
+      },
+      "fat": {
+        "min": 0,
+        "max": null
+      },
+      "carbs": {
+        "min": 0,
+        "max": 1
+      },
+      "fiber": {
+        "min": 0,
+        "max": null
+      }
+    },
+    "conversions": [
+      {
+        "unit": "ml",
+        "gramsMin": 1.01,
+        "gramsMax": null
+      },
+      {
+        "unit": "łyżka",
+        "gramsMin": 15,
+        "gramsMax": null
+      },
+      {
+        "unit": "łyżeczka",
+        "gramsMin": 5,
+        "gramsMax": null
+      }
+    ]
+  },
+  {
+    "name": "Ocet spirytusowy",
+    "parent": "Ocet",
+    "typeCode": "OTHER",
+    "allergens": [],
+    "summary": "Mocny, zwykle 10% kwasu, bez własnego smaku. Do marynat i przetworów, w daniach używaj go mało.",
+    "nutrition": {
+      "kcal": {
+        "min": 18,
+        "max": 30
+      },
+      "protein": {
+        "min": 0,
+        "max": null
+      },
+      "fat": {
+        "min": 0,
+        "max": null
+      },
+      "carbs": {
+        "min": 0,
+        "max": 1
+      },
+      "fiber": {
+        "min": 0,
+        "max": null
+      }
+    },
+    "conversions": [
+      {
+        "unit": "ml",
+        "gramsMin": 1.01,
+        "gramsMax": null
+      },
+      {
+        "unit": "łyżka",
+        "gramsMin": 15,
+        "gramsMax": null
+      },
+      {
+        "unit": "łyżeczka",
+        "gramsMin": 5,
+        "gramsMax": null
+      }
+    ]
+  },
+  {
+    "name": "Pieprz",
+    "parent": null,
+    "typeCode": "SPICE",
+    "allergens": [],
+    "summary": "Ostra przyprawa z ziaren pieprzowca. Czarny jest najbardziej aromatyczny, biały bardziej ziemisty.",
+    "nutrition": {},
+    "conversions": [
+      {
+        "unit": "szczypta",
+        "gramsMin": 0.3,
+        "gramsMax": 0.5
+      }
+    ]
+  },
+  {
+    "name": "Pieprz biały",
+    "parent": "Pieprz",
+    "typeCode": "SPICE",
+    "allergens": [],
+    "summary": "Ziarna bez ciemnej łupiny. Ostry i lekko ziemisty, częsty w kuchni chińskiej i jasnych sosach.",
+    "nutrition": {
+      "kcal": {
+        "min": 296,
+        "max": null
+      },
+      "protein": {
+        "min": 10,
+        "max": null
+      },
+      "fat": {
+        "min": 2.1,
+        "max": null
+      },
+      "carbs": {
+        "min": 69,
+        "max": null
+      },
+      "fiber": {
+        "min": 26,
+        "max": null
+      }
+    },
+    "conversions": [
+      {
+        "unit": "szczypta",
+        "gramsMin": 0.3,
+        "gramsMax": 0.5
+      }
+    ]
+  },
+  {
+    "name": "Pieprz syczuański",
+    "parent": null,
+    "typeCode": "SPICE",
+    "allergens": [],
+    "summary": "To nie pieprz, tylko suszone łupinki owoców żółtodrzewu. Pachnie cytrusami, a język po nim mrowi i lekko drętwieje.",
+    "nutrition": {},
+    "conversions": [
+      {
+        "unit": "szczypta",
+        "gramsMin": 0.2,
+        "gramsMax": 0.4
+      }
+    ]
+  },
+  {
+    "name": "Cebula żółta",
+    "parent": "Cebula",
+    "typeCode": "VEGETABLE",
+    "allergens": [],
+    "summary": "Zwykła cebula ze sklepu. Ostra na surowo, słodka po usmażeniu. Do prawie wszystkiego.",
+    "nutrition": {
+      "kcal": {
+        "min": 38,
+        "max": null
+      },
+      "protein": {
+        "min": 0.8,
+        "max": null
+      },
+      "fat": {
+        "min": 0.1,
+        "max": null
+      },
+      "carbs": {
+        "min": 8.6,
+        "max": null
+      },
+      "fiber": {
+        "min": 1.9,
+        "max": null
+      }
+    },
+    "conversions": []
+  },
+  {
+    "name": "Cebula czerwona",
+    "parent": "Cebula",
+    "typeCode": "VEGETABLE",
+    "allergens": [],
+    "summary": "Łagodniejsza i ładna na surowo: do sałatek, kanapek i burgerów.",
+    "nutrition": {
+      "kcal": {
+        "min": 44,
+        "max": null
+      },
+      "protein": {
+        "min": 0.9,
+        "max": null
+      },
+      "fat": {
+        "min": 0.1,
+        "max": null
+      },
+      "carbs": {
+        "min": 9.9,
+        "max": null
+      },
+      "fiber": {
+        "min": 2.2,
+        "max": null
+      }
+    },
+    "conversions": []
+  },
+  {
+    "name": "Szalotka",
+    "parent": "Cebula",
+    "typeCode": "VEGETABLE",
+    "allergens": [],
+    "summary": "Mała, delikatniejsza i słodsza od zwykłej cebuli. Do sosów i winegretu.",
+    "nutrition": {
+      "kcal": {
+        "min": 72,
+        "max": null
+      },
+      "protein": {
+        "min": 2.5,
+        "max": null
+      },
+      "fat": {
+        "min": 0.1,
+        "max": null
+      },
+      "carbs": {
+        "min": 16.8,
+        "max": null
+      },
+      "fiber": {
+        "min": 3.2,
+        "max": null
+      }
+    },
+    "conversions": [
+      {
+        "unit": "sztuka",
+        "gramsMin": 20,
+        "gramsMax": 50
+      }
+    ]
+  },
+  {
+    "name": "Parmigiano Reggiano",
+    "parent": "Ser twardy",
+    "typeCode": "DAIRY",
+    "allergens": [
+      "milk"
+    ],
+    "summary": "Twardy ser z mleka krowiego, dojrzewa co najmniej rok. Słony i lekko orzechowy, do tarcia na makaron i do sosów.",
+    "nutrition": {
+      "carbs": {
+        "min": 0,
+        "max": 4
+      },
+      "fat": {
+        "min": 26,
+        "max": 29
+      },
+      "fiber": {
+        "min": 0,
+        "max": null
+      },
+      "kcal": {
+        "min": 390,
+        "max": 431
+      },
+      "protein": {
+        "min": 32,
+        "max": 38
+      }
+    },
+    "conversions": [
+      {
+        "unit": "łyżka",
+        "gramsMin": 5,
+        "gramsMax": 7
+      }
+    ]
+  },
+  {
+    "name": "Grana Padano",
+    "parent": "Ser twardy",
+    "typeCode": "DAIRY",
+    "allergens": [
+      "milk",
+      "eggs"
+    ],
+    "summary": "Twardy ser z mleka krowiego, podobny do parmezanu. Dojrzewa krócej (od 9 miesięcy), więc jest łagodniejszy, zwykle też tańszy.",
+    "nutrition": {
+      "carbs": {
+        "min": 0,
+        "max": null
+      },
+      "fat": {
+        "min": 28,
+        "max": 29
+      },
+      "fiber": {
+        "min": 0,
+        "max": null
+      },
+      "kcal": {
+        "min": 384,
+        "max": 398
+      },
+      "protein": {
+        "min": 32,
+        "max": 33
+      }
+    },
+    "conversions": [
+      {
+        "unit": "łyżka",
+        "gramsMin": 5,
+        "gramsMax": 7
+      }
+    ]
+  },
+  {
+    "name": "Pecorino Romano",
+    "parent": "Ser twardy",
+    "typeCode": "DAIRY",
+    "allergens": [
+      "milk"
+    ],
+    "summary": "Twardy ser z mleka owczego. Ostrzejszy i wyraźnie bardziej słony od parmezanu, więc potrawę sól ostrożniej.",
+    "nutrition": {
+      "carbs": {
+        "min": 0,
+        "max": 1
+      },
+      "fat": {
+        "min": 27,
+        "max": 32
+      },
+      "fiber": {
+        "min": 0,
+        "max": null
+      },
+      "kcal": {
+        "min": 387,
+        "max": 392
+      },
+      "protein": {
+        "min": 26,
+        "max": 32
+      }
+    },
+    "conversions": [
+      {
+        "unit": "łyżka",
+        "gramsMin": 5,
+        "gramsMax": 7
+      }
+    ]
+  },
+  {
+    "name": "Ocet ryżowy",
+    "parent": "Ocet",
+    "typeCode": "OTHER",
+    "allergens": [],
+    "summary": "Łagodny i lekko słodkawy, zwykle 4–5% kwasu. Do kuchni azjatyckiej, sosów i sushi.",
+    "nutrition": {
+      "carbs": {
+        "min": 0,
+        "max": 5
+      },
+      "fat": {
+        "min": 0,
+        "max": null
+      },
+      "fiber": {
+        "min": 0,
+        "max": null
+      },
+      "kcal": {
+        "min": 0,
+        "max": 20
+      },
+      "protein": {
+        "min": 0,
+        "max": null
+      }
+    },
+    "conversions": [
+      {
+        "unit": "ml",
+        "gramsMin": 1.01,
+        "gramsMax": null
+      },
+      {
+        "unit": "łyżka",
+        "gramsMin": 15,
+        "gramsMax": null
+      },
+      {
+        "unit": "łyżeczka",
+        "gramsMin": 5,
+        "gramsMax": null
+      }
+    ]
+  },
+  {
+    "name": "Pieprz czarny",
+    "parent": "Pieprz",
+    "typeCode": "SPICE",
+    "allergens": [],
+    "summary": "Najbardziej aromatyczny z pieprzów. Najlepszy świeżo mielony, dodany pod koniec.",
+    "nutrition": {
+      "carbs": {
+        "min": 64,
+        "max": null
+      },
+      "fat": {
+        "min": 3.3,
+        "max": null
+      },
+      "fiber": {
+        "min": 25,
+        "max": null
+      },
+      "kcal": {
+        "min": 251,
+        "max": null
+      },
+      "protein": {
+        "min": 10,
+        "max": null
+      }
+    },
+    "conversions": [
+      {
+        "unit": "szczypta",
+        "gramsMin": 0.3,
+        "gramsMax": 0.5
+      }
+    ]
+  }
+]
