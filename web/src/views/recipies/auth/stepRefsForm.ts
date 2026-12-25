@@ -75,9 +75,12 @@ export function formRefContext(f: IRecipeForm, units: IUnit[]): IRefContext {
     };
 }
 
-/** Rows whose fractions add up to more than the whole, or to the whole while "reszta" still refers to them. */
-export function overusedKeys(f: IRecipeForm): Set<string> {
-    const texts = f.stepGroups.flatMap((g) => g.items.map((s) => s.text));
+/** Rows whose fractions add up to more than the whole, or to the whole while "reszta" still refers to them.
+ *  Steps by default; preparations are counted on their own. */
+export function overusedKeys(
+    f: IRecipeForm,
+    texts = f.stepGroups.flatMap((g) => g.items.map((s) => s.text))
+): Set<string> {
     const refs = texts.flatMap((t) => stepRefs(t));
     const out = new Set<string>();
     for (const r of refs) {

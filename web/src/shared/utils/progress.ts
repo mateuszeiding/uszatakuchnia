@@ -27,11 +27,13 @@ export function resumeIndex(
     return open >= 0 ? open : steps.length - 1;
 }
 
-/** Toast after "Odznacz wszystko": "Odznaczono 3 kroki i 5 składników."; when one count is 0, only the other. */
-export function uncheckedText(steps: number, ings: number): string {
+/** Toast after "Odznacz wszystko": "Odznaczono 3 kroki i 5 składników."; zero counts are left out. */
+export function uncheckedText(steps: number, ings: number, mise = 0): string {
     const parts = [
         steps ? `${steps} ${pluralPL(steps, 'krok', 'kroki', 'kroków')}` : '',
         ings ? `${ings} ${pluralPL(ings, 'składnik', 'składniki', 'składników')}` : '',
+        mise ? `${mise} ${pluralPL(mise, 'przygotowanie', 'przygotowania', 'przygotowań')}` : '',
     ].filter(Boolean);
-    return `Odznaczono ${parts.join(' i ')}.`;
+    const last = parts.pop();
+    return `Odznaczono ${parts.length ? `${parts.join(', ')} i ` : ''}${last}.`;
 }

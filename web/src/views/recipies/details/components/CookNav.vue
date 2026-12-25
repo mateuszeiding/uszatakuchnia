@@ -9,8 +9,10 @@ withDefaults(
         canBack: boolean;
         last: boolean;
         optional?: boolean;
+        /** "Krok 4" on a preparations screen; missing = "Dalej". */
+        nextLabel?: string;
     }>(),
-    { optional: false }
+    { optional: false, nextLabel: 'Dalej' }
 );
 const emit = defineEmits<{ back: []; next: []; skip: [] }>();
 </script>
@@ -63,7 +65,7 @@ const emit = defineEmits<{ back: []; next: []; skip: [] }>();
                 </svg>
             </template>
             <template v-else-if="optional">Zrobione →</template>
-            <template v-else>Dalej →</template>
+            <template v-else>{{ nextLabel }} →</template>
         </button>
     </div>
 </template>

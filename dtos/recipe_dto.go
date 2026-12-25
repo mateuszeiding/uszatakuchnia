@@ -30,6 +30,8 @@ type RecipeDto struct {
 	Equipment   []RecipeEquipmentDto      `json:"equipment"`
 	// Sources ("Na podstawie" / "Inspiracja") in the author's order; [] = none.
 	Sources []RecipeSourceDto `json:"sources"`
+	// "Mise en place" preparations in the author's order; [] = none.
+	Mise []RecipeMiseDto `json:"mise"`
 	// Glossary terms marked in the steps and hints (missing ones skipped: the page shows the bare word).
 	Terms []GlossaryTermDto `json:"terms"`
 	// Ingredient rows of other recipes that link to this one (content of the delete modal).
@@ -89,6 +91,8 @@ type UpsertRecipeRequest struct {
 	Equipment *[]UpsertEquipmentRequest `json:"equipment"`
 	// nil = unchanged (content/ scripts, older clients); [] = no sources. Blank rows are skipped.
 	Sources *[]UpsertSourceRequest `json:"sources"`
+	// nil = unchanged (content/ scripts, older clients); [] = no preparations.
+	Mise *[]UpsertMiseRequest `json:"mise"`
 }
 
 type UpsertStepRequest struct {

@@ -130,6 +130,11 @@ func ValidateRecipe(tx *gorm.DB, req dtos.UpsertRecipeRequest, selfID uint) ([]d
 		return nil, err
 	}
 	validateSources(req, add)
+	mise, err := effectiveMise(tx, req, selfID)
+	if err != nil {
+		return nil, err
+	}
+	validateMise(mise, req, publish, add)
 
 	// Classification: values exist, single-value axes have at most 1 value.
 	perAxis := map[uint]int{}
@@ -287,7 +292,10 @@ func ReplaceRecipeChildren(tx *gorm.DB, recipeID uint, req dtos.UpsertRecipeRequ
 	if err := replaceRecipeEquipment(tx, recipeID, req); err != nil {
 		return err
 	}
-	return replaceRecipeSources(tx, recipeID, req)
+	if err := replaceRecipeSources(tx, recipeID, req); err != nil {
+		return err
+	}
+	return replaceRecipeMise(tx, recipeID, req)
 }
 
 // MaxHintLen is the longest step hint (characters as the reader sees them: a glossary ref counts as its word).

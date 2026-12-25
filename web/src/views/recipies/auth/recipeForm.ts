@@ -1,5 +1,6 @@
 // A draft needs only a name; publishing needs everything (name, ingredient, step, required axes, difficulty, servings, time).
 
+import { type IMiseRow, miseError, misePayload, miseRows } from './miseForm';
 import {
     type IPortionForm,
     newPortion,
@@ -129,6 +130,8 @@ export interface IRecipeForm {
     portionWeight: string;
     ingGroups: IGroup<IIngItem>[];
     stepGroups: IGroup<IStepItem>[];
+    /** "Mise en place": what to prepare and when; blank rows are skipped on save. */
+    mise: IMiseRow[];
     equipment: IEquipItem[];
     /** "Don't mess this up" notes; empty rows are skipped on save. */
     cautions: ICautionRow[];
@@ -183,6 +186,7 @@ export const newForm = (): IRecipeForm => ({
     portionWeight: '',
     ingGroups: [{ id: uid(), label: '', items: [blankIng()] }],
     stepGroups: [{ id: uid(), label: '', items: [blankStep()] }],
+    mise: [],
     equipment: [],
     cautions: [],
     sources: [],
@@ -273,6 +277,10 @@ export function fromRecipe(r: RecipeDto): IRecipeForm {
         portionWeight: r.portionWeightG ? String(r.portionWeightG) : '',
         ingGroups: ingGroups.length ? ingGroups : newForm().ingGroups,
         stepGroups: stepGroups.length ? stepGroups : newForm().stepGroups,
+        mise: miseRows(
+            r.mise,
+            stepGroups.flatMap((g) => g.items.map((s) => s.id))
+        ),
         equipment: r.equipment.map((e) => ({
             id: uid(),
             equipmentId: e.equipmentId,
@@ -329,6 +337,7 @@ export function toRequest(f: IRecipeForm, status: RecipeStatus): IUpsertRecipeRe
                     hints: s.hints.map((h) => h.trim()).filter(Boolean),
                 }))
         ),
+        mise: misePayload(f),
         ingredients: f.ingGroups.flatMap((g) =>
             g.items
                 .filter((i) => i.ingredientId > 0)
@@ -396,6 +405,7 @@ export type FormErrors = Partial<
         | 'name'
         | 'ingredients'
         | 'steps'
+        | 'mise'
         | 'difficulty'
         | 'time'
         | 'servings'
@@ -415,6 +425,8 @@ export interface IValidation {
     rows: Record<number, string>;
     /** Source field errors (`sources[i].name` / `.url` / `.note`); data errors, they block a draft too. */
     sources: Record<string, string>;
+    /** errors.mise blocks a draft too (a text over the API limit). */
+    miseBlocksDraft: boolean;
 }
 
 /** Empty, or a positive number of litres that fits the column (up to 9999,99). */
@@ -509,7 +521,10 @@ export function validate(
     if (brokenAt >= 0)
         errors.steps = `Krok ${brokenAt + 1}: składnik z odwołania został usunięty — wybierz inny albo usuń odwołanie.`;
 
-    return { errors, rows, sources };
+    const mise = miseError(f);
+    if (mise.text) errors.mise = mise.text;
+
+    return { errors, rows, sources, miseBlocksDraft: mise.blocksDraft };
 }
 
 /** Keys of rows that are saved (picked from the database); a ref to anything else is broken. */
@@ -541,6 +556,7 @@ export const ERROR_ORDER: [keyof FormErrors | string, string][] = [
     ['ingredients', 'f-ingredients'],
     ['equipment', 'f-equipment'],
     ['steps', 'f-steps'],
+    ['mise', 'f-mise'],
     ['sources', 'f-sources'],
     ['taxonomy.dish', 'f-taxonomy-dish'],
     ['difficulty', 'f-difficulty'],

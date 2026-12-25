@@ -43,6 +43,8 @@ const props = defineProps<{
     currentId: number | null;
     /** Step texts in editor order (refs to rows, for the notice after removing a row). */
     stepTexts: string[];
+    /** "Mise en place" texts, for the same notice. */
+    miseTexts: string[];
 }>();
 const emit = defineEmits<{ 'add-new': [name: string, item: IIngItem] }>();
 
@@ -99,14 +101,16 @@ const removed = ref<IRemoved | null>(null);
 /** Steps (editor numbering) that refer to a row, from the current steps (they may move or lose the ref). */
 const stepsUsing = (key: string) =>
     props.stepTexts.flatMap((t, i) => (stepRefs(t).some((r) => r.key === key) ? [i + 1] : []));
-/** The notice lasts while some step still refers to the removed row. */
+/** The notice lasts while some step or preparation still refers to the removed row. */
 const removedSteps = computed(() => (removed.value ? stepsUsing(removed.value.item.key) : []));
+const inMise = (key: string) => props.miseTexts.some((t) => stepRefs(t).some((r) => r.key === key));
+const removedInMise = computed(() => !!removed.value && inMise(removed.value.item.key));
 
 function removeItem(g: IGroup<IIngItem>, it: IIngItem) {
     const index = g.items.indexOf(it);
     g.items.splice(index, 1);
     removed.value =
-        it.ingredientId && stepsUsing(it.key).length
+        it.ingredientId && (stepsUsing(it.key).length || inMise(it.key))
             ? { item: it, groupId: g.id, group: g.label.trim() || null, index }
             : null;
 }
@@ -505,12 +509,13 @@ function strainGroup(g: IGroup<IIngItem>, it: IIngItem) {
                 </div>
             </div>
             <RemovedIngNotice
-                v-if="removed?.groupId === g.id && removedSteps.length"
+                v-if="removed?.groupId === g.id && (removedSteps.length || removedInMise)"
                 :name="removed.item.name"
                 :group="removed.group"
                 :qty="removed.item.qty"
                 :unit="unitOf(removed.item)?.name ?? ''"
                 :steps="removedSteps"
+                :mise="removedInMise"
                 @undo="undoRemove"
             />
             <template #footer>

@@ -12,6 +12,8 @@ export interface ICookingProgress {
     ing: number[];
     /** Done steps (stepNo). */
     steps: number[];
+    /** Ticked preparations ("Mise en place"), by item key: editing the recipe doesn't move them. */
+    mise: string[];
     servings: number;
     /** Pieces in a size or the reader's form; missing = as in the recipe. portion.ts resolveSize drops stale ones. */
     size?: SizeChoice | null;
@@ -23,6 +25,7 @@ export interface ICookingProgress {
 export interface ICheckSnapshot {
     ing: number[];
     steps: number[];
+    mise: string[];
 }
 
 // Cooking progress stored locally, per recipe (key uk:progress:<id>).
@@ -32,6 +35,7 @@ export function useCookingProgress(recipeId: number, defaultServings: number) {
     const blank = (): ICookingProgress => ({
         ing: [],
         steps: [],
+        mise: [],
         servings: defaultServings,
         subs: {},
     });
@@ -42,6 +46,7 @@ export function useCookingProgress(recipeId: number, defaultServings: number) {
             if (!raw) return blank();
             const p = { ...blank(), ...(JSON.parse(raw) as Partial<ICookingProgress>) };
             if (!p.subs || typeof p.subs !== 'object') p.subs = {};
+            if (!Array.isArray(p.mise)) p.mise = [];
             return p;
         } catch {
             return blank();
@@ -74,6 +79,16 @@ export function useCookingProgress(recipeId: number, defaultServings: number) {
         progress.value.steps = [...s];
     };
 
+    const toggleMise = (key: string) => {
+        const list = progress.value.mise;
+        progress.value.mise = list.includes(key) ? list.filter((x) => x !== key) : [...list, key];
+    };
+    /** Drops ticks of removed items, so "Odznacz wszystko" doesn't count what the reader can't see. */
+    const keepMise = (keys: string[]) => {
+        const kept = progress.value.mise.filter((k) => keys.includes(k));
+        if (kept.length !== progress.value.mise.length) progress.value.mise = kept;
+    };
+
     const setServings = (n: number) => (progress.value.servings = Math.min(20, Math.max(1, n)));
     /** null = back to the recipe's size. */
     const setSize = (s: SizeChoice | null) => (progress.value.size = s);
@@ -89,23 +104,37 @@ export function useCookingProgress(recipeId: number, defaultServings: number) {
     const clearSubs = () => (progress.value.subs = {});
 
     const hasChecks = computed(
-        () => progress.value.ing.length > 0 || progress.value.steps.length > 0
+        () =>
+            progress.value.ing.length > 0 ||
+            progress.value.steps.length > 0 ||
+            progress.value.mise.length > 0
     );
 
     // "Odznacz wszystko" clears ONLY the checks; servings have a counter, substitutes have "Przywróć przepis".
     // Returns a copy for "Cofnij".
     const uncheckAll = (): ICheckSnapshot => {
-        const snap = { ing: [...progress.value.ing], steps: [...progress.value.steps] };
-        progress.value = { ...progress.value, ing: [], steps: [] };
+        const snap = {
+            ing: [...progress.value.ing],
+            steps: [...progress.value.steps],
+            mise: [...progress.value.mise],
+        };
+        progress.value = { ...progress.value, ing: [], steps: [], mise: [] };
         return snap;
     };
     const restoreChecks = (snap: ICheckSnapshot) =>
-        (progress.value = { ...progress.value, ing: [...snap.ing], steps: [...snap.steps] });
+        (progress.value = {
+            ...progress.value,
+            ing: [...snap.ing],
+            steps: [...snap.steps],
+            mise: [...snap.mise],
+        });
 
     return {
         progress,
         toggle,
         setStep,
+        toggleMise,
+        keepMise,
         setServings,
         setSize,
         setSub,

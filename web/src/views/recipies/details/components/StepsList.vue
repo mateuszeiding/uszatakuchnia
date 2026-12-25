@@ -3,11 +3,14 @@ import { computed } from 'vue';
 
 import { bySection, leadText } from '../recipeView';
 
+import MiseCard from './MiseCard.vue';
+import MiseNote from './MiseNote.vue';
 import StepHints from './StepHints.vue';
 
 import BulbIcon from '@/components/BulbIcon.vue';
 import StepText from '@/components/StepText.vue';
 import type { RecipeDto } from '@/data/dtos/recipe/RecipeDto';
+import { miseBefore, miseGroups } from '@/shared/utils/mise';
 import { stepProgress } from '@/shared/utils/progress';
 import type { IRefContext } from '@/shared/utils/stepRefs';
 
@@ -18,14 +21,27 @@ const props = defineProps<{
     refs?: IRefContext;
     done: number[];
     canReset: boolean;
+    /** "Mise en place": the switch, quantities in the preparations and ticked keys. */
+    miseOn?: boolean;
+    miseRefs?: IRefContext;
+    miseDone?: string[];
 }>();
-const emit = defineEmits<{ toggle: [stepNo: number]; cook: []; reset: [] }>();
+const emit = defineEmits<{
+    toggle: [stepNo: number];
+    cook: [];
+    reset: [];
+    'update:miseOn': [on: boolean];
+    'toggle-mise': [key: string];
+}>();
 
 const sections = computed(() => bySection(props.recipe?.steps ?? []));
 // "N z M": mandatory steps only, so the recipe is done without the optional ones
 const progress = computed(() => stepProgress(props.recipe?.steps ?? [], props.done));
 const total = computed(() => progress.value.total);
 const hasSteps = computed(() => (props.recipe?.steps.length ?? 0) > 0);
+const mise = computed(() => miseGroups(props.recipe?.mise ?? [], props.recipe?.steps ?? []));
+const miseFor = (stepNo: number) =>
+    props.miseOn ? miseBefore(props.recipe?.mise ?? [], stepNo) : [];
 const oldTip = computed(() => props.recipe?.tip?.trim() ?? '');
 const doneCount = computed(() => progress.value.done);
 </script>
@@ -99,6 +115,17 @@ const doneCount = computed(() => progress.value.done);
             </p>
         </aside>
 
+        <MiseCard
+            v-if="mise.length && miseRefs"
+            :class="{ 'mise-gap': sections[0]?.label }"
+            :on="!!miseOn"
+            :groups="mise"
+            :refs="miseRefs"
+            :done="miseDone ?? []"
+            @update:on="emit('update:miseOn', $event)"
+            @toggle="emit('toggle-mise', $event)"
+        />
+
         <div class="steps">
             <ol
                 v-if="!recipe"
@@ -132,70 +159,83 @@ const doneCount = computed(() => progress.value.done);
                 <ol class="steps__list">
                     <li
                         v-for="s in sec.items"
-                        :id="`step-${s.stepNo}`"
                         :key="s.stepNo"
-                        class="step"
-                        :class="{
-                            'is-done': done.includes(s.stepNo),
-                            'is-prep': s.prep,
-                            'is-optional': s.optional,
-                        }"
                     >
-                        <button
-                            type="button"
-                            role="checkbox"
-                            class="step__check"
-                            :aria-checked="done.includes(s.stepNo)"
-                            :aria-label="`Krok ${s.stepNo}${s.optional ? ' (opcjonalny)' : ''}: oznacz jako zrobiony`"
-                            @click="emit('toggle', s.stepNo)"
+                        <MiseNote
+                            v-if="miseRefs && miseFor(s.stepNo).length"
+                            :step="s.stepNo"
+                            :items="miseFor(s.stepNo)"
+                            :refs="miseRefs"
+                            :done="miseDone ?? []"
+                            @toggle="emit('toggle-mise', $event)"
+                        />
+                        <div
+                            :id="`step-${s.stepNo}`"
+                            class="step"
+                            :class="{
+                                'is-done': done.includes(s.stepNo),
+                                'is-prep': s.prep,
+                                'is-optional': s.optional,
+                            }"
                         >
-                            <svg
-                                v-if="done.includes(s.stepNo)"
-                                width="20"
-                                height="20"
-                                viewBox="0 0 22 22"
-                                aria-hidden="true"
+                            <button
+                                type="button"
+                                role="checkbox"
+                                class="step__check"
+                                :aria-checked="done.includes(s.stepNo)"
+                                :aria-label="`Krok ${s.stepNo}${s.optional ? ' (opcjonalny)' : ''}: oznacz jako zrobiony`"
+                                @click="emit('toggle', s.stepNo)"
                             >
-                                <path
-                                    d="M5 11.5L9.5 16L17 7"
-                                    stroke="#fff"
-                                    stroke-width="2.4"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
+                                <svg
+                                    v-if="done.includes(s.stepNo)"
+                                    width="20"
+                                    height="20"
+                                    viewBox="0 0 22 22"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M5 11.5L9.5 16L17 7"
+                                        stroke="#fff"
+                                        stroke-width="2.4"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                                <template v-else>{{ s.stepNo }}</template>
+                            </button>
+                            <div class="step__body">
+                                <div
+                                    v-if="s.prep || s.optional"
+                                    class="step__labels"
+                                >
+                                    <em
+                                        v-if="s.optional"
+                                        class="step__opt"
+                                    >
+                                        (opcjonalnie)
+                                    </em>
+                                    <span
+                                        v-if="s.prep"
+                                        class="step__prep"
+                                    >
+                                        Przygotuj wcześniej{{
+                                            s.prepLead ? ` · ${leadText(s)}` : ''
+                                        }}
+                                    </span>
+                                </div>
+                                <p class="step__text">
+                                    <StepText
+                                        v-if="refs"
+                                        :text="s.text"
+                                        :ctx="refs"
+                                    />
+                                </p>
+                                <StepHints
+                                    :hints="s.hints"
+                                    :refs="refs"
+                                    :done="done.includes(s.stepNo)"
                                 />
-                            </svg>
-                            <template v-else>{{ s.stepNo }}</template>
-                        </button>
-                        <div class="step__body">
-                            <div
-                                v-if="s.prep || s.optional"
-                                class="step__labels"
-                            >
-                                <em
-                                    v-if="s.optional"
-                                    class="step__opt"
-                                >
-                                    (opcjonalnie)
-                                </em>
-                                <span
-                                    v-if="s.prep"
-                                    class="step__prep"
-                                >
-                                    Przygotuj wcześniej{{ s.prepLead ? ` · ${leadText(s)}` : '' }}
-                                </span>
                             </div>
-                            <p class="step__text">
-                                <StepText
-                                    v-if="refs"
-                                    :text="s.text"
-                                    :ctx="refs"
-                                />
-                            </p>
-                            <StepHints
-                                :hints="s.hints"
-                                :refs="refs"
-                                :done="done.includes(s.stepNo)"
-                            />
                         </div>
                     </li>
                 </ol>
@@ -235,7 +275,12 @@ const doneCount = computed(() => progress.value.done);
                 id="uncheck-note"
                 class="uncheck__note"
             >
-                Odznacza składniki i kroki. Porcje i zamienniki zostają.
+                {{
+                    mise.length
+                        ? 'Odznacza składniki, kroki i przygotowania.'
+                        : 'Odznacza składniki i kroki.'
+                }}
+                Porcje i zamienniki zostają.
             </span>
         </div>
     </section>
@@ -300,6 +345,9 @@ const doneCount = computed(() => progress.value.done);
     display: flex;
     flex-direction: column;
     gap: 28px;
+}
+.mise-gap {
+    margin-bottom: 24px; /* a stage heading comes next */
 }
 .steps__group {
     font-family: var(--font-mono);
