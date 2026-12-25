@@ -60,7 +60,8 @@
         {
           "ingredient": "Golonka wieprzowa (przednia)",
           "quantity": "0,5",
-          "unit": "sztuka"
+          "unit": "sztuka",
+          "rating": "medium"
         }
       ]
     },

@@ -27,6 +27,7 @@
   },
   {
     "name": "Golonka wieprzowa (przednia)",
+    "summary": "Mięso z kością i skórą, z dużą ilością kolagenu. Wywar jest po niej kleisty, a mięso nadaje się do jedzenia.",
     "typeCode": "MEAT",
     "allergens": [],
     "nutrition": {
@@ -40,6 +41,7 @@
   },
   {
     "name": "Kości wieprzowe (szpikowe)",
+    "summary": "Kości ze szpikiem na wywar. Długo gotowane oddają kolagen i tłuszcz, więc wywar jest treściwy.",
     "typeCode": "MEAT",
     "allergens": [],
     "nutrition": {},

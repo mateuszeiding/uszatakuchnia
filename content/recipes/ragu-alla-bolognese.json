@@ -32,7 +32,8 @@
       "note": "wędzony",
       "substitutes": [
         {
-          "ingredient": "Pancetta"
+          "ingredient": "Pancetta",
+          "rating": "good"
         }
       ]
     },
@@ -62,11 +63,13 @@
       "note": "mielona",
       "substitutes": [
         {
-          "ingredient": "Wieprzowina"
+          "ingredient": "Wieprzowina",
+          "rating": "good"
         },
         {
           "ingredient": "Wieprzowina",
-          "mix": true
+          "mix": true,
+          "rating": "good"
         }
       ]
     },
@@ -83,13 +86,16 @@
       "unit": "ml",
       "substitutes": [
         {
-          "ingredient": "Bulion warzywny"
+          "ingredient": "Bulion warzywny",
+          "rating": "medium"
         },
         {
-          "ingredient": "Woda"
+          "ingredient": "Woda",
+          "rating": "fallback"
         },
         {
-          "ingredient": "Wino bezalkoholowe"
+          "ingredient": "Wino bezalkoholowe",
+          "rating": "medium"
         }
       ]
     },
@@ -100,7 +106,8 @@
       "unit": "g",
       "substitutes": [
         {
-          "ingredient": "Pomidory krojone (z puszki)"
+          "ingredient": "Pomidory krojone (z puszki)",
+          "rating": "good"
         }
       ]
     },
@@ -133,10 +140,12 @@
       "unit": "do smaku",
       "substitutes": [
         {
-          "ingredient": "Grana Padano"
+          "ingredient": "Grana Padano",
+          "rating": "good"
         },
         {
-          "ingredient": "Pecorino Romano"
+          "ingredient": "Pecorino Romano",
+          "rating": "good"
         }
       ]
     }

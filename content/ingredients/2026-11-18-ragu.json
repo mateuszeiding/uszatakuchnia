@@ -14,6 +14,7 @@
   },
   {
     "name": "Czerwone wino wytrawne",
+    "summary": "Daje sosom i duszonym mięsom kwasowość i głębszy smak. Większość alkoholu odparowuje podczas gotowania.",
     "typeCode": "OTHER",
     "allergens": ["sulphites"],
     "nutrition": {
@@ -30,6 +31,7 @@
   },
   {
     "name": "Passata pomidorowa",
+    "summary": "Przetarte pomidory bez skórek i pestek. Sos wychodzi gładki i od razu gęstszy.",
     "typeCode": "VEGETABLE",
     "allergens": [],
     "nutrition": {

@@ -63,7 +63,8 @@
       "optional": true,
       "substitutes": [
         {
-          "ingredient": "Papryczka chili"
+          "ingredient": "Papryczka chili",
+          "rating": "good"
         }
       ],
       "key": "peperoncino"
@@ -74,10 +75,12 @@
       "optional": true,
       "substitutes": [
         {
-          "ingredient": "Parmigiano Reggiano"
+          "ingredient": "Parmigiano Reggiano",
+          "rating": "good"
         },
         {
-          "ingredient": "Grana Padano"
+          "ingredient": "Grana Padano",
+          "rating": "good"
         }
       ],
       "key": "ser"

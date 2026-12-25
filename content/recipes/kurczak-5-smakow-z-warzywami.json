@@ -166,7 +166,8 @@
       "unit": "łyżka",
       "substitutes": [
         {
-          "ingredient": "Cukier biały"
+          "ingredient": "Cukier biały",
+          "rating": "good"
         }
       ]
     },

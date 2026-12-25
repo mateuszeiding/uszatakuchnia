@@ -1,6 +1,7 @@
 [
   {
     "name": "Wieprzowina",
+    "summary": "Łagodniejsza w smaku i zwykle tłustsza niż wołowina. Do duszenia, pieczenia i sosów z mielonego mięsa.",
     "typeCode": "MEAT",
     "allergens": [],
     "nutrition": {
@@ -14,6 +15,7 @@
   },
   {
     "name": "Pancetta",
+    "summary": "Włoski boczek, solony i dojrzewający, zwykle niewędzony. Smakuje czyściej niż boczek wędzony, bez aromatu dymu.",
     "typeCode": "MEAT",
     "allergens": [],
     "nutrition": {
@@ -27,6 +29,7 @@
   },
   {
     "name": "Wino bezalkoholowe",
+    "summary": "Wino, z którego usunięto alkohol. Zostaje kwasowość, ale smak jest płytszy i często słodszy.",
     "typeCode": "OTHER",
     "allergens": ["sulphites"],
     "nutrition": {
@@ -43,6 +46,7 @@
   },
   {
     "name": "Pomidory krojone (z puszki)",
+    "summary": "Kawałki pomidorów w soku. Sos ma wyczuwalne kawałki, a im dłużej się gotuje, tym jest gładszy.",
     "typeCode": "VEGETABLE",
     "allergens": [],
     "nutrition": {
@@ -59,6 +63,7 @@
   },
   {
     "name": "Grana Padano",
+    "summary": "Twardy ser z mleka krowiego, podobny do parmezanu. Dojrzewa krócej (od 9 miesięcy), więc jest łagodniejszy, zwykle też tańszy.",
     "typeCode": "DAIRY",
     "allergens": ["milk", "eggs"],
     "nutrition": {
@@ -72,6 +77,7 @@
   },
   {
     "name": "Pecorino Romano",
+    "summary": "Twardy ser z mleka owczego. Ostrzejszy i wyraźnie bardziej słony od parmezanu, więc potrawę sól ostrożniej.",
     "typeCode": "DAIRY",
     "allergens": ["milk"],
     "nutrition": {

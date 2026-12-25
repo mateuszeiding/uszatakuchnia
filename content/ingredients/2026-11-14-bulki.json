@@ -30,6 +30,7 @@
   },
   {
     "name": "Woda",
+    "summary": "Sam płyn, bez smaku. Rozrzedza zupę albo sos, ale nic do nich nie wnosi.",
     "typeCode": "OTHER",
     "allergens": [],
     "nutrition": {
@@ -47,6 +48,7 @@
   },
   {
     "name": "Cukier biały",
+    "summary": "Sama słodycz, bez karmelowego posmaku. Nie zmienia koloru potrawy.",
     "typeCode": "OTHER",
     "allergens": [],
     "nutrition": {
