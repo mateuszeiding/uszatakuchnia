@@ -41,16 +41,20 @@ const wanted = computed(() => JSON.stringify([props.slug, origin.value]));
 const card = ref<IKnowledgeCard>();
 const state = ref<'loading' | 'ready' | 'missing' | 'failed'>('loading');
 
+/** On the way to another page the query empties before this view goes away. */
+const left = () => route.params.slug !== props.slug;
+
 async function load(key: string) {
+    if (left()) return;
     state.value = 'loading';
     try {
         const c = await fetchKnowledgeCardWithClient(qc, props.slug, origin.value);
-        if (key !== wanted.value) return; // another card opened meanwhile
+        if (key !== wanted.value || left()) return; // another card or page opened meanwhile
         card.value = c;
         state.value = 'ready';
         setTitle(`${c.name} — Wiedza`);
     } catch (e) {
-        if (key !== wanted.value) return;
+        if (key !== wanted.value || left()) return;
         const status = (e as { response?: { status?: number } }).response?.status;
         state.value = status === 404 ? 'missing' : 'failed';
     }

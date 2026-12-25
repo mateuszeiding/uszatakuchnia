@@ -125,7 +125,7 @@ async function save() {
                     v-if="!lines.length"
                     class="av__empty"
                 >
-                    Tu zobaczysz pełne nazwy, zanim coś zapiszesz. Typ składnika przejdzie z „{{
+                    Tu zobaczysz pełne nazwy, zanim coś zapiszesz. Typ i alergeny przejdą z „{{
                         keepType(parent.name)
                     }}”, resztę uzupełnisz później.
                 </p>
