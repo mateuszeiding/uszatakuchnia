@@ -3,6 +3,7 @@ import { RecipeStepDto } from './RecipeStepDto';
 
 import { API } from '@/data/api/API';
 import type { ITaxonomyValue, RecipeTaxonomy } from '@/data/dtos/taxonomy/DictionariesDto';
+import type { IMiseItem } from '@/shared/utils/mise';
 import type { IRecipeNutrition, SumRange } from '@/shared/utils/nutrition';
 import type { IFormDto, IPieceSize, IPortion, PortionMode } from '@/shared/utils/portion';
 import type { ITerm } from '@/shared/utils/stepRefs';
@@ -98,6 +99,8 @@ export class RecipeDto extends RecipeBaseDto {
     equipment: IRecipeEquipment[] = [];
     /** Sources ("Na podstawie" / "Inspiracja") in the author's order. */
     sources: IRecipeSource[] = [];
+    /** "Mise en place" preparations in the author's order. */
+    mise: IMiseItem[] = [];
     /** Glossary terms marked in the steps and hints. */
     terms: ITerm[] = [];
     /** Ingredient rows of other recipes that link to this one (delete modal). */
@@ -114,6 +117,7 @@ export class RecipeDto extends RecipeBaseDto {
         this.linkedFrom = obj.linkedFrom ?? [];
         this.equipment = obj.equipment ?? [];
         this.sources = obj.sources ?? [];
+        this.mise = obj.mise ?? [];
         this.terms = obj.terms ?? [];
     }
 }
@@ -179,6 +183,8 @@ export interface IUpsertRecipeRequest {
     }[];
     /** Without blank rows; missing field = unchanged. */
     sources?: IRecipeSource[];
+    /** Missing field = unchanged; beforeStep 0 = the step was removed (drafts only). */
+    mise?: IMiseItem[];
 }
 
 /** Validation error from the API (422). */

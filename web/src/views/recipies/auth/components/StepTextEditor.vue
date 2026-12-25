@@ -10,7 +10,14 @@ import TermMarkMenu from './TermMarkMenu.vue';
 import TermPicker from './TermPicker.vue';
 
 import BookIcon from '@/components/BookIcon.vue';
-import { type ITerm, parseStep, type RefPart, refToken, termToken } from '@/shared/utils/stepRefs';
+import {
+    type ITerm,
+    parseStep,
+    type RefPart,
+    refToken,
+    termPlainText,
+    termToken,
+} from '@/shared/utils/stepRefs';
 
 // Step (or hint) text field with ingredient refs and glossary terms as atomic elements. A contenteditable of our
 // own (the project has no editor library): the model stays the stored text ({{ing:<key>|part}}, {{term:<id>|word}}),
@@ -32,6 +39,8 @@ const props = withDefaults(
         compact?: boolean;
         /** id of the editable field (focused from outside, e.g. after "+ wskazówka"). */
         fieldId?: string;
+        /** Glossary marks; false: words can't be marked and a pasted mark becomes the plain word. */
+        termMarks?: boolean;
     }>(),
     {
         describedby: undefined,
@@ -40,6 +49,7 @@ const props = withDefaults(
         ingRefs: true,
         compact: false,
         fieldId: undefined,
+        termMarks: true,
     }
 );
 const emit = defineEmits<{ 'term-created': [term: ITerm] }>();
@@ -385,6 +395,7 @@ function onKeydown(e: KeyboardEvent) {
     const target = e.target as HTMLElement;
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'l') {
         e.preventDefault();
+        if (!props.termMarks) return;
         const s = readSel();
         sel.value = s;
         if (s?.ok) openTermPick();
@@ -443,7 +454,8 @@ function onInput() {
 
 function onPaste(e: ClipboardEvent) {
     e.preventDefault();
-    const text = (e.clipboardData?.getData('text/plain') ?? '').replace(/\r?\n/g, ' ');
+    const raw = (e.clipboardData?.getData('text/plain') ?? '').replace(/\r?\n/g, ' ');
+    const text = props.termMarks ? raw : termPlainText(raw);
     document.execCommand('insertText', false, text);
     // pasted refs ({{ing:…}} copied from another step) become labels; the caret goes back after the paste
     if (/\{\{(ing|term):/.test(text)) {
@@ -513,7 +525,7 @@ function onSelection(e?: Event) {
     if (at.value) updateAt();
     // Tab / Shift move focus to the "Pojęcie…" bar: keep it
     if (e instanceof KeyboardEvent && (e.key === 'Tab' || e.key === 'Shift')) return;
-    if (!termPick.value && !termMenu.value && !newTerm.value) {
+    if (props.termMarks && !termPick.value && !termMenu.value && !newTerm.value) {
         sel.value = readSel();
         if (sel.value) placeBar(sel.value.range);
     }
@@ -724,6 +736,7 @@ function unwrapMark(el: HTMLElement, caretEnd = true) {
             aria-multiline="true"
             :aria-label="label"
             :aria-describedby="describedby"
+            :aria-invalid="broken || undefined"
             :aria-controls="pickerOpen ? listId : undefined"
             :aria-activedescendant="
                 pickerOpen && matches.length ? `${listId}-o${active}` : undefined

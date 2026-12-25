@@ -13,11 +13,13 @@ import RecipeSources from './RecipeSources.vue';
 import StepsList from './StepsList.vue';
 
 import { useCookingProgress } from '@/composables/useCookingProgress';
+import { useMiseSwitch } from '@/composables/useMiseSwitch';
 import { usePortion } from '@/composables/usePortion';
 import { showToast } from '@/composables/useToast';
 import type { RecipeDto } from '@/data/dtos/recipe/RecipeDto';
 import type { IDictionaries } from '@/data/dtos/taxonomy/DictionariesDto';
 import { wholeNames } from '@/shared/utils/eaten';
+import { miseContext } from '@/shared/utils/mise';
 import { uncheckedText } from '@/shared/utils/progress';
 import type { IRefContext } from '@/shared/utils/stepRefs';
 import { activeSubs, swapSummary, variantNutrition } from '@/shared/utils/substitutes';
@@ -28,6 +30,8 @@ const {
     progress,
     toggle,
     setStep,
+    toggleMise,
+    keepMise,
     setServings,
     setSize,
     setSub,
@@ -36,13 +40,15 @@ const {
     uncheckAll,
     restoreChecks,
 } = useCookingProgress(props.recipe.id, props.recipe.servings || 1);
+keepMise(props.recipe.mise.map((m) => m.key));
+const { miseOn, setMise } = useMiseSwitch();
 // One scale for the list, step quantities, cooking mode and macros: servings or the chosen size.
 const { size, scale } = usePortion(() => props.recipe, progress);
 
 // "Odznacz wszystko": no confirmation, with "Cofnij" in the toast for 8 s.
 function onUncheckAll() {
     const snap = uncheckAll();
-    showToast(uncheckedText(snap.steps.length, snap.ing.length), {
+    showToast(uncheckedText(snap.steps.length, snap.ing.length, snap.mise.length), {
         action: { label: 'Cofnij', run: () => restoreChecks(snap) },
     });
 }
@@ -66,6 +72,7 @@ const refCtx = computed<IRefContext>(() => ({
     subs: progress.value.subs,
     terms: props.recipe.terms,
 }));
+const miseCtx = computed(() => miseContext(refCtx.value, props.recipe.mise));
 // rows counted whole in the chosen variant ("niemiarodajne": what does count)
 const whole = computed(() => wholeNames(props.recipe.ingredients, progress.value.subs));
 const swapNote = computed(() =>
@@ -120,9 +127,14 @@ const swapNote = computed(() =>
                 :refs="refCtx"
                 :done="progress.steps"
                 :can-reset="hasChecks"
+                :mise-on="miseOn"
+                :mise-refs="miseCtx"
+                :mise-done="progress.mise"
                 @toggle="toggle('steps', $event)"
                 @cook="cooking = true"
                 @reset="onUncheckAll"
+                @update:mise-on="setMise"
+                @toggle-mise="toggleMise"
             />
             <RecipeSources
                 v-if="recipe.sources.length"
@@ -154,9 +166,13 @@ const swapNote = computed(() =>
         :done="progress.steps"
         :checked-ing="progress.ing"
         :subs="progress.subs"
+        :mise="miseOn ? recipe.mise : []"
+        :mise-refs="miseCtx"
+        :mise-done="progress.mise"
         @close="cooking = false"
         @set-step="setStep"
         @toggle-ing="toggle('ing', $event)"
+        @toggle-mise="toggleMise"
         @sub="setSub"
         @servings="setServings"
         @size="setSize"

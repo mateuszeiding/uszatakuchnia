@@ -125,7 +125,7 @@ go run ./cmd/restore-recipe -from "postgres://postgres@localhost:5434/kopia?sslm
 
 (Polecenia z katalogu repo. Zamiast `$env:DB_DATABASE_URL` możesz podać `-to "<connection string>"`.)
 
-Co robi: przepis o tym id wstawia albo nadpisuje, jego kroki, składniki, zamienniki, tagi, sprzęt i link do zdjęcia zastępuje wersją z kopii, brakujące zdjęcie dokłada. Inne przepisy zostają. Wszystko w jednej transakcji. Jeśli w produkcji brakuje składnika, jednostki, tagu albo sprzętu, którego przepis używał (też usunięty po dniu kopii), narzędzie kończy się błędem klucza obcego i niczego nie zapisuje. Przepis odwołuje się do nich po id, więc ponowne dodanie w aplikacji nie pomoże (dostaną nowe id) — wtedy poproś Claude’a o pomoc, wklejając komunikat błędu.
+Co robi: przepis o tym id wstawia albo nadpisuje, jego kroki, składniki, zamienniki, tagi, sprzęt, źródła, przygotowania (Mise en place) i link do zdjęcia zastępuje wersją z kopii, brakujące zdjęcie dokłada. Inne przepisy zostają. Wszystko w jednej transakcji. Jeśli w produkcji brakuje składnika, jednostki, tagu albo sprzętu, którego przepis używał (też usunięty po dniu kopii), narzędzie kończy się błędem klucza obcego i niczego nie zapisuje. Przepis odwołuje się do nich po id, więc ponowne dodanie w aplikacji nie pomoże (dostaną nowe id) — wtedy poproś Claude’a o pomoc, wklejając komunikat błędu.
 
 Uwaga: jeśli przepis był **usunięty**, inne przepisy, które go linkowały jako składnik, straciły link (`linked_recipe_id` = NULL) — to trzeba poprawić ręcznie w aplikacji.
 

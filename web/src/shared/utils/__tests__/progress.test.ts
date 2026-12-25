@@ -32,3 +32,11 @@ describe('optional steps', () => {
         expect(resumeIndex(steps, [7])).toBe(0); // only the last one checked → first open mandatory
     });
 });
+
+describe('uncheckedText with mise en place', () => {
+    it('lists all three, or only the non-zero ones', () => {
+        expect(uncheckedText(3, 5, 2)).toBe('Odznaczono 3 kroki, 5 składników i 2 przygotowania.');
+        expect(uncheckedText(0, 1, 5)).toBe('Odznaczono 1 składnik i 5 przygotowań.');
+        expect(uncheckedText(0, 0, 1)).toBe('Odznaczono 1 przygotowanie.');
+    });
+});

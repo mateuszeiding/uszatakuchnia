@@ -3,9 +3,11 @@ import { ref } from 'vue';
 
 // One line instead of the recipe name + counter: the name ate a line of the step on a phone.
 defineProps<{
-    /** Step number from 1; 0 = the "Zanim zaczniesz" screen. */
+    /** Step number from 1, for the progress line; on a screen between steps, the step before it (0 = none). */
     n: number;
     total: number;
+    /** Title of a screen that isn't a step ("Zanim zaczniesz", "Mise en place"). */
+    label?: string;
 }>();
 const emit = defineEmits<{ ingredients: []; close: [] }>();
 
@@ -16,11 +18,11 @@ defineExpose({ focusIngredients: () => ingBtn.value?.focus() });
 <template>
     <div class="cook-bar">
         <div class="cook-bar__count">
-            <template v-if="n">
+            <template v-if="label">{{ label }}</template>
+            <template v-else>
                 Krok {{ n }}
                 <span class="cook-bar__of">z {{ total }}</span>
             </template>
-            <template v-else>Zanim zaczniesz</template>
         </div>
         <button
             ref="ingBtn"

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { computed } from 'vue';
 
-// A removed row that a step refers to: the row stays faded in place with "Cofnij", so the ref in the step
+// A removed row that a step or a preparation refers to: the row stays faded in place with "Cofnij", so the ref in the step
 // can be saved from turning into "brak składnika". Changing the group, order or quantity needs no notice.
 const props = defineProps<{
     name: string;
@@ -10,13 +10,20 @@ const props = defineProps<{
     unit: string;
     /** Steps (editor numbering) that refer to the row. */
     steps: number[];
+    /** A "Mise en place" row refers to it too. */
+    mise: boolean;
 }>();
 const emit = defineEmits<{ undo: [] }>();
 
 const where = computed(() => {
     const s = props.steps;
-    if (s.length === 1) return `w kroku ${s[0]}`;
-    return `w krokach ${s.slice(0, -1).join(', ')} i ${s[s.length - 1]}`;
+    const steps =
+        s.length > 1
+            ? `w krokach ${s.slice(0, -1).join(', ')} i ${s[s.length - 1]}`
+            : s.length
+              ? `w kroku ${s[0]}`
+              : '';
+    return [steps, props.mise ? 'w Mise en place' : ''].filter(Boolean).join(' oraz ');
 });
 </script>
 

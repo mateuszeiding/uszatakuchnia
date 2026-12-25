@@ -45,6 +45,8 @@ type Recipe struct {
 	Equipment   []RecipeEquipment  `gorm:"foreignKey:RecipeID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE"`
 	// Sources ("Na podstawie" / "Inspiracja") in the author's order.
 	Sources []RecipeSource `gorm:"foreignKey:RecipeID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE"`
+	// "Mise en place" in the author's order.
+	Mise []RecipeMiseItem `gorm:"foreignKey:RecipeID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE"`
 }
 
 // RecipeBase is a light recipe view for the list. NeedsPrep is computed in the query (EXISTS on prep steps

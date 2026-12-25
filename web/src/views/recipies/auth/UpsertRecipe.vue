@@ -7,6 +7,7 @@ import EquipmentEditor from './components/EquipmentEditor.vue';
 import FormActionBar, { type BusyAction } from './components/FormActionBar.vue';
 import FormSection from './components/FormSection.vue';
 import IngredientsEditor from './components/IngredientsEditor.vue';
+import MiseEditor from './components/MiseEditor.vue';
 import PhotoField from './components/PhotoField.vue';
 import PortionFields from './components/PortionFields.vue';
 import PortionWeightField from './components/PortionWeightField.vue';
@@ -16,6 +17,7 @@ import StrainedNotice from './components/StrainedNotice.vue';
 import TaxonomyField from './components/TaxonomyField.vue';
 import TimeField from './components/TimeField.vue';
 import TipMove from './components/TipMove.vue';
+import { miseIssues } from './miseForm';
 import {
     brokenSteps,
     ERROR_ORDER,
@@ -58,6 +60,7 @@ import {
 } from '@/data/dtos/recipe/RecipeDto';
 import type { IDictionaries, IEquipment } from '@/data/dtos/taxonomy/DictionariesDto';
 import { LOADING_DICTIONARIES } from '@/data/dtos/taxonomy/loadingDictionaries';
+import { miseContext } from '@/shared/utils/mise';
 import type { ITerm } from '@/shared/utils/stepRefs';
 
 const props = defineProps<{ id?: string | number }>();
@@ -147,15 +150,26 @@ function addTerm(t: ITerm) {
 }
 const stepsOverused = computed(() => overusedKeys(form.value));
 const stepTexts = computed(() => form.value.stepGroups.flatMap((g) => g.items.map((s) => s.text)));
+// "Mise en place": like the steps, but parts and "reszta" are counted within the preparations.
+const steps = computed(() => form.value.stepGroups.flatMap((g) => g.items));
+const miseTexts = computed(() => form.value.mise.map((m) => m.text));
+const miseRefCtx = computed(() => miseContext(stepRefCtx.value, form.value.mise));
+const miseProblems = computed(() => miseIssues(form.value));
+const miseOverused = computed(() => overusedKeys(form.value, miseTexts.value));
 const errors = computed<FormErrors>(() => {
     if (showErrors.value === 'full') return validation.value.errors;
     if (showErrors.value === 'draft') return draftErrors.value;
     return {};
 });
-// A draft needs a name and valid data: sources with a link but no name or a bad address block it too.
+// A draft needs a name and valid data: sources with a link but no name or a bad address block it too,
+// and so does a preparation over the length limit.
 const draftErrors = computed<FormErrors>(() => {
-    const { name, sources } = validation.value.errors;
-    return { ...(name && { name }), ...(sources && { sources }) };
+    const { name, sources, mise } = validation.value.errors;
+    return {
+        ...(name && { name }),
+        ...(sources && { sources }),
+        ...(mise && validation.value.miseBlocksDraft && { mise }),
+    };
 });
 const sourceErrors = computed(() => (showErrors.value ? validation.value.sources : {}));
 const rowErrors = computed(() => (showErrors.value ? validation.value.rows : {}));
@@ -511,6 +525,7 @@ const prepSummary = computed(() => {
                         :recipes="recipes"
                         :current-id="recipeId"
                         :step-texts="stepTexts"
+                        :mise-texts="miseTexts"
                         @add-new="(name, item) => (addIng = { name, item })"
                     />
                     <StrainedNotice
@@ -557,8 +572,36 @@ const prepSummary = computed(() => {
                 </FormSection>
 
                 <FormSection
-                    id="f-sources"
+                    id="f-mise"
                     n="06"
+                    title="Mise en place"
+                    optional
+                >
+                    <template #hint>
+                        <template v-if="form.mise.length">
+                            Jedna czynność w wierszu. Wpisz
+                            <code class="hint-key">@</code>
+                            , żeby wstawić ilość składnika.
+                        </template>
+                        <template v-else>
+                            Co pokroić, odmierzyć albo wymieszać i w którym momencie. Bez tego
+                            przepis wygląda jak zwykle.
+                        </template>
+                    </template>
+                    <MiseEditor
+                        v-model="form.mise"
+                        :steps="steps"
+                        :rows="stepRefRows"
+                        :ref-ctx="miseRefCtx"
+                        :issues="miseProblems"
+                        :overused="miseOverused"
+                        :error="errors.mise"
+                    />
+                </FormSection>
+
+                <FormSection
+                    id="f-sources"
+                    n="07"
                     title="Źródła"
                     optional
                     :error="errors.sources"
@@ -755,10 +798,14 @@ const prepSummary = computed(() => {
 </template>
 
 <style scoped>
-/* the two source relations named in the "06 Źródła" hint */
+/* the two source relations named in the "07 Źródła" hint */
 .hint-term {
     font-weight: 600;
     color: var(--ink-dim);
+}
+.hint-key {
+    font-family: var(--font-mono);
+    color: var(--ink);
 }
 .upsert-page {
     padding-top: 44px;

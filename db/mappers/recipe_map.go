@@ -57,6 +57,7 @@ func MapRecipeToDto(e entities.Recipe) dtos.RecipeDto {
 		Ingredients:    MapRecipeIngredientArrayToDto(e.Ingredients),
 		Equipment:      MapRecipeEquipmentToDto(e.Equipment),
 		Sources:        MapRecipeSourcesToDto(e.Sources),
+		Mise:           MapRecipeMiseToDto(e.Mise),
 	}
 }
 
