@@ -118,7 +118,7 @@ function toggleAllergen(code: string) {
                 <span class="basics__source">
                     Z
                     <RouterLink :to="`/wiedza/${card.slug}`">karty w Wiedzy</RouterLink>
-                    , tam to zmienisz.
+                    <span>{{ ', tam to zmienisz.' }}</span>
                 </span>
             </p>
         </div>

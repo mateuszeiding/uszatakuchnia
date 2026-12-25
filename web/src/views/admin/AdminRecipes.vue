@@ -6,6 +6,7 @@ import UIcon from '@/components/UIcon.vue';
 import USpinner from '@/components/USpinner.vue';
 import { confirmRecipeDelete } from '@/composables/confirmRecipeDelete';
 import { showToast } from '@/composables/useToast';
+import { invalidateKnowledge } from '@/data/api/knowledge/fetch';
 import { deleteRecipe, fetchRecipesWithClient, invalidateRecipes } from '@/data/api/recipe/fetch';
 import {
     mainDish,
@@ -51,6 +52,7 @@ async function remove(r: RecipeBaseDto) {
     await deleteRecipe(r.id);
     recipes.value = recipes.value.filter((x) => x.id !== r.id);
     invalidateRecipes(qc);
+    invalidateKnowledge(qc);
     showToast('Przepis usunięty');
 }
 </script>

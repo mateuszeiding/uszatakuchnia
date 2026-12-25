@@ -28,7 +28,7 @@ import USpinner from '@/components/USpinner.vue';
 import { confirmAction } from '@/composables/useConfirm';
 import { showToast } from '@/composables/useToast';
 import { fetchGlossary, type IGlossaryTerm } from '@/data/api/glossary/fetch';
-import { fetchIngredientsWithClient } from '@/data/api/ingredients/fetch';
+import { fetchIngredientsWithClient, invalidateIngredients } from '@/data/api/ingredients/fetch';
 import {
     createKnowledgeCard,
     fetchAdminKnowledgeCard,
@@ -120,7 +120,8 @@ const dirty = computed(
 );
 
 // ingredient rows and popovers in recipes carry the card too
-const afterChange = () => Promise.all([invalidateKnowledge(qc), invalidateRecipes(qc)]);
+const afterChange = () =>
+    Promise.all([invalidateKnowledge(qc), invalidateRecipes(qc), invalidateIngredients(qc)]);
 
 async function save() {
     errors.value = validateForm(form.value);

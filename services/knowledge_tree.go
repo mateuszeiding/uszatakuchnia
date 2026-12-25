@@ -1,6 +1,8 @@
 package services
 
 import (
+	"slices"
+
 	"uszatakuchnia/db/entities"
 	"uszatakuchnia/dtos"
 
@@ -210,6 +212,7 @@ func (t *ingredientTree) varieties() []dtos.KnowledgeVarietyDto {
 			ids = append(ids, t.subtree(root)[1:]...)
 		}
 	}
+	slices.Sort(ids) // the roots come from a map
 	for _, id := range ids {
 		card := t.cardAbove(id)
 		if t.cards[id] != nil || card == nil {

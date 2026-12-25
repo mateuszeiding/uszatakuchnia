@@ -106,7 +106,7 @@ type swap struct {
 }
 
 // keepRatings fills in the ratings a request leaves out with the ones the recipe already has. Call before the old
-// rows are deleted. A row sent without a key matches by its ingredient, unless rows with it are rated differently.
+// rows are deleted. A row without a key, or with a new one, matches by its ingredient, unless rows with it are rated differently.
 func keepRatings(tx *gorm.DB, recipeID uint, items []dtos.UpsertIngredientRequest) error {
 	missing := false
 	for _, it := range items {
@@ -144,7 +144,11 @@ func keepRatings(tx *gorm.DB, recipeID uint, items []dtos.UpsertIngredientReques
 		it := &items[i]
 		for j := range it.Substitutes {
 			if s := &it.Substitutes[j]; !s.Rating.Set {
-				s.Rating = dtos.Optional[string]{Set: true, Value: saved[swap{strings.TrimSpace(it.Key), it.IngredientId, s.IngredientId, s.Mix}]}
+				rating, known := saved[swap{strings.TrimSpace(it.Key), it.IngredientId, s.IngredientId, s.Mix}]
+				if !known {
+					rating = saved[swap{"", it.IngredientId, s.IngredientId, s.Mix}]
+				}
+				s.Rating = dtos.Optional[string]{Set: true, Value: rating}
 			}
 		}
 	}

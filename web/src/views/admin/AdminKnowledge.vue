@@ -8,6 +8,7 @@ import UIcon from '@/components/UIcon.vue';
 import USpinner from '@/components/USpinner.vue';
 import { showToast } from '@/composables/useToast';
 import { API } from '@/data/api/API';
+import { invalidateIngredients } from '@/data/api/ingredients/fetch';
 import {
     fetchAdminKnowledge,
     fetchKnowledgeTopics,
@@ -63,6 +64,7 @@ function changed(message: string) {
     removing.value = null;
     void invalidateKnowledge(qc);
     void invalidateRecipes(qc);
+    void invalidateIngredients(qc);
     showToast(message);
     void load();
 }
