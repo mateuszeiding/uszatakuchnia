@@ -1,0 +1,408 @@
+[
+  {
+    "topic": "Krojenie",
+    "group": "kształty",
+    "name": "Gruba kostka",
+    "slug": "gruba-kostka",
+    "aliases": [
+      "duża kostka"
+    ],
+    "summary": "Duże kawałki o boku ok. 2 cm. Po ugotowaniu nadal widać je w daniu, w przeciwieństwie do drobnej kostki.",
+    "body": "Odetnij z warzywa cienki plaster, żeby leżało płasko i się nie toczyło. Pokrój je na plastry grubości ok. 2 cm, plastry na słupki tej samej szerokości, a słupki w poprzek na kostki. Mięso kroi się tak samo.\n\nKawałki nie muszą być idealnymi sześcianami, ważniejsze, żeby były podobnej wielkości, bo wtedy zmiękną równo. Gdy przepis mówi po prostu „w kostkę”, zwykle wystarczy mniejsza, ok. 1–1,5 cm.",
+    "facts": [
+      {
+        "name": "bok",
+        "value": "ok. 2 cm",
+        "note": "mięso na gulasz bywa krojone do ok. 3 cm"
+      },
+      {
+        "name": "do czego",
+        "value": "gulasze, pieczone warzywa, zupy, które będą miksowane",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Krojenie",
+    "group": "kształty",
+    "name": "Drobna kostka",
+    "slug": "drobna-kostka",
+    "aliases": [
+      "mała kostka",
+      "macédoine"
+    ],
+    "summary": "Równe kostki o boku ok. 5 mm. Mniejsze niż gruba kostka, ale większe niż brunoise.",
+    "body": "Pokrój warzywo na plastry grubości ok. 5 mm, plastry na słupki, a słupki w poprzek na kostki. Cebulę przekrój od czubka do korzenia i połóż płasko. Natnij ją wzdłuż, nie przecinając końca przy korzeniu, potem raz lub dwa poziomo, a na końcu krój w poprzek. Korzeń trzyma warstwy razem.\n\nSiekanie też daje drobne kawałki, ale nierówne. W sałatce jarzynowej różnicę widać, w sosie zwykle nie ma ona znaczenia. Francuska nazwa macédoine oznacza kostkę tej wielkości.",
+    "facts": [
+      {
+        "name": "bok",
+        "value": "ok. 5 mm",
+        "note": null
+      },
+      {
+        "name": "do czego",
+        "value": "sałatka jarzynowa, zupy, sosy, cebula do podsmażenia",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Krojenie",
+    "group": "kształty",
+    "name": "Brunoise",
+    "slug": "brunoise",
+    "aliases": [
+      "bardzo drobna kostka"
+    ],
+    "summary": "Najdrobniejsza kostka, o boku ok. 1–3 mm. Powstaje z julienne pokrojonego w poprzek.",
+    "body": "Pokrój warzywo na cienkie plastry, plastry na cienkie słupki, czyli julienne. Ułóż słupki równo obok siebie i krój w poprzek co tyle, ile mają grubości. Potrzebny jest ostry nóż, bo tępy miażdży tak małe kawałki.\n\nRozmiar zależy od źródła: polskie poradniki podają zwykle 1–2 mm, anglojęzyczne ok. 3 mm. W domu wystarczy, że kostka jest wyraźnie mniejsza niż zwykła drobna kostka i w miarę równa. Od siekania różni się właśnie równym kształtem.",
+    "facts": [
+      {
+        "name": "bok",
+        "value": "ok. 1–3 mm",
+        "note": null
+      },
+      {
+        "name": "do czego",
+        "value": "farsze, sosy, dodatek do zup, dekoracja",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Krojenie",
+    "group": "kształty",
+    "name": "Słupki",
+    "slug": "slupki",
+    "aliases": [
+      "bâtonnet",
+      "paluszki"
+    ],
+    "summary": "Proste kawałki o kwadratowym przekroju, grube na ok. 5 mm. Grubsze niż julienne, a od pasków różnią się tym, że nie są płaskie.",
+    "body": "Podziel warzywo na odcinki takiej długości, jaką mają mieć słupki. Zetnij jeden bok, żeby leżało stabilnie, pokrój wzdłuż na plastry, a plastry znowu wzdłuż na słupki.\n\nFrancuskie bâtonnet to dosłownie „pałeczka”. „Cienkie słupki” w przepisie oznaczają coś bliższego julienne. Frytki to ten sam kształt, często grubszy. Słupki pokrojone w poprzek dają drobną kostkę.",
+    "facts": [
+      {
+        "name": "grubość",
+        "value": "ok. 5–6 mm",
+        "note": null
+      },
+      {
+        "name": "długość",
+        "value": "ok. 3–6 cm",
+        "note": null
+      },
+      {
+        "name": "do czego",
+        "value": "warzywa do dipów, frytki, dania z patelni",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Krojenie",
+    "group": "kształty",
+    "name": "Julienne",
+    "slug": "julienne",
+    "aliases": [
+      "zapałki",
+      "cienkie słupki"
+    ],
+    "summary": "Bardzo cienkie słupki jak zapałki, grube na ok. 1–3 mm. Cieńsze niż zwykłe słupki.",
+    "body": "Podziel warzywo na odcinki długości ok. 4 cm i zetnij jeden bok, żeby się nie toczyło. Pokrój je wzdłuż na cienkie plastry, ułóż po kilka jeden na drugim i znowu krój wzdłuż, w odstępach równych grubości plastra. Szybciej idzie z mandoliną albo obieraczką do julienne.\n\nTarka o grubych oczkach daje podobny rozmiar, ale kawałki są nierówne i bardziej mokre. Pokrojone w poprzek julienne zmienia się w brunoise.",
+    "facts": [
+      {
+        "name": "grubość",
+        "value": "ok. 1–3 mm",
+        "note": null
+      },
+      {
+        "name": "długość",
+        "value": "ok. 3–5 cm",
+        "note": null
+      },
+      {
+        "name": "do czego",
+        "value": "surówki, sałatki, dania z woka, dodatek do zup",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Krojenie",
+    "group": "kształty",
+    "name": "Paski",
+    "slug": "paski",
+    "aliases": [],
+    "summary": "Podłużne, płaskie kawałki, zwykle szerokie na ok. 1 cm. Słupki mają kwadratowy przekrój, a paski są tak grube jak sam składnik.",
+    "body": "Paprykę przekrój, usuń gniazdo nasienne i krój wzdłuż, skórką do dołu, bo po skórce nóż łatwo się ślizga. Mięso najpierw obejrzyj: włókna biegną w jedną stronę, a kroić trzeba w poprzek nich. Paski są wtedy delikatniejsze.\n\nSzerokość zależy od dania, więc liczba z przepisu jest ważniejsza niż sama nazwa. Bardzo cienkie paski kapusty to już szatkowanie, a liści chiffonade.",
+    "facts": [
+      {
+        "name": "szerokość",
+        "value": "ok. 1 cm",
+        "note": "mięso do ok. 1,5 cm"
+      },
+      {
+        "name": "do czego",
+        "value": "papryka i mięso na patelnię, fajitas, dania z woka",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Krojenie",
+    "group": "kształty",
+    "name": "Plastry",
+    "slug": "plastry",
+    "aliases": [
+      "plasterki",
+      "talarki",
+      "krążki"
+    ],
+    "summary": "Płaskie kawałki krojone prosto w poprzek. Z marchewki czy ogórka wychodzą okrągłe talarki, z całej cebuli krążki.",
+    "body": "Połóż warzywo na desce i krój prostopadle do jego długości, w równych odstępach. Jeśli się toczy, zetnij cienki pasek z jednego boku. Cebuli na krążki nie przekrawaj na pół: odetnij końce, pokrój w poprzek i rozdziel warstwy palcami.\n\n„Cienkie plasterki” to ok. 1–2 mm, a plastry do pieczenia czy grillowania mogą mieć nawet ok. 1 cm. Plastry przekrojone na pół to półplasterki, a krojone pod kątem to plasterki na ukos.",
+    "facts": [
+      {
+        "name": "grubość",
+        "value": "ok. 1 mm – 1 cm",
+        "note": "zależnie od dania"
+      },
+      {
+        "name": "do czego",
+        "value": "kanapki, mizeria, zapiekanki, warzywa z grilla",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Krojenie",
+    "group": "kształty",
+    "name": "Półplasterki",
+    "slug": "polplasterki",
+    "aliases": [
+      "półtalarki",
+      "półkrążki"
+    ],
+    "summary": "Plasterki w kształcie półksiężyca, z warzywa przekrojonego wzdłuż na pół. Cebula w półplasterki jest krojona w poprzek, w piórka wzdłuż.",
+    "body": "Przekrój warzywo wzdłuż na pół i połóż płaską stroną na desce, dzięki czemu nic się nie toczy. Krój w poprzek na plasterki.\n\nPrzy cebuli łatwo pomylić je z piórkami. Półplasterki tnie się w poprzek, równolegle do korzenia, i szybciej miękną, dlatego pasują do sosów i zup. Piórka tnie się od czubka do korzenia i lepiej trzymają kształt.",
+    "facts": [
+      {
+        "name": "grubość",
+        "value": "cukinia ok. 0,5–1 cm, cebula cieniej",
+        "note": null
+      },
+      {
+        "name": "do czego",
+        "value": "cukinia, ogórek i marchewka do duszenia, cebula do zup i sosów",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Krojenie",
+    "group": "kształty",
+    "name": "Ćwierćplasterki",
+    "slug": "cwiercplasterki",
+    "aliases": [
+      "ćwierćtalarki"
+    ],
+    "summary": "Małe trójkątne kawałki z zaokrąglonym bokiem, czyli plasterek podzielony na cztery. Od łódeczek są dużo mniejsze i płaskie.",
+    "body": "Przekrój warzywo wzdłuż na pół, a każdą połówkę jeszcze raz wzdłuż. Ułóż ćwiartki obok siebie i krój w poprzek na plasterki.\n\nPrzydają się, gdy warzywo jest grube i półplasterki byłyby za duże na łyżkę. Marchewka zwęża się ku końcowi, więc grubą część można kroić w ćwierćplasterki, a cienką w półplasterki. Kawałki wyjdą podobnej wielkości.",
+    "facts": [
+      {
+        "name": "grubość",
+        "value": "ok. 0,5–1 cm",
+        "note": "do zupy można cieniej"
+      },
+      {
+        "name": "do czego",
+        "value": "cukinia, marchewka i pietruszka do zup, leczo, gulasze",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Krojenie",
+    "group": "kształty",
+    "name": "Piórka",
+    "slug": "piorka",
+    "aliases": [],
+    "summary": "Wąskie, wygięte paski cebuli krojonej wzdłuż, od czubka do korzenia. Półplasterki kroi się w poprzek.",
+    "body": "Przekrój cebulę od czubka do korzenia, obierz i połóż płaską stroną na desce. Krój wzdłuż na cienkie kawałki, kierując nóż lekko ku środkowi, jak przy wachlarzu. Na końcu odetnij korzeń i rozdziel warstwy palcami.\n\nPiórka lepiej trzymają kształt na patelni niż półplasterki. Szerokość zależy od dania: do sałatki jak najcieńsze, do pieczenia grubsze.",
+    "facts": [
+      {
+        "name": "do czego",
+        "value": "cebula do smażenia, duszenia i karmelizowania, sałatki, kanapki",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Krojenie",
+    "group": "kształty",
+    "name": "Plasterki na ukos",
+    "slug": "plasterki-na-ukos",
+    "aliases": [
+      "ukośne plasterki",
+      "plasterki po skosie"
+    ],
+    "summary": "Podłużne, owalne plasterki krojone pod kątem ok. 45°. Mają większą powierzchnię niż zwykłe plastry tej samej grubości.",
+    "body": "Połóż warzywo przed sobą i ustaw nóż skośnie, pod kątem ok. 45° do jego długości. Krój równolegle, w równych odstępach. Im ostrzejszy kąt, tym dłuższy owal.\n\nSposób ma sens przy długich i cienkich warzywach. Większa powierzchnia oznacza szybsze smażenie i więcej miejsca na przyrumienienie. Marchewka przekrojona najpierw wzdłuż i dopiero potem pocięta na ukos daje skośne półplasterki.",
+    "facts": [
+      {
+        "name": "grubość",
+        "value": "ok. 3–6 mm",
+        "note": null
+      },
+      {
+        "name": "do czego",
+        "value": "marchewka, dymka, szparagi i cukinia do woka i na patelnię",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Krojenie",
+    "group": "kształty",
+    "name": "Siekanie",
+    "slug": "siekanie",
+    "aliases": [
+      "posiekać",
+      "drobno posiekać"
+    ],
+    "summary": "Rozdrabnianie nożem na małe, nieregularne kawałki. W kostce liczy się równy kształt, tutaj tylko wielkość.",
+    "body": "Zbierz osuszone zioła w ciasną kupkę i pokrój je na cienko. Potem oprzyj czubek noża na desce, połóż na nim płasko palce drugiej ręki i kołysz ostrzem w górę i w dół. Co chwilę zgarniaj kawałki na środek i obracaj kupkę.\n\n„Grubo posiekać” znaczy przejechać nożem kilka razy, „drobno” powtarzać, aż kawałki będą naprawdę małe. Mokre zioła kleją się do noża, a tępe ostrze je miażdży. Szatkowanie daje paski, nie kawałki.",
+    "facts": [
+      {
+        "name": "do czego",
+        "value": "natka, koperek, czosnek, orzechy, czekolada",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Krojenie",
+    "group": "kształty",
+    "name": "Szatkowanie",
+    "slug": "szatkowanie",
+    "aliases": [
+      "poszatkować"
+    ],
+    "summary": "Krojenie kapusty i podobnych warzyw na długie, cienkie paski, zwykle ok. 2–3 mm. Siekanie daje krótkie, nieregularne kawałki.",
+    "body": "Przekrój główkę na ćwiartki i wytnij z każdej głąb. Połóż ćwiartkę płaską stroną na desce i krój cienko w poprzek liści. Prowadź nóż do przodu i w dół, zamiast tylko dociskać. Zbyt długie paski przekrój jeszcze raz.\n\nPrzy większej ilości wygodniejsza jest szatkownica albo mandolina, zawsze z osłoną na palce. Pojedyncze liście, na przykład szpinak czy bazylię, kroi się inaczej, w rulonie: to chiffonade.",
+    "facts": [
+      {
+        "name": "szerokość",
+        "value": "ok. 2–3 mm",
+        "note": "na surówkę cieniej, do ok. 2 mm"
+      },
+      {
+        "name": "do czego",
+        "value": "kapusta na surówkę, do kiszenia i na bigos",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Krojenie",
+    "group": "kształty",
+    "name": "Chiffonade",
+    "slug": "chiffonade",
+    "aliases": [
+      "wstążki z liści",
+      "cienkie paski z liści"
+    ],
+    "summary": "Cienkie wstążki z liści zwiniętych w rulon i pokrojonych w poprzek. Szatkowanie dotyczy całych, zwartych główek, jak kapusta.",
+    "body": "Ułóż kilka suchych liści jeden na drugim, wytnij grube nerwy i zwiń ciasno w rulon. Krój w poprzek ostrym nożem, a potem rozluźnij wstążki palcami. Bazylię krój tuż przed podaniem, bo szybko ciemnieje.\n\nNazwa pochodzi od francuskiego słowa oznaczającego szmatkę. Sposób pasuje do szerokich, płaskich liści. Natki, koperku i tymianku nie da się tak pokroić, je się sieka.",
+    "facts": [
+      {
+        "name": "szerokość",
+        "value": "ok. 1–3 mm",
+        "note": "duże liście, np. sałatę, można kroić szerzej"
+      },
+      {
+        "name": "do czego",
+        "value": "bazylia, szpinak, szczaw, sałata",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Krojenie",
+    "group": "kształty",
+    "name": "Łódeczki",
+    "slug": "lodeczki",
+    "aliases": [
+      "cząstki",
+      "ósemki"
+    ],
+    "summary": "Podłużne kliny z okrągłego warzywa lub owocu krojonego przez środek, jak cząstki jabłka. Grubsze niż piórka.",
+    "body": "Przekrój ziemniak wzdłuż na pół, połówki na ćwiartki, a z dużych sztuk zrób ósemki. Tnij zawsze do środka, wtedy każdy kawałek ma podobną grubość. Skórkę można zostawić, jeśli jest dobrze wyszorowana.\n\nTak samo kroi się pomidory, jabłka i cytryny. Uwaga na nazwę: „łódeczki” to czasem też połówki ziemniaków lub cukinii wydrążone i nadziane. Jeśli w przepisie jest farsz, chodzi o tamte.",
+    "facts": [
+      {
+        "name": "do czego",
+        "value": "pieczone ziemniaki, pomidory do sałatki, jabłka, cytryna do podania",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  }
+]

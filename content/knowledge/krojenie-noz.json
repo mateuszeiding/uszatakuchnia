@@ -1,0 +1,204 @@
+[
+  {
+    "topic": "Krojenie",
+    "group": "praca nożem",
+    "name": "Chwyt za ostrze",
+    "slug": "chwyt-za-ostrze",
+    "aliases": ["chwyt szczypcowy", "pinch grip"],
+    "summary": "Kciuk i palec wskazujący trzymają ostrze tuż przy rękojeści, reszta dłoni rękojeść. Nóż mniej się kiwa i łatwiej nim kierować.",
+    "body": "Złap ostrze z boków tam, gdzie wychodzi z rękojeści: kciuk z jednej strony, zgięty palec wskazujący z drugiej. Pozostałe trzy palce obejmują rękojeść. Trzymaj pewnie, ale bez ściskania.\n\nTo podstawowy chwyt do krojenia warzyw, owoców i mięsa nożem szefa kuchni albo santoku. Palce leżą na bokach ostrza, nigdy pod krawędzią tnącą. Druga ręka trzyma jedzenie palcami w pazur.\n\nCzęsty błąd to palec wskazujący wyprostowany na grzbiecie noża. Przy zwykłym krojeniu ostrze łatwiej wtedy ucieka na boki. Jeśli chwyt za ostrze ci nie leży, możesz objąć całą dłonią samą rękojeść, byle nóż siedział w ręce pewnie.",
+    "facts": [
+      { "name": "do czego", "value": "większość krojenia na desce", "note": null },
+      { "name": "jaki nóż", "value": "szefa kuchni, santoku", "note": null }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Krojenie",
+    "group": "praca nożem",
+    "name": "Palce w pazur",
+    "slug": "palce-w-pazur",
+    "aliases": ["koci pazur", "claw grip"],
+    "summary": "Ułożenie ręki, która trzyma jedzenie: czubki palców podwinięte, kciuk schowany, a bok ostrza prowadzą knykcie.",
+    "body": "Oprzyj na produkcie podwinięte palce, tak żeby knykcie wystawały przed paznokcie. Kciuk i mały palec trzymaj z tyłu, za pozostałymi. Bok ostrza przesuwa się po knykciach, więc krawędź nie trafia na czubki palców.\n\nPo każdym cięciu cofnij rękę o grubość następnego plasterka. To ona decyduje, czy kawałki wyjdą równe. Nie podnoś ostrza wyżej niż knykcie, bo opadając, może trafić w palce.\n\nNajczęściej wysuwa się kciuk, zwłaszcza przy końcówce warzywa. Gdy zostaje za mały kawałek, żeby go pewnie trzymać, połóż go na płaskim boku albo odpuść ostatni plasterek.",
+    "facts": [
+      { "name": "do czego", "value": "trzymanie wszystkiego, co kroisz na desce", "note": null }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Krojenie",
+    "group": "praca nożem",
+    "name": "Stabilna deska i płaska podstawa",
+    "slug": "stabilna-deska",
+    "aliases": ["mokra ściereczka pod deską", "płaska podstawa warzywa"],
+    "summary": "Deska nie może jeździć po blacie, a warzywo toczyć się po desce. Pomaga wilgotna ściereczka i pierwsze cięcie, które robi płaski bok.",
+    "body": "Zmocz cienką ściereczkę albo ręcznik papierowy, dobrze wyciśnij i rozłóż płasko pod deską. Potem popchnij deskę ręką. Jeśli się rusza albo kiwa, popraw podkład, zanim weźmiesz nóż. Mokra, ociekająca ściereczka daje poślizg, a na grubej deska się buja.\n\nOkrągłe warzywo przekrój na pół i połóż przecięciem do deski. Jeśli ma zostać w całości, zetnij z boku cienki plasterek i obróć warzywo na tę stronę. Najbardziej uważaj przy pierwszym cięciu, bo wtedy warzywo jeszcze się toczy: przytrzymaj je pewnie, palce trzymaj z dala od linii cięcia i zacznij powoli.\n\nTypowy błąd to krojenie okrągłej marchewki albo ziemniaka na łuku skórki. Warzywo obraca się wtedy pod naciskiem, a ostrze zjeżdża w bok.",
+    "facts": [
+      { "name": "do czego", "value": "cebula, ziemniaki, marchew, buraki, dynia", "note": null }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Krojenie",
+    "group": "praca nożem",
+    "name": "Krojenie kołyszące",
+    "slug": "krojenie-kolyszace",
+    "aliases": ["krojenie na kołyskę", "rock chop", "rocking cut"],
+    "summary": "Czubek noża zostaje na desce, a tył ostrza unosi się i opada. Dobre do ziół, czosnku i drobnych warzyw.",
+    "body": "Oprzyj przód ostrza na desce i poruszaj rękojeścią w górę i w dół, przy opuszczaniu lekko pchając nóż do przodu. Druga ręka trzyma jedzenie palcami w pazur i cofa się po każdym cięciu.\n\nDo drobnego siekania zbierz zioła albo czosnek w kupkę. Drugą rękę przenieś z jedzenia na nóż: połóż wyprostowane palce płasko na grzbiecie, blisko czubka. Kołysz ostrzem przez całą kupkę, potem zgarnij ją i powtórz pod innym kątem. Zgarniaj grzbietem noża, bo skrobanie deski krawędzią ją tępi.\n\nPotrzebny jest nóż z wygiętym ostrzem. Prosty nie ma się na czym kołysać. Do wysokich warzyw ten ruch się nie nadaje, bo czubek musiałby odrywać się od deski.",
+    "facts": [
+      { "name": "do czego", "value": "zioła, czosnek, szczypiorek, seler naciowy", "note": null },
+      { "name": "jaki nóż", "value": "szefa kuchni, z wygiętym ostrzem", "note": null }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Krojenie",
+    "group": "praca nożem",
+    "name": "Krojenie z góry na dół",
+    "slug": "krojenie-z-gory-na-dol",
+    "aliases": ["krojenie pchnięciem", "push cut", "chop"],
+    "summary": "Całe ostrze odrywa się od deski i schodzi w dół, prosto albo z lekkim pchnięciem do przodu. Podstawowy ruch do warzyw.",
+    "body": "Unieś nóż nad warzywo i opuść go, aż krawędź dotknie deski. Przy twardszych rzeczach pchnij ostrze jednocześnie w dół i do przodu, wtedy wystarczy mniejszy nacisk. Ruch jest krótki i spokojny, bez uderzania w deskę.\n\nDruga ręka trzyma warzywo palcami w pazur, a bok ostrza dotyka knykci. Unoś nóż tylko tyle, ile trzeba, żeby przeszedł nad warzywem, i nie wyżej niż knykcie.\n\nTak najłatwiej kroi się nożem o prostym ostrzu, na przykład santoku albo nakiri. Nazwy bywają mieszane: „push cut” oznacza u jednych pchnięcie do przodu, u innych cięcie prosto w dół. Typowy błąd to dociskanie tępego noża siłą, bo wtedy łatwo się ześlizguje.",
+    "facts": [
+      { "name": "do czego", "value": "marchew, ziemniaki, cukinia, kapusta", "note": null },
+      { "name": "jaki nóż", "value": "santoku, nakiri, szefa kuchni", "note": null }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Krojenie",
+    "group": "praca nożem",
+    "name": "Krojenie pociągnięciem",
+    "slug": "krojenie-pociagnieciem",
+    "aliases": ["pull cut"],
+    "summary": "Długi ruch noża do siebie, prawie bez nacisku. Miękkie rzeczy, jak ryba czy mięso, mniej się gniotą i strzępią.",
+    "body": "Przyłóż do produktu tylną część ostrza, tę przy rękojeści, i pociągnij nóż do siebie, kończąc cięcie przy czubku. Tnie długość ruchu, a nie docisk. Najlepiej przejść przez plaster jednym pociągnięciem.\n\nDruga ręka tylko przytrzymuje produkt, z podwiniętymi palcami i z dala od linii cięcia. Nóż musi być ostry.\n\nTypowy błąd to krótkie szarpanie tam i z powrotem gładkim ostrzem. Na plastrze zostają wtedy schodki. Jeśli jedno pociągnięcie nie wystarczy, wróć ostrzem na początek i pociągnij jeszcze raz w tym samym miejscu.",
+    "facts": [
+      { "name": "do czego", "value": "surowa ryba, mięso bez kości, pieczeń", "note": null },
+      { "name": "jaki nóż", "value": "długi i gładki, do plastrowania albo szefa kuchni", "note": null }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Krojenie",
+    "group": "praca nożem",
+    "name": "Krojenie piłujące",
+    "slug": "krojenie-pilujace",
+    "aliases": ["piłowanie"],
+    "summary": "Długie ruchy tam i z powrotem nożem z ząbkami, bez dociskania. Do rzeczy z twardą skórką i miękkim środkiem.",
+    "body": "Połóż nóż na skórce i zacznij lekko, żeby ząbki złapały. Potem prowadź go tam i z powrotem prawie całą długością ostrza. Pracują ząbki, więc nie trzeba naciskać.\n\nDruga ręka trzyma bochenek z podwiniętymi palcami, w bezpiecznej odległości. Na początku ząbki mogą przeskoczyć po twardej skórce, więc nie przyspieszaj, dopóki nóż się w nią nie wetnie.\n\nTypowy błąd to dociskanie: chleb się zgniata, a pomidor puszcza sok. Świeżo upieczony chleb najpierw wystudź, bo ciepły miąższ się klei.",
+    "facts": [
+      { "name": "do czego", "value": "chleb, bułki, pomidory", "note": null },
+      { "name": "jaki nóż", "value": "z ząbkami, do chleba", "note": null }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Krojenie",
+    "group": "praca nożem",
+    "name": "Krojenie w poprzek włókien",
+    "slug": "krojenie-w-poprzek-wlokien",
+    "aliases": ["against the grain", "across the grain"],
+    "summary": "Nóż idzie prostopadle do włókien mięsa i je skraca, dzięki czemu plaster łatwiej pogryźć.",
+    "body": "Znajdź na mięsie równoległe linie, czyli włókna. Ustaw nóż tak, żeby je przecinał, a nie szedł wzdłuż nich. Im cieńszy plaster, tym krótsze włókna zostają do pogryzienia. Mięso przytrzymuj podwiniętymi palcami.\n\nNajwięcej zmienia to w kawałkach z grubymi, wyraźnymi włóknami, takich jak łata wołowa czy mostek.\n\nPo upieczeniu włókna słabiej widać, więc ich kierunek sprawdź jeszcze na surowym. W większym kawałku mogą zmieniać kierunek. Wtedy podziel go i każdą część obróć osobno.",
+    "facts": [
+      { "name": "do czego", "value": "steki, pieczenie, mostek, mięso na paski", "note": null },
+      { "name": "jaki nóż", "value": "szefa kuchni albo długi do plastrowania", "note": null }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Krojenie",
+    "group": "praca nożem",
+    "name": "Krojenie na ukos",
+    "slug": "krojenie-na-ukos",
+    "aliases": ["krojenie po skosie", "bias cut"],
+    "summary": "Nóż ustawiony skośnie do długości warzywa, zwykle ok. 45 stopni. Plaster ma większą powierzchnię niż przy cięciu prosto.",
+    "body": "Obróć warzywo albo nóż o ok. 45 stopni i krój zwykłym ruchem, trzymając ostrze pionowo. Zmienia się tylko kierunek cięcia na desce. Im mocniejszy skos, tym dłuższy plaster.\n\nWiększa powierzchnia łatwiej się rumieni, a kawałki mogą dojść trochę szybciej, dlatego tak kroi się warzywa do smażenia na dużym ogniu. Dużo zależy też od grubości plasterka.\n\nDruga ręka też musi się obrócić: knykcie ustaw równolegle do ostrza. Jeśli zostaną jak przy cięciu prosto, kciuk albo mały palec może wyjść na linię noża.",
+    "facts": [
+      { "name": "do czego", "value": "marchew, pietruszka, cukinia, seler naciowy, dymka", "note": null },
+      { "name": "jaki nóż", "value": "szefa kuchni, santoku", "note": null }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Krojenie",
+    "group": "praca nożem",
+    "name": "Krojenie w poziomie",
+    "slug": "krojenie-w-poziomie",
+    "aliases": ["cięcie poziome", "horizontal cut"],
+    "summary": "Ostrze idzie równolegle do deski, a dłoń leży płasko na wierzchu. Tak przecina się pierś kurczaka na cieńsze płaty.",
+    "body": "Połóż produkt płasko, blisko krawędzi deski, żeby rękojeść i palce miały miejsce. Ustaw ostrze równolegle do deski i prowadź je długimi, spokojnymi ruchami.\n\nDrugą dłoń połóż na wierzchu i lekko dociśnij. Palce mają być wyprostowane i odgięte do góry, nigdy zwisające z boku, bo tamtędy wychodzi ostrze. Tu nie używa się pazura.\n\nNie spiesz się i sprawdzaj, czy nóż nie skręca w górę, w stronę dłoni. Jeśli płat ma się tylko rozłożyć jak książka, zatrzymaj się przed drugim brzegiem. Tępy nóż wymaga siły, a przy tym cięciu to szczególnie ryzykowne.",
+    "facts": [
+      { "name": "do czego", "value": "pierś kurczaka, inne mięso bez kości", "note": null },
+      { "name": "jaki nóż", "value": "ostry i gładki, np. szefa kuchni", "note": null }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Krojenie",
+    "group": "praca nożem",
+    "name": "Zgniatanie czosnku płazem",
+    "slug": "zgniatanie-czosnku-plazem",
+    "aliases": ["rozgniatanie czosnku nożem"],
+    "summary": "Dociśnięcie ząbka płaskim bokiem noża. Łupina odchodzi, a pęknięty ząbek łatwiej posiekać.",
+    "body": "Połóż ząbek na desce, a na nim szeroki nóż na płask, krawędzią tnącą od siebie. Dociśnij bok ostrza nasadą dłoni, aż ząbek pęknie. Żeby zdjąć łupinę, wystarczy lekki nacisk. Mocniejszy rozgniata ząbek na płasko.\n\nDłoń trzymaj nad ząbkiem, z palcami odgiętymi do góry i z dala od krawędzi. Druga ręka tylko przytrzymuje rękojeść. Dociskaj, zamiast walić pięścią, bo ząbek potrafi się wyślizgnąć.\n\nNie rób tego wąskim nożykiem, bo dłoń ma na nim za mało miejsca. Zanim zaczniesz siekać, wytrzyj ręce i rękojeść, jeśli są śliskie.",
+    "facts": [
+      { "name": "do czego", "value": "obieranie czosnku, przygotowanie do siekania", "note": null },
+      { "name": "jaki nóż", "value": "szeroki: szefa kuchni, santoku", "note": null }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Krojenie",
+    "group": "praca nożem",
+    "name": "Stalka i ostrzałka",
+    "slug": "stalka-i-ostrzalka",
+    "aliases": ["musak", "honing", "sharpening"],
+    "summary": "Stalka prostuje podwiniętą krawędź noża, ostrzałka i kamień zdejmują metal i robią nową. Jedno nie zastąpi drugiego.",
+    "body": "Krawędź noża podwija się podczas krojenia. Zwykła stalowa stalka ustawia ją z powrotem i prawie nie zdejmuje metalu. Tępego noża nie naostrzy. Do tego potrzebna jest ostrzałka albo kamień, które ścierają metal. Pręty diamentowe też ścierają, choć wyglądają jak stalka.\n\nOprzyj czubek stalki na desce i trzymaj ją pionowo, z palcami schowanymi za osłoną rękojeści. Prowadź ostrze w dół i do siebie, od nasady po czubek, pod kątem ok. 15–20 stopni, lekko i na zmianę z obu stron. Po kilka ruchów na stronę wystarczy. Potem wytrzyj nóż.\n\nStalki możesz używać często, nawet przed każdym krojeniem, a ostrzyć dopiero wtedy, gdy stalka przestaje pomagać. Noże z bardzo twardej stali, na przykład wiele japońskich, zwykle ostrzy się na kamieniu zamiast prowadzić po stalce. Tępy nóż wymaga siły i łatwiej się ześlizguje, więc bywa groźniejszy od ostrego.",
+    "facts": [
+      { "name": "do czego", "value": "stalka do prostowania krawędzi, ostrzałka i kamień do ostrzenia", "note": null },
+      { "name": "jaki nóż", "value": "z gładkim ostrzem", "note": null }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  }
+]

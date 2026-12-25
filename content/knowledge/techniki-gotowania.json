@@ -1,0 +1,565 @@
+[
+  {
+    "topic": "Techniki gotowania",
+    "group": "smażenie",
+    "name": "Szklenie",
+    "slug": "szklenie",
+    "aliases": [
+      "zeszklenie"
+    ],
+    "summary": "Powolne smażenie warzyw, najczęściej cebuli, w małej ilości tłuszczu: mają zmięknąć i nie zmienić koloru. Rumienienie idzie dalej, do brązu.",
+    "body": "Cebula traci ostrość, mięknie i oddaje smak do tłuszczu. To łagodna baza zup, sosów i farszów, w których brązowy kolor i smak smażonej cebuli by przeszkadzały.\n\nCebula ma cicho syczeć. Szczypta soli wyciąga z niej wodę i pomaga jej zmięknąć. Gdy głośno skwierczy albo brzegi ciemnieją, ogień jest za duży: zmniejsz go i zamieszaj. Lekko złote brzegi rzadko psują danie, przypalone dają gorycz.",
+    "facts": [
+      {
+        "name": "ogień",
+        "value": "mały do średniego",
+        "note": null
+      },
+      {
+        "name": "po czym poznać",
+        "value": "cebula miękka i półprzezroczysta, bez brązowych brzegów",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Techniki gotowania",
+    "group": "smażenie",
+    "name": "Rumienienie",
+    "slug": "rumienienie",
+    "aliases": [
+      "zrumienienie",
+      "przyrumienianie"
+    ],
+    "summary": "Smażenie lub pieczenie do złotego albo brązowego koloru. Chodzi o smak i kolor powierzchni, a nie o ugotowanie środka.",
+    "body": "Brązowa powierzchnia ma smak, którego nie da samo gotowanie. Powstaje głównie w reakcji białek z cukrami, a w cebuli i innych słodkich warzywach także z samych cukrów.\n\nWilgoć przeszkadza: dopóki powierzchnia jest mokra, jej temperatura trzyma się okolic wrzenia wody i kolor prawie nie rusza. Dlatego osusz składniki i zostaw między nimi miejsce. Na zatłoczonej patelni woda nie nadąża odparować i wszystko dusi się w parze. Zatrzymaj się na brązie, bo czarne jest gorzkie.",
+    "facts": [
+      {
+        "name": "ogień",
+        "value": "średni do dużego",
+        "note": null
+      },
+      {
+        "name": "temperatura",
+        "value": "powierzchnia ok. 150 °C",
+        "note": "wolniej rumieni się też w niższej"
+      },
+      {
+        "name": "po czym poznać",
+        "value": "równy złoty lub brązowy kolor, zapach pieczonego",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Techniki gotowania",
+    "group": "smażenie",
+    "name": "Obsmażanie",
+    "slug": "obsmazanie",
+    "aliases": [
+      "obsmażenie"
+    ],
+    "summary": "Krótkie smażenie mięsa na mocnym ogniu, tylko do zrumienienia z wierzchu. Środek dochodzi potem: w sosie, piekarniku albo na mniejszym ogniu.",
+    "body": "Robi się to dla smaku: brązowa skórka i osad na dnie wzbogacają cały gulasz albo sos. Obsmażanie nie zamyka soków w środku. Mięso traci je i tak, a o soczystości decyduje głównie to, jak mocno się nagrzeje.\n\nOsusz mięso papierowym ręcznikiem, rozgrzej tłuszcz i smaż partiami. Najczęstszy błąd to wrzucenie wszystkiego naraz: patelnia stygnie, mięso puszcza wodę i szarzeje. Osadu z dna nie wyrzucaj, przyda się do deglasowania.\n\nObsmażone mięso w środku jest nadal surowe. Nie podjadaj go i odkładaj na osobny talerz.",
+    "facts": [
+      {
+        "name": "ogień",
+        "value": "duży",
+        "note": null
+      },
+      {
+        "name": "po czym poznać",
+        "value": "brązowa skórka, środek jeszcze surowy",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Techniki gotowania",
+    "group": "smażenie",
+    "name": "Smażenie w głębokim tłuszczu",
+    "slug": "smazenie-w-glebokim-tluszczu",
+    "aliases": [
+      "głębokie smażenie",
+      "smażenie we fryturze"
+    ],
+    "summary": "Smażenie w gorącym oleju, w którym jedzenie pływa albo jest całe zanurzone. Rumieni się ze wszystkich stron naraz, inaczej niż na patelni.",
+    "body": "Tak smaży się pączki, faworki, frytki i rzeczy w cieście. Pilnuj temperatury, najlepiej termometrem. W za chłodnym oleju jedzenie wychodzi tłuste i miękkie, w za gorącym ciemnieje, zanim środek dojdzie. Smaż małymi partiami, bo każda porcja studzi olej, i daj mu się znów rozgrzać.\n\nNalej oleju najwyżej do jednej trzeciej wysokości garnka, osusz jedzenie i nie odchodź od kuchenki. Gdy olej zaczyna dymić, wyłącz grzanie.\n\nPłonącego oleju nigdy nie gaś wodą i nie przenoś garnka. Wyłącz grzanie, jeśli możesz to zrobić bezpiecznie. Mały ogień w garnku przykryj metalową pokrywką i zostaw do wystygnięcia. Jeśli ogień jest większy, wyjdź i dzwoń pod 112.",
+    "facts": [
+      {
+        "name": "temperatura",
+        "value": "zwykle ok. 160–190 °C",
+        "note": "zależnie od potrawy"
+      },
+      {
+        "name": "po czym poznać",
+        "value": "jedzenie od razu otacza się bąbelkami i równo się złoci",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Techniki gotowania",
+    "group": "smażenie",
+    "name": "Stir-fry",
+    "slug": "stir-fry",
+    "aliases": [
+      "smażenie w woku"
+    ],
+    "summary": "Szybkie smażenie drobno pokrojonych składników na dużym ogniu, prawie cały czas w ruchu. W odróżnieniu od duszenia bez pary i bez dużej ilości płynu.",
+    "body": "Małe, równe kawałki dochodzą szybko, więc warzywa zostają jędrne, a mięso zdąży się zrumienić. Wszystko pokrój i przygotuj wcześniej, łącznie z sosem, bo w trakcie nie będzie na to czasu.\n\nDomowa kuchenka grzeje dużo słabiej niż palnik w restauracji, więc smaż partiami: osobno mięso, osobno warzywa, a na końcu połącz je z sosem. Przeładowany wok stygnie i składniki duszą się we własnej wodzie. Zwykła duża patelnia też się nadaje.",
+    "facts": [
+      {
+        "name": "ogień",
+        "value": "duży",
+        "note": null
+      },
+      {
+        "name": "po czym poznać",
+        "value": "głośno skwierczy, a na dnie nie zbiera się woda",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Techniki gotowania",
+    "group": "gotowanie i duszenie",
+    "name": "Blanszowanie",
+    "slug": "blanszowanie",
+    "aliases": [
+      "obgotowanie"
+    ],
+    "summary": "Krótkie zanurzenie we wrzątku, zwykle zakończone schłodzeniem w zimnej wodzie. To obróbka wstępna, a nie gotowanie do miękkości.",
+    "body": "Warzywa zachowują kolor i jędrność, a pomidory i brzoskwinie łatwo obrać: skórka zaczyna odchodzić sama. Przed mrożeniem blanszowanie zatrzymuje enzymy, które psułyby smak i kolor warzyw w zamrażarce.\n\nWrzucaj do dużej ilości mocno wrzącej wody, a potem od razu przełóż do bardzo zimnej, najlepiej z lodem. Bez schłodzenia warzywa gotują się dalej od własnego ciepła i miękną. Po wystudzeniu dobrze je odsącz.",
+    "facts": [
+      {
+        "name": "ogień",
+        "value": "duży, woda cały czas wrze",
+        "note": null
+      },
+      {
+        "name": "po czym poznać",
+        "value": "żywy kolor, warzywo nadal jędrne; u pomidora pęka skórka",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Techniki gotowania",
+    "group": "gotowanie i duszenie",
+    "name": "Gotowanie na małym ogniu",
+    "slug": "gotowanie-na-malym-ogniu",
+    "aliases": [
+      "pyrkanie"
+    ],
+    "summary": "Gotowanie w płynie, który ledwo się rusza, tuż poniżej pełnego wrzenia. Przy mocnym gotowaniu bąble są duże i cała powierzchnia się burzy.",
+    "body": "Tak gotuje się rosół, gulasze, sosy i twardsze kawałki mięsa. Twarda tkanka łączna potrzebuje czasu, żeby zmięknąć, a mocne wrzenie niewiele to przyspiesza. Za to szarpie mięso, mąci wywar i szybko odparowuje płyn.\n\nDoprowadź płyn do wrzenia, a potem zmniejsz ogień. Zajrzyj po chwili jeszcze raz, zwłaszcza pod pokrywkę: przykryty garnek mocniej się nagrzewa i łatwo wraca do pełnego wrzenia.",
+    "facts": [
+      {
+        "name": "ogień",
+        "value": "mały",
+        "note": null
+      },
+      {
+        "name": "temperatura",
+        "value": "ok. 85–95 °C",
+        "note": null
+      },
+      {
+        "name": "po czym poznać",
+        "value": "pojedyncze małe bąbelki, powierzchnia lekko drży",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Techniki gotowania",
+    "group": "gotowanie i duszenie",
+    "name": "Duszenie",
+    "slug": "duszenie",
+    "aliases": [],
+    "summary": "Powolne gotowanie pod przykryciem w małej ilości płynu, często po obsmażeniu. W zwykłym gotowaniu składniki są całe zalane wodą.",
+    "body": "Najlepiej służy twardszym, poprzerastanym kawałkom mięsa: długie, łagodne grzanie zamienia ich tkankę łączną w miękką żelatynę. Smak zostaje w garnku, bo płyn staje się sosem. Dusić można na kuchence albo w piekarniku.\n\nPłyn ma tylko lekko pyrkać. Jeśli mięso jest twarde, zwykle potrzebuje więcej czasu, a nie większego ognia. Zaglądaj, czy płyn nie wyparował, i dolewaj po trochu. Chude, delikatne kawałki od długiego duszenia robią się suche.",
+    "facts": [
+      {
+        "name": "ogień",
+        "value": "mały",
+        "note": null
+      },
+      {
+        "name": "płyn",
+        "value": "mało, składniki wystają ponad powierzchnię",
+        "note": null
+      },
+      {
+        "name": "po czym poznać",
+        "value": "widelec wchodzi w mięso bez oporu",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Techniki gotowania",
+    "group": "gotowanie i duszenie",
+    "name": "Redukowanie",
+    "slug": "redukowanie",
+    "aliases": [
+      "redukcja",
+      "odparowanie"
+    ],
+    "summary": "Gotowanie płynu bez pokrywki, aż część wody odparuje. Sos gęstnieje i nabiera smaku bez dodawania mąki ani skrobi.",
+    "body": "Woda znika, a smak zostaje, więc sos robi się mocniejszy. Im szersze naczynie, tym szybciej to idzie. Pod koniec pilnuj garnka, bo gęsty sos łatwo przypalić.\n\nSól też zostaje. Dopraw na końcu, inaczej sos posolony w sam raz na początku wyjdzie przesolony. Zredukowany za mocno rozrzedź odrobiną wody albo niesolonego bulionu.",
+    "facts": [
+      {
+        "name": "ogień",
+        "value": "średni, bez pokrywki",
+        "note": null
+      },
+      {
+        "name": "po czym poznać",
+        "value": "sos oblepia łyżkę, a ślad po palcu nie zalewa się od razu",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Techniki gotowania",
+    "group": "gotowanie i duszenie",
+    "name": "Kąpiel wodna",
+    "slug": "kapiel-wodna",
+    "aliases": [
+      "bain-marie"
+    ],
+    "summary": "Podgrzewanie w misce ustawionej nad garnkiem z gorącą wodą. Grzeje łagodniej niż palnik, bo naczynie ogrzewa para.",
+    "body": "Przydaje się do rzeczy, które łatwo przypalić albo ściąć: czekolady, kremów z żółtek, sosu holenderskiego. Wody nalej mało, tak żeby nie dotykała miski, i utrzymuj ją gorącą, ale bez mocnego wrzenia.\n\nPrzy czekoladzie uważaj na wilgoć. Kilka kropel wody albo skroplona para wystarczą, żeby zbiła się w grudkowatą masę. Miska i łyżka muszą być suche, a czekolady się nie przykrywa. Zbitą można jeszcze uratować na polewę, wmieszając po trochu ciepłą śmietankę lub mleko.\n\nMiskę zdejmuj przez rękawicę, bo para spod spodu parzy.",
+    "facts": [
+      {
+        "name": "ogień",
+        "value": "mały",
+        "note": null
+      },
+      {
+        "name": "po czym poznać",
+        "value": "woda paruje, ale się nie burzy",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Techniki gotowania",
+    "group": "sosy",
+    "name": "Deglasowanie",
+    "slug": "deglasowanie",
+    "aliases": [],
+    "summary": "Wlanie odrobiny płynu na gorącą patelnię, żeby rozpuścić brązowy osad po smażeniu. Od tego zaczyna się szybki sos.",
+    "body": "Osad na dnie to zrumienione soki z mięsa lub warzyw, czyli gotowy smak. Zlej nadmiar tłuszczu, wlej trochę wina, bulionu albo wody i zeskrob dno drewnianą łyżką. Potem zwykle redukuje się płyn do gęstości sosu.\n\nOsad ma być brązowy. Czarny jest spalony i da gorycz, więc wtedy lepiej umyć patelnię. Nie lej za dużo płynu, bo rozcieńczysz smak.\n\nAlkohol wlewaj po zdjęciu patelni z palnika, bo jego opary mogą się zapalić. Uważaj też na gorącą parę.",
+    "facts": [
+      {
+        "name": "płyn",
+        "value": "mało, tyle żeby przykrył dno",
+        "note": null
+      },
+      {
+        "name": "po czym poznać",
+        "value": "dno patelni jest czyste, a płyn zbrązowiał",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Techniki gotowania",
+    "group": "sosy",
+    "name": "Emulsja",
+    "slug": "emulsja",
+    "aliases": [
+      "emulgowanie"
+    ],
+    "summary": "Tłuszcz i woda połączone w jednolity sos dzięki rozbiciu na drobne kropelki. Tak powstają majonez, winegret i sos holenderski.",
+    "body": "Olej i woda same się rozdzielają. Trzeba je mocno ubić, a pomaga składnik, który trzyma krople osobno: żółtko, słabiej musztarda. Majonez jest trwały, a zwykły winegret rozwarstwia się po chwili i wystarczy go znów wstrząsnąć.\n\nTłuszcz dolewaj powoli, na początku niemal po kropli. Za szybko wlany sprawia, że sos się warzy: robi się rzadki i tłusty. Na ratunek weź do czystej miski łyżeczkę musztardy albo świeże żółtko i po trochu wbijaj w to zwarzony sos.\n\nDomowy majonez ma surowe jajka. Trzymaj go w lodówce i zjedz szybko. Dla małych dzieci, kobiet w ciąży, osób starszych i z osłabioną odpornością użyj jajek pasteryzowanych.",
+    "facts": [
+      {
+        "name": "po czym poznać",
+        "value": "sos gęsty i gładki, bez oczek tłuszczu",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Techniki gotowania",
+    "group": "sosy",
+    "name": "Zasmażka",
+    "slug": "zasmazka",
+    "aliases": [
+      "roux"
+    ],
+    "summary": "Mąka podsmażona w tłuszczu, która zagęszcza zupy i sosy. W odróżnieniu od skrobi z zimną wodą jest smażona, więc sama daje smak.",
+    "body": "Tłuszczu i mąki bierze się mniej więcej po równo. Smażenie usuwa smak surowej mąki, a tłuszcz rozdziela jej ziarenka, dzięki czemu sos nie ma grudek. Jasna pasuje do beszamelu, rumiana do ciemnych sosów. Im ciemniejsza, tym więcej ma smaku i tym słabiej zagęszcza.\n\nPłyn wlewaj po trochu i mieszaj rózgą do gładkości, zanim dolejesz więcej. Najłatwiej połączyć gorącą zasmażkę z zimnym płynem albo przestudzoną z gorącym. Potem całość zagotuj, bo dopiero wtedy sos w pełni gęstnieje. Spalonej zasmażki nie da się uratować, zrób nową.",
+    "facts": [
+      {
+        "name": "ogień",
+        "value": "mały do średniego",
+        "note": null
+      },
+      {
+        "name": "po czym poznać",
+        "value": "gładka pasta, która nie pachnie już surową mąką",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Techniki gotowania",
+    "group": "sosy",
+    "name": "Zagęszczanie skrobią",
+    "slug": "zageszczanie-skrobia",
+    "aliases": [
+      "zawiesina ze skrobi"
+    ],
+    "summary": "Skrobia rozmieszana w zimnej wodzie i wlana do gorącego sosu pod koniec gotowania. Szybsza niż zasmażka i bez dodatkowego tłuszczu.",
+    "body": "Skrobię zawsze najpierw rozmieszaj w zimnej wodzie. Wsypana prosto do gorącego płynu od razu zbija się w grudki. Zamieszaj ją jeszcze raz tuż przed wlaniem, bo osiada na dnie, i dolewaj po trochu, cały czas mieszając.\n\nSkrobia kukurydziana potrzebuje krótkiego zagotowania. Ziemniaczana zagęszcza mocniej i w niższej temperaturze, ale gorzej znosi gotowanie: zdejmij sos z ognia, gdy tylko zgęstnieje. Każda przy długim gotowaniu słabnie i sos znów się rozrzedza.",
+    "facts": [
+      {
+        "name": "płyn",
+        "value": "zimny do rozmieszania, gorący do zagęszczenia",
+        "note": null
+      },
+      {
+        "name": "po czym poznać",
+        "value": "sos gęstnieje i oblepia łyżkę",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Techniki gotowania",
+    "group": "sosy",
+    "name": "Hartowanie śmietany i jajek",
+    "slug": "hartowanie-smietany-i-jajek",
+    "aliases": [
+      "hartowanie",
+      "temperowanie jajek"
+    ],
+    "summary": "Stopniowe ogrzanie śmietany lub jajek odrobiną gorącego płynu, zanim trafią do garnka. Dzięki temu się nie zważą ani nie zetną w kłaczki.",
+    "body": "Do miseczki ze śmietaną albo roztrzepanymi jajkami wlewaj po trochu gorącą zupę, cały czas mieszając. Gdy mieszanka jest ciepła, wlej ją do garnka. Zimna śmietana albo jajka wlane prosto do wrzątku łatwo robią grudki.\n\nHartowanie zmniejsza ryzyko, ale go nie usuwa. Po dodaniu śmietany nie gotuj już mocno zupy, zwłaszcza kwaśnej. Tłusta śmietana jest odporniejsza niż chuda. Kremy z samych żółtek ścinają się powyżej ok. 80–85 °C. Krem z mąką lub skrobią można zagotować.\n\nSamo hartowanie nie czyni jajek bezpiecznymi. Trzeba je potem podgrzać w całej potrawie do ok. 71 °C.",
+    "facts": [
+      {
+        "name": "ogień",
+        "value": "mały, po dodaniu bez mocnego wrzenia",
+        "note": null
+      },
+      {
+        "name": "po czym poznać",
+        "value": "płyn gładki, bez białych kłaczków",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Techniki gotowania",
+    "group": "sosy",
+    "name": "Woda z makaronu w sosie",
+    "slug": "woda-z-makaronu-w-sosie",
+    "aliases": [
+      "woda po makaronie"
+    ],
+    "summary": "Mętna woda po gotowaniu makaronu, dolewana do sosu. Ma w sobie skrobię, więc wiąże tłuszcz z wodą, czego zwykła woda tak dobrze nie zrobi.",
+    "body": "Odlej kubek wody, zanim odcedzisz makaron. Potem połącz makaron z sosem na patelni, dolej trochę wody i energicznie mieszaj. Sos robi się kremowy i trzyma się makaronu, zamiast spływać na dno.\n\nIm mniej wody w garnku, tym więcej w niej skrobi i tym lepiej działa. Dolewaj po trochu: przy zbyt małej ilości sos bywa tłusty i rozwarstwiony, przy zbyt dużej wodnisty. Woda jest osolona, więc sos dopraw dopiero po jej dodaniu.",
+    "facts": [
+      {
+        "name": "płyn",
+        "value": "po trochu, w miarę potrzeby",
+        "note": null
+      },
+      {
+        "name": "po czym poznać",
+        "value": "sos oblepia makaron, a na dnie nie stoi woda ani tłuszcz",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Techniki gotowania",
+    "group": "ciasta i masy",
+    "name": "Zaczyn",
+    "slug": "zaczyn",
+    "aliases": [
+      "rozczyn"
+    ],
+    "summary": "Drożdże wymieszane z ciepłym płynem, odrobiną mąki i cukru, odstawione, żeby ruszyły. Pierwszy krok przed zrobieniem właściwego ciasta.",
+    "body": "Robi się go głównie ze świeżych drożdży. Rozprowadza je i od razu pokazuje, czy żyją. Jeśli mimo ciepła nic się nie dzieje, nie dodawaj mąki i jajek, tylko zacznij od nowa z innymi drożdżami. Drożdże instant można wymieszać prosto z mąką, bez zaczynu.\n\nPłyn ma być przyjemnie ciepły, nie gorący. Za gorący osłabia drożdże, a potem je zabija. Chłodny im nie szkodzi, tylko wszystko trwa dłużej.\n\nZaczyn to nie zakwas: zakwas prowadzi się bez dodawania drożdży, dokarmiając mąkę z wodą przez wiele dni.",
+    "facts": [
+      {
+        "name": "temperatura",
+        "value": "płyn ok. 35–40 °C",
+        "note": "ok. 60 °C zabija drożdże"
+      },
+      {
+        "name": "po czym poznać",
+        "value": "na wierzchu piana i bąble, całość wyraźnie urosła",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Techniki gotowania",
+    "group": "ciasta i masy",
+    "name": "Wyrabianie ciasta",
+    "slug": "wyrabianie-ciasta",
+    "aliases": [
+      "wyrabianie"
+    ],
+    "summary": "Ugniatanie i rozciąganie ciasta, aż stanie się gładkie i sprężyste. Potrzebne w cieście drożdżowym i na makaron, szkodzi kruchemu.",
+    "body": "Podczas wyrabiania w cieście powstaje gluten, czyli elastyczna siatka, która zatrzymuje gaz z drożdży. Dzięki niej ciasto rośnie w górę i trzyma kształt. Kruche ciasto tylko krótko się zagniata, do połączenia składników, bo od wyrabiania robi się twarde.\n\nSprawdzian: rozciągnij w palcach mały kawałek. Dobrze wyrobione ciasto daje cienką błonkę, przez którą prześwituje światło. Jeśli od razu się rwie, wyrabiaj dalej. Ciasto pełnoziarniste rwie się łatwiej i próba bywa myląca.\n\nTypowy błąd to dosypywanie mąki przy każdym przyklejeniu. Ciasto na początku się klei, a nadmiar mąki daje suchy, zbity wypiek.",
+    "facts": [
+      {
+        "name": "po czym poznać",
+        "value": "ciasto gładkie, sprężyste, odchodzi od ręki",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Techniki gotowania",
+    "group": "ciasta i masy",
+    "name": "Składanie ciasta",
+    "slug": "skladanie-ciasta",
+    "aliases": [
+      "stretch and fold"
+    ],
+    "summary": "Rozciąganie brzegów ciasta chlebowego i zakładanie ich na środek, z przerwami, w trakcie wyrastania. Zastępuje całość lub część wyrabiania.",
+    "body": "Służy głównie luźnym, klejącym ciastom na chleb, pizzę czy focaccię, które trudno wyrabiać na blacie. Każda seria wzmacnia gluten, a w przerwach ciasto odpoczywa i znów daje się rozciągać.\n\nZwilż ręce, podnieś brzeg ciasta, rozciągnij go do góry i załóż na środek. Obróć miskę o ćwiartkę i powtórz dookoła. Nie ciągnij na siłę: jeśli ciasto stawia opór albo się rwie, daj mu odpocząć.\n\nTo co innego niż składanie ciasta francuskiego, gdzie chodzi o warstwy ciasta i masła.",
+    "facts": [
+      {
+        "name": "po czym poznać",
+        "value": "ciasto coraz gładsze, trzyma kształt i mniej się rozlewa",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Techniki gotowania",
+    "group": "ciasta i masy",
+    "name": "Ubijanie na sztywno",
+    "slug": "ubijanie-na-sztywno",
+    "aliases": [
+      "ubijanie piany",
+      "sztywna piana"
+    ],
+    "summary": "Wtłaczanie powietrza w białka albo śmietankę, aż masa stoi i nie opada z trzepaczki. Przy miękkiej pianie czubek się zawija.",
+    "body": "Miska i trzepaczka do białek muszą być czyste i suche. Tłuszcz, także z kropli żółtka, przeszkadza pianie urosnąć. Cukier dodawaj po trochu, gdy białka już się spienią, a jeszcze nie są sztywne.\n\nŚmietanka potrzebuje co najmniej 30% tłuszczu i musi być zimna, ciepła słabo się ubija. Pod koniec zwolnij, bo od sztywnej do przebitej jest chwila. Przebite białka są grudkowate i puszczają wodę. Przebita śmietanka robi się ziarnista i zmienia się w masło; na początku pomaga wmieszanie odrobiny płynnej śmietanki.\n\nPiana w deserze bez pieczenia to nadal surowe jajko. Dla małych dzieci, kobiet w ciąży, osób starszych i z osłabioną odpornością użyj białek pasteryzowanych.",
+    "facts": [
+      {
+        "name": "temperatura",
+        "value": "śmietanka prosto z lodówki",
+        "note": null
+      },
+      {
+        "name": "po czym poznać",
+        "value": "po wyjęciu trzepaczki czubek stoi prosto, masa jest gładka",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  },
+  {
+    "topic": "Techniki gotowania",
+    "group": "ciasta i masy",
+    "name": "Delikatne mieszanie szpatułką",
+    "slug": "delikatne-mieszanie-szpatulka",
+    "aliases": [
+      "wmieszanie piany"
+    ],
+    "summary": "Łączenie lekkiej piany z cięższą masą kilkoma szerokimi ruchami od dołu do góry. Zwykłe mieszanie wybiłoby z niej powietrze.",
+    "body": "Powietrze w pianie podnosi biszkopt i daje lekkość musom. Najpierw wmieszaj w ciężką masę mniej więcej jedną trzecią piany, żeby ją rozluźnić. Resztę wyłóż na wierzch, a nie odwrotnie, bo ciężka masa zgniotłaby pianę.\n\nWbij szpatułkę w środek, przeciągnij po dnie i wywiń masę do góry, a potem obróć miskę. Szeroka miska ułatwia sprawę. Skończ, gdy znikną smugi. Najczęstszy błąd to mieszanie „na wszelki wypadek”: ciasto opada i wychodzi zbite.",
+    "facts": [
+      {
+        "name": "po czym poznać",
+        "value": "jednolity kolor bez smug, masa nadal puszysta",
+        "note": null
+      }
+    ],
+    "ingredient": null,
+    "terms": [],
+    "image": null,
+    "status": "draft"
+  }
+]
