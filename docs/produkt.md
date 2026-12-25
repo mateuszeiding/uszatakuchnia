@@ -160,6 +160,7 @@ Oceny omówione z właścicielem i wpisane 25.12, razem z krótkimi opisami 19 s
 **Duże obszary:**
 - **Wyzwania** → w toku (brief dla designera, 18.11). Ustalenia z właścicielem: trening i zabawa, zadania w stylu kulinarnych programów konkursowych, ale ogólne (nic pod konkretny program); bez linku do przepisu; trudność 1–5 w atrakcyjnej formie; limit czasu tylko jako informacja, bez zegara; lista + „Losuj”; „zrobione” na urządzeniu; filtry później; bez zadań zespołowych.
 - **Wiki.** Składniki (opis, przechowywanie, odmiany, zamienniki, przepisy z tym składnikiem), techniki, style gotowania; słowa kluczowe w krokach z dymkiem i linkiem. Publiczna karta składnika z makro jest zaprojektowana (`Makro.html`) i odłożona do Wiki.
+- **Profil składnika i skutki zamiany (26.12, właściciel).** Składnik ma cechy smaku (sól, kwas, ostrość, tłuszcz, dym…), a przepis jest punktem odniesienia, więc przy zamianie aplikacja mówi, co się zmieni: „wyjdzie ostrzej i tłuściej”. Liczone z parametrów, bez AI. Pierwszy krok: próba na papierze na 14 ocenionych zamianach i leczo. Opis, ograniczenia i plan: `docs/koncepcja-profil-skladnikow.md`.
 
 ## Ryzyka i dług
 
