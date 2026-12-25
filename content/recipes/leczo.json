@@ -1,0 +1,154 @@
+{
+  "name": "Leczo",
+  "servings": 4,
+  "timeMin": 55,
+  "timeMax": 65,
+  "difficulty": 1,
+  "status": "draft",
+  "cautions": [],
+  "taxonomy": {
+    "dish": [
+      "danie główne"
+    ],
+    "base": [
+      "mięso",
+      "warzywa"
+    ],
+    "practical": [
+      "1 garnek"
+    ]
+  },
+  "ingredients": [
+    {
+      "key": "cebula",
+      "ingredient": "Cebula",
+      "quantity": "350",
+      "unit": "g"
+    },
+    {
+      "key": "czosnek",
+      "ingredient": "Czosnek",
+      "quantity": "4",
+      "unit": "ząbek"
+    },
+    {
+      "key": "olej",
+      "ingredient": "Olej roślinny",
+      "quantity": "4",
+      "unit": "łyżka"
+    },
+    {
+      "key": "mysliwska",
+      "ingredient": "Kiełbasa myśliwska",
+      "quantity": "100–150",
+      "unit": "g"
+    },
+    {
+      "key": "podsuszana",
+      "ingredient": "Kiełbasa podsuszana",
+      "quantity": "100–150",
+      "unit": "g",
+      "note": "dowolna"
+    },
+    {
+      "key": "papryka",
+      "ingredient": "Papryka",
+      "quantity": "900",
+      "unit": "g",
+      "note": "najlepiej w różnych kolorach"
+    },
+    {
+      "key": "pomidory",
+      "ingredient": "Pomidor",
+      "quantity": "900",
+      "unit": "g"
+    },
+    {
+      "key": "papryka-slodka",
+      "ingredient": "Papryka słodka",
+      "quantity": "1",
+      "unit": "łyżka"
+    },
+    {
+      "key": "papryka-wedzona",
+      "ingredient": "Papryka wędzona",
+      "quantity": "1",
+      "unit": "łyżeczka"
+    },
+    {
+      "key": "chili",
+      "ingredient": "Chili mielone",
+      "quantity": "0.25",
+      "unit": "łyżeczka"
+    },
+    {
+      "key": "sol",
+      "ingredient": "Sól",
+      "quantity": "1",
+      "unit": "łyżeczka"
+    },
+    {
+      "key": "pieprz",
+      "ingredient": "Pieprz czarny",
+      "quantity": "0.25",
+      "unit": "łyżeczka"
+    },
+    {
+      "key": "oregano",
+      "ingredient": "Oregano",
+      "quantity": "1",
+      "unit": "garść",
+      "note": "świeże"
+    },
+    {
+      "key": "cytryna",
+      "ingredient": "Cytryna",
+      "unit": "do smaku",
+      "note": "sok"
+    }
+  ],
+  "equipment": [
+    {
+      "name": "Garnek",
+      "spec": "duży"
+    }
+  ],
+  "sources": [
+    {
+      "name": "Ania Gotuje, Leczo",
+      "url": "https://aniagotuje.pl/przepis/leczo",
+      "note": null,
+      "relation": "based_on"
+    }
+  ],
+  "steps": [
+    {
+      "text": "Pokrój cebulę {{ing:cebula}} w grubą kostkę. Rozgrzej olej {{ing:olej}} w dużym garnku na średnim ogniu, wrzuć cebulę i smaż 5 minut.",
+      "hints": []
+    },
+    {
+      "text": "Pokrój czosnek {{ing:czosnek}} w plasterki, a kiełbasę myśliwską {{ing:mysliwska}} i podsuszaną {{ing:podsuszana}} w grube półplasterki. Dorzuć do cebuli i smaż 10 minut bez przykrywki, mieszając co jakiś czas.",
+      "hints": [
+        "Lubisz bardziej mięsne leczo? Daj więcej kiełbasy."
+      ]
+    },
+    {
+      "text": "Pokrój paprykę {{ing:papryka}} w paski szerokości ok. 1 cm, a pomidory {{ing:pomidory}} w grubą kostkę. Wrzuć do garnka razem z papryką słodką {{ing:papryka-slodka}}, wędzoną {{ing:papryka-wedzona}}, chili {{ing:chili}} i solą {{ing:sol}}. Wymieszaj.",
+      "hints": [
+        "Jeśli gotujesz dla kogoś, kto lubi ostrzej, postaw chili na stole, zamiast sypać więcej do garnka."
+      ]
+    },
+    {
+      "text": "Przykryj i duś na małym ogniu 20–25 minut, mieszając co 5 minut. Papryka ma być miękka, ale jeszcze w całości.",
+      "hints": []
+    },
+    {
+      "text": "Posiekaj oregano {{ing:oregano}}. Dodaj je z pieprzem {{ing:pieprz}} i gotuj 5 minut bez przykrywki.",
+      "hints": []
+    },
+    {
+      "text": "Wyłącz ogień, dodaj trochę soku z cytryny, spróbuj i dopraw.",
+      "hints": []
+    }
+  ]
+}
