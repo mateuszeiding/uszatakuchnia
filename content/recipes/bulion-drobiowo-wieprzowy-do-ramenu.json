@@ -135,7 +135,9 @@
       "section": "Przygotowanie mięsa",
       "text": "Obetnij łapkom {{ing:lapki}} pazury i wytnij ciemne miejsca.",
       "optional": true,
-      "hints": []
+      "hints": [],
+      "timeMin": null,
+      "timeMax": null
     },
     {
       "stepNo": 2,
@@ -143,25 +145,33 @@
       "text": "Zagotuj wodę w garnku i wrzuć korpusy {{ing:korpusy}}, łapki i wieprzowinę {{ing:wieprzowina}}. Gotuj ok. 5 minut od ponownego zagotowania i cały czas zbieraj szumowiny. Potem odcedź i opłucz wszystko pod zimną wodą.",
       "hints": [
         "Krew i zanieczyszczenia z mięsa zmętniłyby bulion."
-      ]
+      ],
+      "timeMin": 5,
+      "timeMax": null
     },
     {
       "stepNo": 3,
       "section": "Gotowanie",
       "text": "Cebulę {{ing:cebula}}, marchew {{ing:marchew}}, pora {{ing:por}} i kapustę {{ing:kapusta}} pokrój na duże kawałki, a imbir {{ing:imbir}} w plastry. Czosnek {{ing:czosnek}} obierz.",
-      "hints": []
+      "hints": [],
+      "timeMin": 0,
+      "timeMax": null
     },
     {
       "stepNo": 4,
       "section": "Gotowanie",
       "text": "Do czystego garnka włóż wieprzowinę, na nią korpusy, a na wierzch łapki. Dorzuć warzywa, czosnek, imbir i słoninę {{ing:slonina}}.",
-      "hints": []
+      "hints": [],
+      "timeMin": 0,
+      "timeMax": null
     },
     {
       "stepNo": 5,
       "section": "Gotowanie",
       "text": "Zalej wodą {{ing:woda}}, dodaj krewetki {{ing:krewetki}} i powoli doprowadź do wrzenia. Po obgotowaniu mięsa szumowin powinno być już niewiele, ale jeśli się pojawią, zbierz je.",
-      "hints": []
+      "hints": [],
+      "timeMin": null,
+      "timeMax": null
     },
     {
       "stepNo": 6,
@@ -169,7 +179,9 @@
       "text": "Zmniejsz ogień i gotuj 4 godziny. Bulion ma ledwo pyrkać: pojedyncze bąbelki, bez bulgotania.",
       "hints": [
         "Wrzenie miesza tłuszcz i drobinki z bulionem, przez co robi się mętny."
-      ]
+      ],
+      "timeMin": 240,
+      "timeMax": null
     },
     {
       "stepNo": 7,
@@ -177,7 +189,60 @@
       "text": "Przelewaj bulion chochlą przez sito, nie ruszając osadu z dna.",
       "hints": [
         "Dzięki temu bulion zostaje klarowny."
-      ]
+      ],
+      "timeMin": null,
+      "timeMax": null
+    }
+  ],
+  "mise": [
+    {
+      "key": "gas08w5e",
+      "text": "{{ing:lapki}}",
+      "how": "bez pazurów i ciemnych miejsc",
+      "beforeStep": 2,
+      "when": null
+    },
+    {
+      "key": "plz5utmx",
+      "text": "{{ing:cebula}}",
+      "how": "w duże kawałki",
+      "beforeStep": 4,
+      "when": null
+    },
+    {
+      "key": "pe28n1nz",
+      "text": "{{ing:marchew}}",
+      "how": "w duże kawałki",
+      "beforeStep": 4,
+      "when": null
+    },
+    {
+      "key": "mbdqaxul",
+      "text": "{{ing:por}}",
+      "how": "w duże kawałki",
+      "beforeStep": 4,
+      "when": null
+    },
+    {
+      "key": "p95b8ky2",
+      "text": "{{ing:kapusta}}",
+      "how": "w duże kawałki",
+      "beforeStep": 4,
+      "when": null
+    },
+    {
+      "key": "97ll0mql",
+      "text": "{{ing:imbir}}",
+      "how": "w plastry",
+      "beforeStep": 4,
+      "when": null
+    },
+    {
+      "key": "7r6ikw7t",
+      "text": "{{ing:czosnek}}",
+      "how": "obrany",
+      "beforeStep": 4,
+      "when": null
     }
   ]
 }

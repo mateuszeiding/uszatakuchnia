@@ -219,18 +219,24 @@
       "hints": [
         "Grubą pierś najpierw przetnij wzdłuż na pół.",
         "Skrobia oblepia paski cienką warstwą, która chroni mięso przed wysuszeniem. Na końcu zagęści też sos."
-      ]
+      ],
+      "timeMin": 10,
+      "timeMax": 15
     },
     {
       "section": "Przygotowanie",
       "text": "Marchew {{ing:marchew}} pokrój w cienkie słupki, a paprykę {{ing:papryka}} w paski. Czosnek {{ing:czosnek}} i imbir {{ing:imbir}} posiekaj drobno, a chili {{ing:chili}} pokrój w krążki. Dymkę {{ing:dymka}} pokrój w krążki, a zielony szczypior odłóż na koniec. Odsącz bambus {{ing:bambus}}.",
       "hints": [
         "Skórkę z imbiru łatwo zeskrobać łyżeczką."
-      ]
+      ],
+      "timeMin": 0,
+      "timeMax": null
     },
     {
       "section": "Przygotowanie",
-      "text": "W misce wymieszaj sos sojowy {{ing:sos-sojowy}}, ocet ryżowy {{ing:ocet}}, cukier {{ing:cukier}}, przyprawę 5 smaków {{ing:5-smakow-sos}}, sos rybny {{ing:sos-rybny}} i wodę {{ing:woda}}."
+      "text": "W misce wymieszaj sos sojowy {{ing:sos-sojowy}}, ocet ryżowy {{ing:ocet}}, cukier {{ing:cukier}}, przyprawę 5 smaków {{ing:5-smakow-sos}}, sos rybny {{ing:sos-rybny}} i wodę {{ing:woda}}.",
+      "timeMin": 0,
+      "timeMax": null
     },
     {
       "section": "Smażenie",
@@ -239,7 +245,9 @@
       "hints": [
         "Nie mieszaj ich za często. Rumienią się, kiedy leżą na gorącym dnie.",
         "Boczniaki i tak czekają potem na talerzu, więc możesz je smażyć wcześniej, w trakcie krojenia warzyw."
-      ]
+      ],
+      "timeMin": 3,
+      "timeMax": 4
     },
     {
       "section": "Smażenie",
@@ -247,28 +255,108 @@
       "hints": [
         "Warzywa mają zostać chrupiące, bo na końcu jeszcze chwilę pogotują się w sosie.",
         "Czosnek na mocnym ogniu szybko się przypala i robi gorzki, więc cały czas mieszaj."
-      ]
+      ],
+      "timeMin": 4,
+      "timeMax": 6
     },
     {
       "section": "Smażenie",
       "text": "Na tej samej patelni rozgrzej olej {{ing:olej-kurczak}}. Smaż kurczaka na mocnym ogniu 2–3 minuty, aż się zetnie i lekko zrumieni.",
       "hints": [
         "Na mniejszej patelni smaż w dwóch turach. Za dużo mięsa naraz schładza patelnię, sok nie nadąża odparować i kurczak się w nim dusi."
-      ]
+      ],
+      "timeMin": 2,
+      "timeMax": 3
     },
     {
       "section": "Smażenie",
       "text": "Wrzuć warzywa z powrotem na patelnię. Zamieszaj sos i wlej go do kurczaka. Gotuj 1–2 minuty, mieszając, aż wszystko się połączy, a sos lekko zgęstnieje.",
       "hints": [
         "Sos gęstnieje od skrobi z kurczaka. Jeśli wyjdzie za gęsty, dolej trochę wody."
-      ]
+      ],
+      "timeMin": 1,
+      "timeMax": 2
     },
     {
       "section": "Smażenie",
       "text": "Zdejmij patelnię z ognia i wmieszaj olej sezamowy {{ing:olej-sezamowy}}. Posyp sezamem i szczypiorem.",
       "hints": [
         "Olej sezamowy dodaj poza ogniem, bo w wysokiej temperaturze szybko traci aromat."
-      ]
+      ],
+      "timeMin": null,
+      "timeMax": null
+    }
+  ],
+  "mise": [
+    {
+      "key": "x9aibokj",
+      "text": "{{ing:kurczak}}",
+      "how": "w paski 1–1,5 cm",
+      "beforeStep": null,
+      "when": null
+    },
+    {
+      "key": "wtxxq55n",
+      "text": "{{ing:boczniaki}}",
+      "how": "porwane w paski",
+      "beforeStep": 4,
+      "when": "start"
+    },
+    {
+      "key": "zdn3siia",
+      "text": "{{ing:marchew}}",
+      "how": "w cienkie słupki",
+      "beforeStep": 5,
+      "when": null
+    },
+    {
+      "key": "fu3rvcxg",
+      "text": "{{ing:papryka}}",
+      "how": "w paski",
+      "beforeStep": 5,
+      "when": null
+    },
+    {
+      "key": "rv6x5cas",
+      "text": "{{ing:czosnek}}",
+      "how": "drobno",
+      "beforeStep": 5,
+      "when": null
+    },
+    {
+      "key": "dixjmjnj",
+      "text": "{{ing:imbir}}",
+      "how": "drobno",
+      "beforeStep": 5,
+      "when": null
+    },
+    {
+      "key": "oygps9be",
+      "text": "{{ing:dymka}}",
+      "how": "w krążki, szczypior osobno",
+      "beforeStep": 5,
+      "when": null
+    },
+    {
+      "key": "1jwlweqs",
+      "text": "{{ing:chili}}",
+      "how": "w krążki",
+      "beforeStep": 5,
+      "when": null
+    },
+    {
+      "key": "azajqt2b",
+      "text": "{{ing:bambus}}",
+      "how": "odsączone",
+      "beforeStep": 5,
+      "when": null
+    },
+    {
+      "key": "qrzqope8",
+      "text": "sos {{ing:sos-sojowy}}, {{ing:ocet}}, {{ing:cukier}}, {{ing:5-smakow-sos}}, {{ing:sos-rybny}}, {{ing:woda}}",
+      "how": "wymieszany w misce",
+      "beforeStep": 7,
+      "when": null
     }
   ]
 }

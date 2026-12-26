@@ -167,11 +167,15 @@
   "steps": [
     {
       "section": "Baza",
-      "text": "Rozgrzej oliwę w garnku na średnim ogniu. Dodaj pokrojony w kostkę boczek i smaż, często mieszając, aż wytopi się z niego tłuszcz, a boczek lekko się przypiecze."
+      "text": "Rozgrzej oliwę w garnku na średnim ogniu. Dodaj pokrojony w kostkę boczek i smaż, często mieszając, aż wytopi się z niego tłuszcz, a boczek lekko się przypiecze.",
+      "timeMin": null,
+      "timeMax": null
     },
     {
       "section": "Baza",
-      "text": "Dodaj drobno pokrojoną cebulę, marchewkę i seler oraz szczyptę soli i dokładnie wymieszaj z boczkiem. Zmniejsz ogień i smaż 4–5 minut, aż warzywa zmiękną."
+      "text": "Dodaj drobno pokrojoną cebulę, marchewkę i seler oraz szczyptę soli i dokładnie wymieszaj z boczkiem. Zmniejsz ogień i smaż 4–5 minut, aż warzywa zmiękną.",
+      "timeMin": 4,
+      "timeMax": 5
     },
     {
       "section": "Mięso",
@@ -180,11 +184,15 @@
         "Brązowe, przypieczone kawałki mięsa (reakcja Maillarda, zachodzi powyżej ok. 140°C) dają najwięcej smaku, dlatego warto mięso dobrze przysmażyć.",
         "Nie wrzucaj za dużo mięsa naraz. Na przeładowanej patelni temperatura spada, sok z mięsa nie nadąża odparowywać i mięso się w nim dusi. Przy mniejszej patelni smaż w kilku turach.",
         "Do rozdrabniania mięsa na patelni świetnie nadaje się tłuczek do ziemniaków."
-      ]
+      ],
+      "timeMin": null,
+      "timeMax": null
     },
     {
       "section": "Mięso",
-      "text": "Przełóż obsmażone mięso do garnka z boczkiem i warzywami. Wymieszaj, rozbijając większe grudki."
+      "text": "Przełóż obsmażone mięso do garnka z boczkiem i warzywami. Wymieszaj, rozbijając większe grudki.",
+      "timeMin": 0,
+      "timeMax": null
     },
     {
       "section": "Sos",
@@ -192,14 +200,18 @@
       "hints": [
         "Najważniejsze jest oderwanie przypieczonych resztek od dna. To w nich jest najwięcej smaku.",
         "Na początku możesz wlać wino na patelnię po mięsie, zeskrobać przypieczone resztki i przelać wszystko do garnka."
-      ]
+      ],
+      "timeMin": null,
+      "timeMax": null
     },
     {
       "section": "Sos",
       "text": "Dodaj passatę i łodyżki bazylii. Do pustego słoika albo kartonu po passacie wlej trochę wody, wstrząśnij, żeby wypłukać resztki, i przelej do garnka. Wymieszaj.",
       "hints": [
         "Łodyżki przez czas duszenia oddadzą sosowi aromat, a liście przydadzą się do podania."
-      ]
+      ],
+      "timeMin": 0,
+      "timeMax": null
     },
     {
       "section": "Sos",
@@ -207,7 +219,9 @@
       "hints": [
         "Możesz dusić nawet do 4 godzin, smak będzie głębszy. Zaglądaj tylko częściej, czy nie trzeba dolać wody.",
         "Przez długie duszenie kolagen z mięsa powoli zamienia się w żelatynę. Mięso robi się miękkie, a sos gęsty i lekko kleisty."
-      ]
+      ],
+      "timeMin": 120,
+      "timeMax": null
     },
     {
       "section": "Sos",
@@ -215,14 +229,69 @@
       "hints": [
         "Po dodaniu mleka nie doprowadzaj sosu do wrzenia, bo mleko może się zważyć.",
         "Sól dodajemy na końcu, żeby nie przesolić sosu. Boczek jest dość słony, a sos przez długie duszenie mocno się zredukuje."
-      ]
+      ],
+      "timeMin": 0,
+      "timeMax": null
     },
     {
       "section": "Podanie",
       "text": "Wymieszaj ugotowany makaron z sosem na patelni, dolewając trochę wody z gotowania makaronu. Podawaj z bazylią i parmezanem.",
       "hints": [
         "Do ciężkich, mięsnych sosów najlepiej nadają się makarony szerokie, jak tagliatelle czy pappardelle, albo grube, z rowkami lub dziurą w środku, jak rigatoni czy penne."
-      ]
+      ],
+      "timeMin": null,
+      "timeMax": null
+    }
+  ],
+  "mise": [
+    {
+      "key": "skpntbwo",
+      "text": "{{ing:i2}}",
+      "how": "w kostkę",
+      "beforeStep": null,
+      "when": null
+    },
+    {
+      "key": "5jw31lho",
+      "text": "{{ing:i3}}",
+      "how": "drobno",
+      "beforeStep": 2,
+      "when": null
+    },
+    {
+      "key": "c6dcp6wc",
+      "text": "{{ing:i4}}",
+      "how": "drobno",
+      "beforeStep": 2,
+      "when": null
+    },
+    {
+      "key": "bfh4nclt",
+      "text": "{{ing:i5}}",
+      "how": "drobno",
+      "beforeStep": 2,
+      "when": null
+    },
+    {
+      "key": "uzugrskf",
+      "text": "{{ing:i11}}",
+      "how": "łodyżki osobno",
+      "beforeStep": 6,
+      "when": null
+    },
+    {
+      "key": "gf00g269",
+      "text": "parmezan {{ing:i14}}",
+      "how": "starty",
+      "beforeStep": 9,
+      "when": null
+    },
+    {
+      "key": "ehfz0h90",
+      "text": "makaron",
+      "how": "ugotowany, zostaw trochę wody",
+      "beforeStep": 9,
+      "when": "fresh"
     }
   ]
 }

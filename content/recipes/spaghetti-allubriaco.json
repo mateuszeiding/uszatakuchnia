@@ -97,7 +97,9 @@
       "stepNo": 1,
       "section": "Przygotowanie",
       "text": "Postaw na ogniu garnek z osoloną wodą na makaron.",
-      "hints": []
+      "hints": [],
+      "timeMin": null,
+      "timeMax": null
     },
     {
       "stepNo": 2,
@@ -105,7 +107,9 @@
       "text": "Pokrój czosnek {{ing:czosnek}} w plasterki ok. 2–3 mm. Peperoncino {{ing:peperoncino}} pokrusz, a świeżą papryczkę pokrój w drobną kostkę.",
       "hints": [
         "Ostrość peperoncino i świeżych papryczek bardzo się różni. Ilość dobierz do swoich preferencji."
-      ]
+      ],
+      "timeMin": 0,
+      "timeMax": null
     },
     {
       "stepNo": 3,
@@ -113,7 +117,9 @@
       "text": "Rozgrzej oliwę {{ing:oliwa}} na patelni na średnim ogniu. Wrzuć czosnek z papryczką i smaż ok. minuty, aż czosnek lekko się zezłoci.",
       "hints": [
         "Przypalony czosnek robi się gorzki."
-      ]
+      ],
+      "timeMin": 1,
+      "timeMax": null
     },
     {
       "stepNo": 4,
@@ -121,39 +127,81 @@
       "text": "Wlej wino {{ing:wino}}, zwiększ ogień i gotuj, aż odparuje mniej więcej o połowę i lekko zgęstnieje.",
       "hints": [
         "Sos ma być gotowy mniej więcej razem z makaronem. Jeśli zredukuje się wcześniej, zdejmij patelnię na chwilę z ognia."
-      ]
+      ],
+      "timeMin": null,
+      "timeMax": null
     },
     {
       "stepNo": 5,
       "section": "Makaron",
       "text": "Wrzuć makaron {{ing:makaron}} do wrzącej wody i gotuj przez mniej więcej połowę czasu z opakowania. Ma być jeszcze wyraźnie twardy w środku.",
-      "hints": []
+      "hints": [],
+      "timeMin": null,
+      "timeMax": null
     },
     {
       "stepNo": 6,
       "section": "Makaron",
       "text": "W międzyczasie posiekaj natkę i zetrzyj ser na grubych oczkach.",
       "optional": true,
-      "hints": []
+      "hints": [],
+      "timeMin": null,
+      "timeMax": null
     },
     {
       "stepNo": 7,
       "section": "Makaron",
       "text": "Postaw patelnię z sosem na ogniu, jeśli była zdjęta, i przerzuć do niej makaron z garnka. Zostaw przynajmniej część wody po gotowaniu.",
-      "hints": []
+      "hints": [],
+      "timeMin": 0,
+      "timeMax": null
     },
     {
       "stepNo": 8,
       "section": "Makaron",
       "text": "Gotuj na dość dużym ogniu, mieszając i potrząsając patelnią, aż makaron będzie al dente. Sos ma się w tym czasie jak najbardziej zredukować, ale nie może całkiem odparować. Gdy robi się za gęsty, dolej trochę wody z gotowania.",
-      "hints": []
+      "hints": [],
+      "timeMin": null,
+      "timeMax": null
     },
     {
       "stepNo": 9,
       "section": "Wykończenie",
       "text": "Zdejmij z ognia i posyp natką i serem.",
       "optional": true,
-      "hints": []
+      "hints": [],
+      "timeMin": null,
+      "timeMax": null
+    }
+  ],
+  "mise": [
+    {
+      "key": "h6nc9gej",
+      "text": "{{ing:czosnek}}",
+      "how": "w plasterki",
+      "beforeStep": 3,
+      "when": null
+    },
+    {
+      "key": "ylxjhkho",
+      "text": "peperoncino {{ing:peperoncino}}",
+      "how": "pokruszone",
+      "beforeStep": 3,
+      "when": null
+    },
+    {
+      "key": "i4nrh2pw",
+      "text": "natka {{ing:natka}}",
+      "how": "posiekana",
+      "beforeStep": 9,
+      "when": "later"
+    },
+    {
+      "key": "n5nv34ja",
+      "text": "ser {{ing:ser}}",
+      "how": "starty na grubych oczkach",
+      "beforeStep": 9,
+      "when": "later"
     }
   ]
 }
