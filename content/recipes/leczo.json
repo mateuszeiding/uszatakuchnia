@@ -144,7 +144,9 @@
     },
     {
       "text": "Dodaj oregano {{ing:oregano}} i pieprz {{ing:pieprz}}, gotuj 5 minut bez przykrywki.",
-      "hints": []
+      "hints": [
+        "Świeże oregano posiekaj. Suszonego daj dużo mniej, na cały garnek wystarczy ok. łyżeczki."
+      ]
     },
     {
       "text": "Wyłącz ogień, dodaj trochę soku z cytryny, spróbuj i dopraw.",
