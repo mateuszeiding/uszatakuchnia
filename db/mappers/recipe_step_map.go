@@ -13,6 +13,8 @@ func MapRecipeStepToDto(e entities.RecipeStep) dtos.RecipeStepDto {
 		Prep:     e.Prep,
 		PrepLead: e.PrepLead,
 		Optional: e.Optional,
+		TimeMin:  e.TimeMin,
+		TimeMax:  e.TimeMax,
 		Hints:    append([]string{}, e.Hints...),
 	}
 }

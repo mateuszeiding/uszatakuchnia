@@ -91,3 +91,41 @@ func TestStoredMiseIsTheRequestShape(t *testing.T) {
 		t.Errorf("got %+v", got)
 	}
 }
+
+func TestValidateMiseHowAndWhen(t *testing.T) {
+	set := func(v string) dtos.Optional[string] { return dtos.Optional[string]{Set: true, Value: &v} }
+	for _, publish := range []bool{false, true} {
+		wantFields(t, "valid", miseErrors(publish,
+			dtos.UpsertMiseRequest{Text: "{{ing:cebula}}", How: set("w grubą kostkę"), When: set("start")},
+			dtos.UpsertMiseRequest{Text: "{{ing:cebula}}", How: set(strings.Repeat("ą", MaxMiseHowLen)), When: set("later")},
+			dtos.UpsertMiseRequest{Text: "makaron", How: set(" "), When: set("fresh")},
+			dtos.UpsertMiseRequest{Text: "x", How: dtos.Optional[string]{Set: true}, When: dtos.Optional[string]{Set: true}},
+		))
+		wantFields(t, "bad", miseErrors(publish,
+			dtos.UpsertMiseRequest{Text: "x", How: set(strings.Repeat("ą", MaxMiseHowLen+1))},
+			dtos.UpsertMiseRequest{Text: "x", How: set("{{ing:cebula}} w kostkę")},
+			dtos.UpsertMiseRequest{Text: "x", When: set("soon")},
+			dtos.UpsertMiseRequest{Text: "x", When: set("")},
+		), "mise[0].how", "mise[1].how", "mise[2].when", "mise[3].when")
+	}
+}
+
+// A client that doesn't know the fields must not wipe them; null clears.
+func TestKeepMiseFillsMissingFieldsByKey(t *testing.T) {
+	stored := []entities.RecipeMiseItem{{Key: "a1", Text: "x", How: ptr("w kostkę"), When: ptr("later")}}
+	got := keepMise([]dtos.UpsertMiseRequest{
+		{Key: " a1 ", Text: "y"},
+		{Key: "a1", Text: "y", How: dtos.Optional[string]{Set: true}, When: dtos.Optional[string]{Set: true, Value: ptr("start")}},
+		{Text: "x"},
+	}, stored)
+	rows := miseRows(got)
+	if *rows[0].How != "w kostkę" || *rows[0].When != "later" {
+		t.Errorf("missing fields should stay: %+v", rows[0])
+	}
+	if rows[1].How != nil || *rows[1].When != "start" {
+		t.Errorf("null clears, a value replaces: %+v", rows[1])
+	}
+	if rows[2].How != nil || rows[2].When != nil {
+		t.Errorf("a new item has neither: %+v", rows[2])
+	}
+}

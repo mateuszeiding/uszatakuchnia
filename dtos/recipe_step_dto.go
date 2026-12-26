@@ -7,5 +7,8 @@ type RecipeStepDto struct {
 	Prep     bool     `json:"prep"`
 	PrepLead *string  `json:"prepLead,omitempty"`
 	Optional bool     `json:"optional"`
-	Hints    []string `json:"hints"`
+	// Minutes; null = not given, 0 = a moment. TimeMax only for a range.
+	TimeMin *int     `json:"timeMin"`
+	TimeMax *int     `json:"timeMax"`
+	Hints   []string `json:"hints"`
 }

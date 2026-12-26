@@ -2,6 +2,7 @@ package services
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -13,6 +14,9 @@ import (
 
 // MaxMiseTextLen is the longest preparation, in characters of the raw text (matches the varchar size).
 const MaxMiseTextLen = 500
+
+// MaxMiseHowLen is the longest "how" (matches the varchar size).
+const MaxMiseHowLen = 40
 
 // effectiveMise: the preparations the recipe will have after this save — the request's, or the stored ones when
 // the field is missing. Those are checked too: a save that drops a step or an ingredient could leave them dangling.
@@ -33,7 +37,11 @@ func effectiveMise(tx *gorm.DB, req dtos.UpsertRecipeRequest, selfID uint) ([]dt
 func storedMise(rows []entities.RecipeMiseItem) []dtos.UpsertMiseRequest {
 	out := make([]dtos.UpsertMiseRequest, 0, len(rows))
 	for _, m := range rows {
-		out = append(out, dtos.UpsertMiseRequest{Key: m.Key, Text: m.Text, BeforeStep: m.BeforeStep})
+		out = append(out, dtos.UpsertMiseRequest{
+			Key: m.Key, Text: m.Text, BeforeStep: m.BeforeStep,
+			How:  dtos.Optional[string]{Set: true, Value: m.How},
+			When: dtos.Optional[string]{Set: true, Value: m.When},
+		})
 	}
 	return out
 }
@@ -64,6 +72,17 @@ func validateMise(items []dtos.UpsertMiseRequest, req dtos.UpsertRecipeRequest, 
 			}
 		}
 
+		if how := cleanHow(m.How.Value); how != nil {
+			if utf8.RuneCountInString(*how) > MaxMiseHowLen {
+				add(f+".how", fmt.Sprintf("%s: „jak” może mieć najwyżej %d znaków", where, MaxMiseHowLen))
+			} else if strings.Contains(*how, "{{") || strings.Contains(*how, "}}") {
+				add(f+".how", where+": „jak” to sam tekst, bez „{{…}}”")
+			}
+		}
+		if w := m.When.Value; w != nil && *w != entities.MiseStart && *w != entities.MiseLater && *w != entities.MiseFresh {
+			add(f+".when", where+": „kiedy” to start, later, fresh albo null")
+		}
+
 		text := strings.TrimSpace(m.Text)
 		if text == "" {
 			add(f+".text", where+": napisz, co przygotować")
@@ -86,6 +105,38 @@ func validateMise(items []dtos.UpsertMiseRequest, req dtos.UpsertRecipeRequest, 
 	}
 }
 
+// cleanHow: trimmed; blank = nil.
+func cleanHow(how *string) *string {
+	if how == nil {
+		return nil
+	}
+	v := strings.TrimSpace(*how)
+	if v == "" {
+		return nil
+	}
+	return &v
+}
+
+// keepMise fills in the How and When a request leaves out with those of the stored item with the same key.
+func keepMise(in []dtos.UpsertMiseRequest, stored []entities.RecipeMiseItem) []dtos.UpsertMiseRequest {
+	byKey := map[string]entities.RecipeMiseItem{}
+	for _, m := range stored {
+		byKey[m.Key] = m
+	}
+	out := slices.Clone(in)
+	for i := range out {
+		m := &out[i]
+		old := byKey[strings.TrimSpace(m.Key)]
+		if !m.How.Set {
+			m.How = dtos.Optional[string]{Set: true, Value: old.How}
+		}
+		if !m.When.Set {
+			m.When = dtos.Optional[string]{Set: true, Value: old.When}
+		}
+	}
+	return out
+}
+
 // miseRows: the rows to store, in the request's order. Run after validateMise.
 func miseRows(in []dtos.UpsertMiseRequest) []entities.RecipeMiseItem {
 	given := make([]string, len(in))
@@ -96,7 +147,8 @@ func miseRows(in []dtos.UpsertMiseRequest) []entities.RecipeMiseItem {
 	out := make([]entities.RecipeMiseItem, 0, len(in))
 	for i, m := range in {
 		out = append(out, entities.RecipeMiseItem{
-			SortOrder: i + 1, Key: keys[i], Text: strings.TrimSpace(m.Text), BeforeStep: m.BeforeStep,
+			SortOrder: i + 1, Key: keys[i], Text: strings.TrimSpace(m.Text),
+			How: cleanHow(m.How.Value), BeforeStep: m.BeforeStep, When: m.When.Value,
 		})
 	}
 	return out
@@ -107,10 +159,14 @@ func replaceRecipeMise(tx *gorm.DB, recipeID uint, req dtos.UpsertRecipeRequest)
 	if req.Mise == nil {
 		return nil
 	}
+	var stored []entities.RecipeMiseItem
+	if err := tx.Where("recipe_id = ?", recipeID).Find(&stored).Error; err != nil {
+		return err
+	}
 	if err := tx.Where("recipe_id = ?", recipeID).Delete(&entities.RecipeMiseItem{}).Error; err != nil {
 		return err
 	}
-	rows := miseRows(*req.Mise)
+	rows := miseRows(keepMise(*req.Mise, stored))
 	if len(rows) == 0 {
 		return nil
 	}

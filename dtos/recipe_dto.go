@@ -115,7 +115,11 @@ type UpsertStepRequest struct {
 	Prep     bool     `json:"prep"`
 	PrepLead *string  `json:"prepLead"`
 	Optional bool     `json:"optional"`
-	Hints    []string `json:"hints"`
+	// Minutes: null = not given, 0 = a moment, a number or a range (TimeMax >= TimeMin). Both missing = the time the
+	// step already has (services.keepStepTimes), so a client that doesn't know the fields can't wipe it; none on create.
+	TimeMin Optional[int] `json:"timeMin"`
+	TimeMax Optional[int] `json:"timeMax"`
+	Hints   []string      `json:"hints"`
 }
 
 type UpsertIngredientRequest struct {
