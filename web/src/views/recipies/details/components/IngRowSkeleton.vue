@@ -22,7 +22,7 @@ defineProps<{ wide?: boolean }>();
 <style scoped>
 .sk-ing {
     display: grid;
-    grid-template-columns: 18px 104px minmax(0, 1fr);
+    grid-template-columns: 18px clamp(128px, 11vw, 140px) minmax(0, 1fr);
     gap: 10px;
     padding: 8px 0;
     border-bottom: 1px solid var(--rule);
@@ -54,6 +54,8 @@ defineProps<{ wide?: boolean }>();
 
 @media (max-width: 900px) {
     .sk-ing {
+        grid-template-columns: 18px 112px minmax(0, 1fr);
+        column-gap: 8px;
         padding: 11px 0;
     }
 }

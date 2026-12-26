@@ -117,7 +117,7 @@ const pieces = computed(() => itemPieces(props.item));
     font-size: 15px;
     line-height: 1.35;
 }
-/* details as below the quantity on the recipe page (.ing-item__note) */
+/* details as below the name on the recipe page (.ing-item__note) */
 .srow__note {
     display: block;
     margin-top: 1px;

@@ -117,10 +117,10 @@ const label = computed(() => {
     const first = [
         fmt(twoLines.value ? p[0]!.amount : amount.value),
         firstPieces.value && hint(p[0]!),
-        props.ing.note,
         twoLines.value ? p[0]!.name : name.value,
         props.ing.optional && '(opcjonalnie)',
         eaten.value,
+        props.ing.note,
     ];
     const rest = twoLines.value
         ? [fmt(p[1]!.amount), hint(p[1]!), p[1]!.name, `${fallback.value}pół na pół`]
@@ -219,12 +219,6 @@ async function close() {
                     <QtyText :text="`ok. ${firstPieces.qty}`" />
                     {{ firstPieces.form }}
                 </span>
-                <span
-                    v-if="ing.note"
-                    class="ing-item__note"
-                >
-                    {{ ing.note }}
-                </span>
             </span>
             <span class="ing-item__name">
                 <span class="ing-item__strike">
@@ -254,6 +248,12 @@ async function close() {
                 >
                     {{ ` ${eaten}` }}
                 </em>
+                <span
+                    v-if="ing.note"
+                    class="ing-item__note"
+                >
+                    {{ ing.note }}
+                </span>
                 <span
                     v-if="swapped && !twoLines"
                     class="ing-item__instead"
@@ -371,7 +371,7 @@ async function close() {
 .ing-item {
     width: 100%;
     display: grid;
-    grid-template-columns: 18px 104px minmax(0, 1fr);
+    grid-template-columns: 18px clamp(128px, 11vw, 140px) minmax(0, 1fr);
     gap: 10px;
     align-items: baseline;
     background: transparent;
@@ -433,14 +433,9 @@ div.ing-item {
     color: var(--ink-muted);
     overflow-wrap: anywhere;
 }
-.ing-pieces + .ing-item__note {
-    margin-top: 3px;
-}
 .ing-item__note {
     display: block;
-    font-family: var(--font-sans);
-    font-size: 12px;
-    font-weight: 400;
+    font-size: 13px;
     color: var(--ink-muted);
 }
 .ing-item__name {
@@ -531,6 +526,8 @@ div.ing-item {
 
 @media (max-width: 900px) {
     .ing-item {
+        grid-template-columns: 18px 112px minmax(0, 1fr);
+        column-gap: 8px;
         padding: 11px 0;
     }
     .ing-icon {
