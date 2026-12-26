@@ -192,7 +192,7 @@ Co może poczekać i ile jest na to czasu, liczy tylko frontend, z czasów krok�
 - **Jeden silnik:** `web/src/shared/utils/misePlan.ts` (`span`, `plan`, `about`, `ahead`), przeniesiony 1:1 z `os-main.jsx`. Korzystają z niego strona przepisu, notatki przed krokiem, tryb gotowania i podgląd w formularzu; reguł nie powielaj gdzie indziej. `mise.ts` robi z danych kafelki i ekrany gotowania, `miseLayout.ts` decyduje o układzie z szerokości karty.
 - Próg: okno od dolnej liczby ma mieć co najmniej 10 minut i po 5 minut na rzecz, inaczej rzeczy idą przed start. Krok opcjonalny i „Przygotuj wcześniej” są poza sumą. Krok bez czasu: najwyżej „co najmniej ok. …”.
 - Minuty zawsze z „ok.”, porcje i zamienniki ich nie zmieniają. Rzeczy sprzed startu nie wracają przy krokach.
-- Przełącznik jest domyślnie włączony; `uk:mise` = `0` tylko po świadomym wyłączeniu. Sposób krojenia zostaje w treści kroków, więc kroków nie skracamy.
+- Przełącznik jest domyślnie włączony; `uk:mise-plan` = `0` tylko po świadomym wyłączeniu (stary klucz `uk:mise` pomijamy). Sposób krojenia zostaje w treści kroków, więc kroków nie skracamy.
 
 ## Uruchamianie lokalnie
 

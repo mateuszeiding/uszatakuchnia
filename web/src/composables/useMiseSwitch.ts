@@ -1,9 +1,10 @@
 import { ref } from 'vue';
 
-// The "Mise en place" switch: on by default, one choice for all recipes on this device (localStorage `uk:mise`,
+// The "Mise en place" switch: on by default, one choice for all recipes on this device (localStorage `uk:mise-plan`,
 // '0' = the reader turned it off).
+// The older `uk:mise` is ignored: turning off the earlier list of sentences says nothing about the plan.
 // Changes from another browser tab apply too.
-const KEY = 'uk:mise';
+const KEY = 'uk:mise-plan';
 
 function load(): boolean {
     try {

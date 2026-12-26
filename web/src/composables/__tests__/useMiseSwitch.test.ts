@@ -16,9 +16,14 @@ describe('the Mise en place switch', () => {
         expect((await load()).miseOn.value).toBe(true);
     });
 
+    it('ignores the choice made for the earlier list', async () => {
+        store.set('uk:mise', '0');
+        expect((await load()).miseOn.value).toBe(true);
+    });
+
     it('stays off after a conscious choice, and on again after turning it back on', async () => {
         (await load()).setMise(false);
-        expect(store.get('uk:mise')).toBe('0');
+        expect(store.get('uk:mise-plan')).toBe('0');
         vi.resetModules();
         const again = await load();
         expect(again.miseOn.value).toBe(false);
