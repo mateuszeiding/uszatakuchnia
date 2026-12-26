@@ -98,7 +98,8 @@ export function dishAllergens(items: ITraitItem[]): IDishAllergens {
     const sure = new Set(contains.filter((c) => !c.optional).map((c) => c.code));
     const may: IDishAllergens['may'] = [];
     const unknown: IDishAllergens['unknown'] = [];
-    for (const { name, traits, optional } of items) {
+    for (const { name, traits } of items) {
+        const optional = alwaysOptional(items, name);
         const m = codesIn(traits, 'may').filter((c) => !sure.has(c));
         if (m.length && !may.some((x) => x.name === name)) may.push({ name, codes: m, optional });
         const u = codesIn(traits, 'unknown').filter((c) => !sure.has(c));
@@ -107,6 +108,10 @@ export function dishAllergens(items: ITraitItem[]): IDishAllergens {
     }
     return { contains, may, unknown };
 }
+
+/** An ingredient from several groups is optional only when it's optional in each of them. */
+const alwaysOptional = (items: ITraitItem[], name: string) =>
+    items.every((i) => i.name !== name || i.optional);
 
 const nothingChecked = (t: ITraits) =>
     CODES.every((c) => ['contains', 'unknown'].includes(allergenState(t, c))) &&
@@ -216,9 +221,9 @@ export function dishDiets(items: ITraitItem[]): IDietResult[] {
         const verdict = has('no') ? 'no' : has('unknown') || !all.length ? 'unknown' : 'yes';
         const why: IDietResult['why'] = [];
         if (verdict !== 'yes')
-            for (const { name, reason, optional, verdict: v } of all)
+            for (const { name, reason, verdict: v } of all)
                 if (v === verdict && !why.some((w) => w.name === name))
-                    why.push({ name, reason, optional });
+                    why.push({ name, reason, optional: alwaysOptional(items, name) });
         return { code, label, verdict, why };
     });
 }

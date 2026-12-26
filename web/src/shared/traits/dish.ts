@@ -41,8 +41,14 @@ export const dishItems = (rows: RecipeIngredientDto[], subs: SubsMap): IDishItem
 export const swapNote = (i: IDishItem) =>
     `${i.was} → ${i.mix ? `pół na pół z: ${lowerFirst(i.name)}` : i.name}`;
 
-const newIn = (a: IDishAllergens, b: IDishAllergens) =>
-    b.contains.filter((x) => !a.contains.some((y) => y.code === x.code)).map((x) => x.code);
+/** Codes that `b` is sure to contain and `a` isn't. One that only an optional ingredient had counts as new once a
+ *  required one has it: leaving the optional ingredient out no longer helps. */
+export const addedAllergens = (a: IDishAllergens, b: IDishAllergens) =>
+    b.contains
+        .filter((x) => !a.contains.some((y) => y.code === x.code && (!y.optional || x.optional)))
+        .map((x) => x.code);
+const goneAllergens = (a: IDishAllergens, b: IDishAllergens) =>
+    a.contains.filter((x) => !b.contains.some((y) => y.code === x.code)).map((x) => x.code);
 
 export interface ISwapWarning {
     title: string;
@@ -67,7 +73,7 @@ export function swapWarnings(
     const [d, e] = [dishDiets(now), dishDiets(next)];
     const out: ISwapWarning[] = [];
 
-    const added = newIn(a, b);
+    const added = addedAllergens(a, b);
     if (added.length) out.push({ title: 'Dodaje alergen', text: allergenNames(added) });
     const may = b.may.find((x) => x.name === sub.name);
     if (may)
@@ -102,8 +108,8 @@ export function changeText(before: ITraitItem[], after: ITraitItem[]): string {
     };
     const unknown = newRisk('unknown');
     const parts = [
-        ['Doszło w alergenach', allergenNames(newIn(a, b))],
-        ['Ubyło w alergenach', allergenNames(newIn(b, a))],
+        ['Doszło w alergenach', allergenNames(addedAllergens(a, b))],
+        ['Ubyło w alergenach', allergenNames(goneAllergens(a, b))],
         ['Może teraz zawierać', allergenNames(newRisk('may'))],
         [
             'Nie wiadomo',

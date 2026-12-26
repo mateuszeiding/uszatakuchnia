@@ -3,7 +3,7 @@ import { computed } from 'vue';
 
 import AllergyNotice from '@/components/AllergyNotice.vue';
 import SwapIcon from '@/components/SwapIcon.vue';
-import { type IDishItem, swapNote } from '@/shared/traits/dish';
+import { addedAllergens, type IDishItem, swapNote } from '@/shared/traits/dish';
 import {
     allergenLabel,
     allergenNames,
@@ -28,7 +28,8 @@ const now = computed(() => dishAllergens(props.items));
 const clean = computed(() => isClean(props.items));
 const before = computed(() => dishAllergens(props.base));
 
-const isNew = (code: string) => !before.value.contains.some((x) => x.code === code);
+const added = computed(() => addedAllergens(before.value, now.value));
+const isNew = (code: string) => added.value.includes(code);
 const required = computed(() => now.value.contains.filter((x) => !x.optional));
 const optional = computed(() => now.value.contains.filter((x) => x.optional));
 const gone = computed(() =>
@@ -38,9 +39,7 @@ const hasSources = computed(
     () => now.value.contains.length + now.value.may.length + now.value.unknown.length > 0
 );
 const swaps = computed(() =>
-    gone.value.length || now.value.contains.some((x) => isNew(x.code))
-        ? props.items.filter((i) => i.was).map(swapNote)
-        : []
+    gone.value.length || added.value.length ? props.items.filter((i) => i.was).map(swapNote) : []
 );
 const may = computed(() =>
     groupByCodes(now.value.may).map((g) => ({

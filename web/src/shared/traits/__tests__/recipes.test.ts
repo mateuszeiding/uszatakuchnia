@@ -123,6 +123,21 @@ describe('swaps', () => {
         expect(swapWarnings(pizza, choice(mix), oil, butter(mix))).toHaveLength(2);
     });
 
+    it('milk only in an optional ingredient does not hide milk added to a required one', () => {
+        const cheese = pizza.find((r) => r !== oil)!;
+        const own = { traits: cheese.traits, optional: cheese.optional };
+        Object.assign(cheese, { traits: traits('Masło'), optional: true });
+        expect(swapWarnings(pizza, {}, oil, butter(false))[0]).toEqual({
+            title: 'Dodaje alergen',
+            text: 'mleko',
+        });
+        const [a, b] = [dishItems(pizza, {}), dishItems(pizza, choice(false))];
+        expect(changeText(a, b)).toContain('Doszło w alergenach: mleko.');
+        // still in the optional one, so it isn't gone
+        expect(changeText(b, a)).not.toContain('mleko');
+        Object.assign(cheese, own);
+    });
+
     it('counts both halves of a mix', () => {
         const names = dishItems(pizza, choice(true)).map((i) => [i.name, i.was]);
         expect(names).toContainEqual(['Oliwa z oliwek', null]);

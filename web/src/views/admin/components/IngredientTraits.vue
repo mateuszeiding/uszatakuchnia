@@ -82,6 +82,15 @@ const conflict = computed(() => {
         return 'Zawiera mleko, ale nabiał nie jest zaznaczony. Sprawdź, co się nie zgadza.';
     return '';
 });
+/** Lactose doesn't follow from milk (vinegar, aged cheese), but a "no" set for the parent wasn't about this milk. */
+const lactoseConflict = computed(() => {
+    const milk = own.value.allergens.milk;
+    return (milk === 'contains' || milk === 'may') &&
+        own.value.lactose === undefined &&
+        traits.value.lactose === 'no'
+        ? 'Mleko ustawione tutaj, a laktoza „nie” wzięta z nadrzędnego. Ustaw laktozę, inaczej przepisy zostaną „bez laktozy”.'
+        : '';
+});
 </script>
 
 <template>
@@ -204,6 +213,13 @@ const conflict = computed(() => {
                     :error="errors['traits.lactose']"
                     @set="own = { ...own, lactose: $event as IOwnTraits['lactose'] }"
                 />
+                <p
+                    v-if="lactoseConflict"
+                    class="traits__conflict"
+                    role="status"
+                >
+                    {{ lactoseConflict }}
+                </p>
             </div>
             <div>
                 <h3 class="traits__label">Co z tego wynika</h3>

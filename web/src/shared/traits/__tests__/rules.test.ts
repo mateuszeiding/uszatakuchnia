@@ -182,6 +182,17 @@ describe('dishAllergens', () => {
         expect(a.may).toEqual([{ name: 'Tamari', codes: ['gluten'], optional: false }]);
     });
 
+    it('is optional only when it is optional in every group', () => {
+        const sausage = item('Kiełbasa', without(checked({ soy: 'may' }), 'gluten'));
+        const twice = [{ ...sausage, optional: true }, sausage];
+        const a = dishAllergens(twice);
+        expect([a.may, a.unknown].map(([x]) => x!.optional)).toEqual([false, false]);
+        expect(dishAllergens([twice[0]!]).may[0]!.optional).toBe(true);
+        expect(dishDiets(twice).find((d) => d.code === 'gluten_free')!.why).toEqual([
+            { name: 'Kiełbasa', reason: 'brak danych o glutenie', optional: false },
+        ]);
+    });
+
     it('tells "nothing checked" from "partly checked"', () => {
         const a = dishAllergens([
             item('Przyprawa', unknownTraits()),
