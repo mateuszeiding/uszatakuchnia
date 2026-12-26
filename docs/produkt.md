@@ -16,6 +16,7 @@ Trzy filary:
 3. **Wiki** — baza wiedzy o składnikach i technikach. Start od makaronów: strona `/wiedza` na produkcji 22.12, 12 kart opublikowanych tego samego dnia.
 
 Zasady:
+- **Człowiek ma dostać to, czego się spodziewa (26.12, właściciel).** Alergeny i diety są ważniejsze niż cała reszta, mają być dobrze widoczne i prawdziwe. Bajery (np. statystyki smaku) nie mogą ich przyćmić. Nie nazywamy przepisu wegetariańskim ani „bez czegoś”, jeśli nie jest to pewne. Brak danych pokazujemy jako brak danych, nie jako „nie zawiera”.
 - Strony publiczne działają na telefonie. Admin pracuje tylko na desktopie.
 - Bez funkcji na zapas: elementy „wkrótce” nie trafiają do UI.
 - Od 14.11.2026 w bazie są prawdziwe dane. Wszystkie zmiany idą przez migracje (`CLAUDE.md`).
@@ -161,6 +162,7 @@ Oceny omówione z właścicielem i wpisane 25.12, razem z krótkimi opisami 19 s
 - **Wyzwania** → w toku (brief dla designera, 18.11). Ustalenia z właścicielem: trening i zabawa, zadania w stylu kulinarnych programów konkursowych, ale ogólne (nic pod konkretny program); bez linku do przepisu; trudność 1–5 w atrakcyjnej formie; limit czasu tylko jako informacja, bez zegara; lista + „Losuj”; „zrobione” na urządzeniu; filtry później; bez zadań zespołowych.
 - **Wiki.** Składniki (opis, przechowywanie, odmiany, zamienniki, przepisy z tym składnikiem), techniki, style gotowania; słowa kluczowe w krokach z dymkiem i linkiem. Publiczna karta składnika z makro jest zaprojektowana (`Makro.html`) i odłożona do Wiki.
 - **„Może zawierać” przy alergenach (26.12, właściciel).** Składnik ma drugą listę alergenów: takie, które zależą od producenta (np. kiełbasa: soja, gorczyca, seler, mleko). Przepis pokazuje je osobno od pewnych („może zawierać: … sprawdź etykietę”), a zamiana składnika je przelicza. To kolejna cecha składnika, jak smak, ale pokazana słowami przy alergenach, nie ikonami w statystykach: tu pomyłka może zaszkodzić. Dziś leczo pokazuje „brak wpisanych alergenów”, choć kiełbasy często je mają.
+- **Diety sprawdzane ze składników (26.12, z zasady właściciela).** Dziś autor zaznacza dietę ręcznie i nic jej nie sprawdza. Składnik dostaje pochodzenie (roślinne, nabiał, jaja, mięso, ryby i owoce morza, z podpuszczką zwierzęcą), a aplikacja nie pozwala opublikować etykiety, której składniki przeczą, i ostrzega, gdy zamiennik psuje dietę. Sery jak parmezan, grana padano i pecorino romano robi się na podpuszczce zwierzęcej, więc danie z nimi nie jest wegetariańskie. Przegląd 26.12: etykiety diet w opublikowanych przepisach zgadzają się ze składnikami.
 - **Profil składnika i skutki zamiany (26.12, właściciel).** Składnik ma cechy smaku (sól, kwas, ostrość, tłuszcz, dym…), a przepis jest punktem odniesienia, więc przy zamianie aplikacja mówi, co się zmieni: „wyjdzie ostrzej i tłuściej”. Liczone z parametrów, bez AI. Próba na papierze (26.12): działa dla ostrości, soli, kwasu i dymu, oceny zamiennika nie zastąpi. Opis, ograniczenia i plan: `docs/koncepcja-profil-skladnikow.md`.
 
 ## Ryzyka i dług
