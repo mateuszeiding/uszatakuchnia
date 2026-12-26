@@ -21,10 +21,21 @@ type TaxonomyValue struct {
 	AxisID uint         `gorm:"not null;uniqueIndex:ux_taxonomy_values_axis_label,priority:1"`
 	Axis   TaxonomyAxis `gorm:"foreignKey:AxisID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE"`
 
-	Label     string  `gorm:"type:varchar(64);not null;uniqueIndex:ux_taxonomy_values_axis_label,priority:2"`
-	Color     *string `gorm:"type:varchar(16)"` // color token key, e.g. "coral" → var(--c-coral)
-	Icon      *string `gorm:"type:varchar(16)"` // dish-type icon key, e.g. "zupa" (TaxonomyIcons); nil = no icon
+	Label string  `gorm:"type:varchar(64);not null;uniqueIndex:ux_taxonomy_values_axis_label,priority:2"`
+	Color *string `gorm:"type:varchar(16)"` // color token key, e.g. "coral" → var(--c-coral)
+	Icon  *string `gorm:"type:varchar(16)"` // dish-type icon key, e.g. "zupa" (TaxonomyIcons); nil = no icon
+	// Set on the four diets the app works out from the ingredients (DietCodes); nil = picked by the author.
+	// The code survives renaming the label.
+	Code      *string `gorm:"type:varchar(32)"`
 	SortOrder int     `gorm:"not null;default:0"`
+}
+
+// DietCodes: diet label → code of the diets computed from ingredient traits (web/src/shared/traits/rules.ts).
+var DietCodes = map[string]string{
+	"wegetariańskie": "vegetarian",
+	"wegańskie":      "vegan",
+	"bez glutenu":    "gluten_free",
+	"bez laktozy":    "lactose_free",
 }
 
 func (TaxonomyValue) TableName() string { return "taxonomy_values" }

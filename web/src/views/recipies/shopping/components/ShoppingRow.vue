@@ -53,6 +53,12 @@ const pieces = computed(() => itemPieces(props.item));
                 >
                     do: {{ forGroups }}
                 </span>
+                <span
+                    v-if="item.labelCheck"
+                    class="srow__check-label"
+                >
+                    {{ item.labelCheck }}
+                </span>
             </span>
             <span class="srow__sum">
                 <span class="srow__qty"><QtyText :text="sumText(item.sum)" /></span>
@@ -130,6 +136,13 @@ const pieces = computed(() => itemPieces(props.item));
     margin-top: 1px;
     font-size: 13px;
     color: var(--ink-muted);
+}
+.srow__check-label {
+    display: block;
+    margin-top: 1px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--ink-dim);
 }
 .srow__sum {
     max-width: 220px;
@@ -209,6 +222,10 @@ const pieces = computed(() => itemPieces(props.item));
     .srow__for {
         font-size: 11px;
         color: #444;
+    }
+    .srow__check-label {
+        font-size: 11px;
+        color: #000;
     }
     .srow__sum {
         max-width: none;

@@ -7,7 +7,6 @@ import {
     effectiveLines,
     nameParts,
     optionAbout,
-    optionAllergens,
     optionName,
     ratingLabel,
     swapSummary,
@@ -117,10 +116,9 @@ describe('zamienniki — wybrany wariant', () => {
         ]);
     });
 
-    it('nazwa, alergeny i opis wyboru', () => {
+    it('nazwa i opis wyboru', () => {
         const mix = beef.substitutes[1]!;
         expect(optionName(beef, mix)).toBe('Wołowina + wieprzowina mielona');
-        expect(optionAllergens(pasta, pasta.substitutes[0]!)).toEqual(['gluten']);
         expect(swapSummary(items, { 2: { ingredientId: 21, mix: false } })).toBe(
             'makaron orkiszowy zamiast: makaron z soczewicy'
         );

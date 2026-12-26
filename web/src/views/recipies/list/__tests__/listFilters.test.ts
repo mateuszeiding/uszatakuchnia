@@ -8,10 +8,13 @@ import {
     readQuery,
     timeBucket,
     toQuery,
+    withDiets,
 } from '../listFilters';
 
+import type { ITraits } from '@/data/dtos/ingredients/TraitsDto';
 import type { RecipeBaseDto } from '@/data/dtos/recipe/RecipeDto';
 import type { ITaxonomyAxis } from '@/data/dtos/taxonomy/DictionariesDto';
+import { checked } from '@/shared/traits/__tests__/helpers';
 
 // Facets and time ranges
 const axis = (id: number, code: string, filterMode: 'and' | 'or'): ITaxonomyAxis =>
@@ -86,5 +89,35 @@ describe('fasety', () => {
         expect(facetCount(list, f, axes, { kind: 'difficulty' }, 2)).toBe(0);
         expect(facetCount(list, f, axes, { kind: 'difficulty' }, 1)).toBe(1);
         expect(facetCount(list, f, axes, { kind: 'time' }, 121)).toBe(1);
+    });
+});
+
+describe('withDiets', () => {
+    const vegan = { id: 32, label: 'wegańskie', code: 'vegan' };
+    const keto = { id: 40, label: 'keto' };
+    const dietAxis = { ...axis(2, 'diet', 'and'), values: [vegan, keto] };
+    const make = (id: number, origin: ITraits['origin'], picked: (typeof keto)[]) =>
+        ({
+            ...recipe(id, 30, 1, [3]),
+            taxonomy: { diet: picked },
+            items: [
+                { ingredientId: 1, name: 'x', optional: false, traits: checked({}, { origin }) },
+            ],
+        }) as unknown as RecipeBaseDto;
+
+    it('filters by what the ingredients say, not by what was picked', () => {
+        const all = withDiets(
+            [make(1, ['plant'], [keto]), make(2, ['dairy'], [vegan]), make(3, null, [])],
+            [dietAxis]
+        );
+        const found = (id: number) =>
+            applyFilters(all, { ...emptyFilters(), axes: { diet: [id] } }, [dietAxis]).map(
+                (r) => r.recipe.id
+            );
+        expect(found(32)).toEqual([1]);
+        expect(found(40)).toEqual([1]);
+        expect(
+            facetCount(all, emptyFilters(), [dietAxis], { kind: 'axis', code: 'diet' }, 32)
+        ).toBe(1);
     });
 });

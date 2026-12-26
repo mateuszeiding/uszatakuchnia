@@ -1,0 +1,1424 @@
+{
+  "status": "Przygotowane pod „Cechy składników”, jeszcze nie w bazie. own: null = wszystko z nadrzędnego; pole pominięte w own = z nadrzędnego; alergen spoza trzech list = nie zawiera; origin: null = nie wiadomo; traceCheck = etykieta może ostrzegać o śladach z zakładu, zasada do ustalenia.",
+  "sources": {
+    "Kiełbasa, kabanosy, chorizo, boczek": [
+      "https://world.openfoodfacts.org/product/2945090012121",
+      "https://world.openfoodfacts.org/product/8410783335107",
+      "https://world.openfoodfacts.org/product/5906245780941"
+    ],
+    "Grana Padano": [
+      "https://www.granapadano.it/en-en/the-art-of-craftsmanship/the-iconic-product/ingredients/"
+    ],
+    "Parmigiano Reggiano": [
+      "https://www.parmigianoreggiano.com/product-guide-nutritional-characteristics"
+    ],
+    "Pecorino Romano": [
+      "https://eur-lex.europa.eu/eli/reg/2009/1030/oj",
+      "https://webshop.schietse.com/pub/media/import/technische_fiches/581097.PDF"
+    ],
+    "Wino": [
+      "https://www.food.gov.uk/sites/default/files/media/document/wine_allergen_labelling_june-19_0.pdf",
+      "https://en.wikipedia.org/wiki/Vegetarianism_and_wine"
+    ],
+    "Bulion warzywny": [
+      "https://biozdrowy.pl/kostki-warzywne-natur-compagnie-bio-bulion-84g/"
+    ],
+    "Sos rybny": [
+      "https://glutenfreeandmore.com/is-fish-sauce-gluten-free/"
+    ],
+    "Krewetki suszone": [
+      "https://www.cfs.gov.hk/english/whatsnew/whatsnew_fa/2022_495.html"
+    ]
+  },
+  "items": [
+    {
+      "name": "Bazylia",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Boczek",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [
+            "milk",
+            "soy",
+            "celery",
+            "mustard",
+            "eggs"
+          ],
+          "unknown": [
+            "gluten"
+          ]
+        },
+        "origin": [
+          "meat"
+        ],
+        "lactose": "unknown",
+        "note": "Wędzony i parzony bywa z białkiem sojowym. Surowy nie ma dodatków."
+      }
+    },
+    {
+      "name": "Boczniaki",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Bulion warzywny",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [
+            "celery"
+          ],
+          "may": [
+            "gluten",
+            "milk",
+            "eggs",
+            "soy",
+            "mustard"
+          ],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "unknown"
+      }
+    },
+    {
+      "name": "Bułka do burgerów",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [
+            "gluten",
+            "milk",
+            "eggs",
+            "sesame"
+          ],
+          "may": [],
+          "unknown": [
+            "soy",
+            "lupin"
+          ]
+        },
+        "origin": [
+          "plant",
+          "dairy",
+          "eggs"
+        ],
+        "lactose": "yes"
+      }
+    },
+    {
+      "name": "Cebula",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Cebula czerwona",
+      "parent": "Cebula",
+      "own": null
+    },
+    {
+      "name": "Cebula żółta",
+      "parent": "Cebula",
+      "own": null
+    },
+    {
+      "name": "Chili mielone",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no",
+        "traceCheck": true
+      }
+    },
+    {
+      "name": "Chorizo",
+      "parent": "Kiełbasa podsuszana",
+      "own": null
+    },
+    {
+      "name": "Cukier biały",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Cukier brązowy",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Cukinia",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Cytryna",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Czerwone wino wytrawne",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [
+            "sulphites"
+          ],
+          "may": [
+            "milk",
+            "eggs"
+          ],
+          "unknown": []
+        },
+        "origin": null,
+        "lactose": "no",
+        "note": "Bywa klarowane białkiem jajka, mleka, żelatyną albo klejem rybnym; dwóch ostatnich etykieta nie podaje."
+      }
+    },
+    {
+      "name": "Czosnek",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Dorsz",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [
+            "fish"
+          ],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "fish"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Drożdże suche",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Dymka",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Golonka wieprzowa (przednia)",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "meat"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Grana Padano",
+      "parent": "Ser twardy",
+      "own": {
+        "allergens": {
+          "contains": [
+            "milk",
+            "eggs"
+          ],
+          "may": [],
+          "unknown": []
+        },
+        "animalRennet": "yes"
+      }
+    },
+    {
+      "name": "Imbir",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Jajka",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [
+            "eggs"
+          ],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "eggs"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Kabanosy",
+      "parent": "Kiełbasa podsuszana",
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [
+            "gluten",
+            "milk",
+            "eggs",
+            "soy",
+            "celery",
+            "mustard",
+            "peanuts",
+            "sesame"
+          ],
+          "unknown": []
+        }
+      }
+    },
+    {
+      "name": "Kapusta pekińska",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Kiełbasa",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [
+            "gluten",
+            "milk",
+            "eggs",
+            "soy",
+            "celery",
+            "mustard"
+          ],
+          "unknown": []
+        },
+        "origin": [
+          "meat"
+        ],
+        "lactose": "unknown"
+      }
+    },
+    {
+      "name": "Kiełbasa biała surowa",
+      "parent": "Kiełbasa surowa",
+      "own": null
+    },
+    {
+      "name": "Kiełbasa myśliwska",
+      "parent": "Kiełbasa podsuszana",
+      "own": null
+    },
+    {
+      "name": "Kiełbasa parzona",
+      "parent": "Kiełbasa",
+      "own": null
+    },
+    {
+      "name": "Kiełbasa podsuszana",
+      "parent": "Kiełbasa",
+      "own": null
+    },
+    {
+      "name": "Kiełbasa podsuszana z gęsiną",
+      "parent": "Kiełbasa podsuszana",
+      "own": null
+    },
+    {
+      "name": "Kiełbasa surowa",
+      "parent": "Kiełbasa",
+      "own": null
+    },
+    {
+      "name": "Kiełbasa śląska",
+      "parent": "Kiełbasa parzona",
+      "own": null
+    },
+    {
+      "name": "Kmin rzymski",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no",
+        "traceCheck": true
+      }
+    },
+    {
+      "name": "Korpusy z kurczaka",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "meat"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Kości wieprzowe (szpikowe)",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "meat"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Krewetki suszone",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [
+            "crustaceans"
+          ],
+          "may": [
+            "sulphites"
+          ],
+          "unknown": [
+            "fish",
+            "molluscs"
+          ]
+        },
+        "origin": [
+          "fish"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Kurczak",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "meat"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Kurkuma",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no",
+        "traceCheck": true
+      }
+    },
+    {
+      "name": "Limonka",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Makaron spaghetti",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [
+            "gluten"
+          ],
+          "may": [
+            "eggs"
+          ],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no",
+        "note": "Zwykle sama semolina, ale bywają makarony jajeczne."
+      }
+    },
+    {
+      "name": "Marchew",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Masło",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [
+            "milk"
+          ],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "dairy"
+        ],
+        "animalRennet": "no",
+        "lactose": "yes"
+      }
+    },
+    {
+      "name": "Mleko",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [
+            "milk"
+          ],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "dairy"
+        ],
+        "animalRennet": "no",
+        "lactose": "yes"
+      }
+    },
+    {
+      "name": "Mąka pszenna typ 550",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [
+            "gluten"
+          ],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Ocet",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [
+            "sulphites",
+            "milk",
+            "eggs"
+          ],
+          "unknown": [
+            "gluten"
+          ]
+        },
+        "origin": null,
+        "lactose": "no",
+        "note": "Składnik ogólny: tylko to, co pewne dla każdej odmiany."
+      }
+    },
+    {
+      "name": "Ocet ryżowy",
+      "parent": "Ocet",
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": [
+            "gluten"
+          ]
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Ocet spirytusowy",
+      "parent": "Ocet",
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Ocet winny",
+      "parent": "Ocet",
+      "own": {
+        "allergens": {
+          "contains": [
+            "sulphites"
+          ],
+          "may": [
+            "milk",
+            "eggs"
+          ],
+          "unknown": []
+        },
+        "origin": null,
+        "lactose": "no",
+        "note": "Bywa klarowane białkiem jajka, mleka, żelatyną albo klejem rybnym; dwóch ostatnich etykieta nie podaje."
+      }
+    },
+    {
+      "name": "Olej roślinny",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [
+            "soy",
+            "peanuts"
+          ],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no",
+        "note": "Zależy, z czego jest. Zwykły rzepakowy albo słonecznikowy ich nie ma."
+      }
+    },
+    {
+      "name": "Olej sezamowy",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [
+            "sesame"
+          ],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Oliwa z oliwek",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Oregano",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no",
+        "traceCheck": true
+      }
+    },
+    {
+      "name": "Pancetta",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": [
+            "milk"
+          ]
+        },
+        "origin": [
+          "meat"
+        ],
+        "lactose": "unknown"
+      }
+    },
+    {
+      "name": "Papryczka chili",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Papryka",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Papryka czerwona",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Papryka słodka",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no",
+        "traceCheck": true
+      }
+    },
+    {
+      "name": "Papryka wędzona",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no",
+        "traceCheck": true
+      }
+    },
+    {
+      "name": "Parmigiano Reggiano",
+      "parent": "Ser twardy",
+      "own": {
+        "allergens": {
+          "contains": [
+            "milk"
+          ],
+          "may": [],
+          "unknown": []
+        },
+        "animalRennet": "yes"
+      }
+    },
+    {
+      "name": "Passata pomidorowa",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Pecorino Romano",
+      "parent": "Ser twardy",
+      "own": {
+        "animalRennet": "yes"
+      }
+    },
+    {
+      "name": "Peperoncino (małe suszone papryczki)",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no",
+        "traceCheck": true
+      }
+    },
+    {
+      "name": "Pieprz",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no",
+        "traceCheck": true
+      }
+    },
+    {
+      "name": "Pieprz biały",
+      "parent": "Pieprz",
+      "own": null
+    },
+    {
+      "name": "Pieprz czarny",
+      "parent": "Pieprz",
+      "own": null
+    },
+    {
+      "name": "Pieprz syczuański",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no",
+        "traceCheck": true
+      }
+    },
+    {
+      "name": "Pierś z kurczaka",
+      "parent": "Kurczak",
+      "own": null
+    },
+    {
+      "name": "Pietruszka (nać)",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Pomidor",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Pomidory krojone (z puszki)",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Por",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Przyprawa 5 smaków",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": [
+            "gluten",
+            "celery",
+            "mustard",
+            "sesame"
+          ]
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no",
+        "note": "Mieszanka: skład i ślady zależą od producenta, źródeł dla tej konkretnej przyprawy brak."
+      }
+    },
+    {
+      "name": "Pędy bambusa (z puszki)",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": [
+            "sulphites"
+          ]
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Rozmaryn",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Seler naciowy",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [
+            "celery"
+          ],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Ser twardy",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [
+            "milk"
+          ],
+          "may": [
+            "eggs"
+          ],
+          "unknown": []
+        },
+        "origin": [
+          "dairy"
+        ],
+        "animalRennet": "unknown",
+        "lactose": "traces"
+      }
+    },
+    {
+      "name": "Sezam",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [
+            "sesame"
+          ],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Skrobia ziemniaczana",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": [
+            "sulphites"
+          ]
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Sos rybny",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [
+            "fish"
+          ],
+          "may": [
+            "gluten"
+          ],
+          "unknown": []
+        },
+        "origin": [
+          "fish"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Sos sojowy",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [
+            "soy",
+            "gluten"
+          ],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Szalotka",
+      "parent": "Cebula",
+      "own": null
+    },
+    {
+      "name": "Szpinak",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Sól",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [],
+        "lactose": "no",
+        "note": "Ani roślinne, ani zwierzęce. Pusta lista = sprawdzone, pasuje do każdej diety."
+      }
+    },
+    {
+      "name": "Słonina",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "meat"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Tymianek",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Wieprzowina",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "meat"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Wino bezalkoholowe",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [
+            "sulphites"
+          ],
+          "may": [
+            "milk",
+            "eggs"
+          ],
+          "unknown": []
+        },
+        "origin": null,
+        "lactose": "no",
+        "note": "Bywa klarowane białkiem jajka, mleka, żelatyną albo klejem rybnym; dwóch ostatnich etykieta nie podaje."
+      }
+    },
+    {
+      "name": "Woda",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [],
+        "lactose": "no",
+        "note": "Ani roślinne, ani zwierzęce. Pusta lista = sprawdzone, pasuje do każdej diety."
+      }
+    },
+    {
+      "name": "Wołowina",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "meat"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Ziemniaki",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "plant"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Łapki kurze",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "meat"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Łosoś",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [
+            "fish"
+          ],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "fish"
+        ],
+        "lactose": "no"
+      }
+    },
+    {
+      "name": "Śmietana 30%",
+      "parent": null,
+      "own": {
+        "allergens": {
+          "contains": [
+            "milk"
+          ],
+          "may": [],
+          "unknown": []
+        },
+        "origin": [
+          "dairy"
+        ],
+        "animalRennet": "no",
+        "lactose": "yes"
+      }
+    }
+  ]
+}

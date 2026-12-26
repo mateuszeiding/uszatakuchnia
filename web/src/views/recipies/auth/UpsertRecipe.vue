@@ -11,6 +11,7 @@ import MiseEditor from './components/MiseEditor.vue';
 import PhotoField from './components/PhotoField.vue';
 import PortionFields from './components/PortionFields.vue';
 import PortionWeightField from './components/PortionWeightField.vue';
+import RecipeDiets from './components/RecipeDiets.vue';
 import SourcesEditor from './components/SourcesEditor.vue';
 import StepsEditor from './components/StepsEditor.vue';
 import StrainedNotice from './components/StrainedNotice.vue';
@@ -349,6 +350,12 @@ function onIngredientCreated(ing: IngredientDto) {
     invalidateIngredients(qc);
     showToast(`„${ing.name}” dodany do bazy`);
     addIng.value = null;
+}
+
+/** Back from another tab, where an ingredient got its data. */
+async function reloadIngredients() {
+    await invalidateIngredients(qc);
+    ingredients.value = await fetchIngredientsWithClient(qc);
 }
 
 function onEquipmentCreated(e: IEquipment) {
@@ -729,12 +736,14 @@ const prepSummary = computed(() => {
 
                 <div class="side-card">
                     <h2 class="side-card__title">Atrybuty</h2>
-                    <TaxonomyField
+                    <RecipeDiets
                         v-if="dietAxis"
                         :axis="dietAxis"
-                        strong
+                        :rows="form.ingGroups.flatMap((g) => g.items)"
+                        :ingredients="ingredients"
                         :model-value="axisModel('diet')"
                         @update:model-value="setAxis('diet', $event)"
+                        @refresh="reloadIngredients"
                     />
                     <TaxonomyField
                         v-if="practicalAxis"

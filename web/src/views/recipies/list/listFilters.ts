@@ -5,6 +5,7 @@ import type { LocationQuery, LocationQueryRaw } from 'vue-router';
 
 import type { RecipeBaseDto } from '@/data/dtos/recipe/RecipeDto';
 import type { ITaxonomyAxis } from '@/data/dtos/taxonomy/DictionariesDto';
+import { certainDiets } from '@/shared/traits/rules';
 import { matches, prepareQuery } from '@/shared/utils/search';
 
 export type SortKey = 'newest' | 'fastest' | 'az';
@@ -86,6 +87,21 @@ export const activeCount = (f: IListFilters) =>
     (f.maxTime ? 1 : 0) +
     (f.difficulty ? 1 : 0) +
     (f.noPrep ? 1 : 0);
+
+/** Adds the diets that follow from the ingredients to the recipes' own taxonomy, so they filter and count like any other
+ *  value. The same rules as on the recipe page, and only a certain "yes". */
+export function withDiets(list: RecipeBaseDto[], axes: ITaxonomyAxis[]): RecipeBaseDto[] {
+    const values = axes.find((a) => a.code === 'diet')?.values.filter((v) => v.code) ?? [];
+    if (!values.length) return list;
+    return list.map((r) => {
+        const certain: string[] = certainDiets(r.items ?? []);
+        const diet = [
+            ...values.filter((v) => certain.includes(v.code!)),
+            ...(r.taxonomy.diet ?? []).filter((v) => !v.code),
+        ];
+        return { ...r, taxonomy: { ...r.taxonomy, diet } };
+    });
+}
 
 export interface IResult {
     recipe: RecipeBaseDto;

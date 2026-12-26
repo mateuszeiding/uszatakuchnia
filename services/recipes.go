@@ -2,6 +2,7 @@ package services
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -284,7 +285,15 @@ func ReplaceRecipeChildren(tx *gorm.DB, recipeID uint, req dtos.UpsertRecipeRequ
 	if err := tx.Where("recipe_id = ?", recipeID).Delete(&entities.RecipeTaxonomy{}).Error; err != nil {
 		return err
 	}
+	// diets worked out from the ingredients aren't stored on the recipe
+	var computed []uint
+	if err := tx.Model(&entities.TaxonomyValue{}).Where("code IS NOT NULL").Pluck("id", &computed).Error; err != nil {
+		return err
+	}
 	for _, vid := range uniqueUints(req.TaxonomyValueIDs) {
+		if slices.Contains(computed, vid) {
+			continue
+		}
 		if err := tx.Create(&entities.RecipeTaxonomy{RecipeID: recipeID, ValueID: vid}).Error; err != nil {
 			return err
 		}

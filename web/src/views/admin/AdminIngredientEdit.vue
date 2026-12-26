@@ -6,8 +6,10 @@ import { onBeforeRouteLeave, onBeforeRouteUpdate, useRouter } from 'vue-router';
 import AddVarietiesModal from './components/AddVarietiesModal.vue';
 import ConversionsTable from './components/ConversionsTable.vue';
 import IngredientBasics from './components/IngredientBasics.vue';
+import IngredientTraits from './components/IngredientTraits.vue';
 import NutritionStateNote from './components/NutritionStateNote.vue';
 import NutritionTable from './components/NutritionTable.vue';
+import TraitImpactModal from './components/TraitImpactModal.vue';
 import {
     convertibleUnits,
     formFromIngredient,
@@ -31,11 +33,13 @@ import {
     updateIngredient,
 } from '@/data/api/ingredients/fetch';
 import { invalidateKnowledge } from '@/data/api/knowledge/fetch';
-import { invalidateRecipes } from '@/data/api/recipe/fetch';
+import { fetchRecipesWithClient, invalidateRecipes } from '@/data/api/recipe/fetch';
 import { fetchDictionariesWithClient } from '@/data/api/taxonomy/fetch';
 import type { IngredientDto } from '@/data/dtos/ingredients/IngredientDto';
 import type { IDictionaries } from '@/data/dtos/taxonomy/DictionariesDto';
 import { LOADING_DICTIONARIES } from '@/data/dtos/taxonomy/loadingDictionaries';
+import { type IImpact, reachesFurther, traitImpact } from '@/shared/traits/impact';
+import { byId, type ITraitNode } from '@/shared/traits/inherit';
 import { childrenOf, MAX_DEPTH, pathLabel, pathOf } from '@/shared/utils/ingredientTree';
 import { shortName } from '@/shared/utils/knowledgeTree';
 import { NUTRIENTS } from '@/shared/utils/nutrition';
@@ -133,13 +137,47 @@ const inheritedConversions = computed(() =>
     (parent.value?.conversions ?? []).map((c) => ({ ...c, inherited: true }))
 );
 
+// ─── Allergens and diets ───
+/** The tree with this ingredient as it is in the form (0 = not saved yet). */
+const edited = computed<ITraitNode>(() => ({
+    id: ingredientId.value ?? 0,
+    parentId: form.value.parentId,
+    name: form.value.name.trim() || 'Nowy składnik',
+    ownTraits: form.value.traits,
+}));
+const nodes = computed(() => byId<ITraitNode>([...all.value, edited.value]));
+
+/** A change that goes further than this ingredient waits here for "Zapisz zmianę". */
+const impact = ref<IImpact | null>(null);
+async function findImpact(): Promise<IImpact | null> {
+    if (!children.value.length) return null;
+    const recipes = await fetchRecipesWithClient(qc, 'list', true);
+    const found = traitImpact(all.value, edited.value, recipes);
+    return reachesFurther(found) ? found : null;
+}
+
 async function save() {
+    if (saving.value) return;
     errors.value = validateForm(form.value, pieceUnitId.value);
     serverError.value = '';
     if (Object.keys(errors.value).length) {
         serverError.value = 'Popraw zaznaczone pola.';
         return;
     }
+    saving.value = true;
+    try {
+        impact.value = await findImpact();
+    } catch {
+        serverError.value = 'Nie udało się sprawdzić, co zmieni się w odmianach i przepisach.';
+        saving.value = false;
+        return;
+    }
+    if (impact.value) saving.value = false;
+    else await send();
+}
+
+async function send() {
+    impact.value = null;
     saving.value = true;
     try {
         const payload = toPayload(form.value, pieceUnitId.value, !current.value?.card);
@@ -265,6 +303,19 @@ onBeforeRouteUpdate(guard);
         <section class="edit__section">
             <div class="edit__head">
                 <span class="edit__no">02</span>
+                <h2 class="edit__title">Alergeny i diety</h2>
+            </div>
+            <IngredientTraits
+                v-model="form.traits"
+                :nodes="nodes"
+                :node="edited"
+                :errors="errors"
+            />
+        </section>
+
+        <section class="edit__section">
+            <div class="edit__head">
+                <span class="edit__no">03</span>
                 <h2 class="edit__title">Wartości odżywcze na 100 g</h2>
                 <span
                     v-if="inherited"
@@ -295,7 +346,7 @@ onBeforeRouteUpdate(guard);
 
         <section class="edit__section">
             <div class="edit__head">
-                <span class="edit__no">03</span>
+                <span class="edit__no">04</span>
                 <h2 class="edit__title">Przeliczniki jednostek</h2>
             </div>
             <p class="edit__hint">
@@ -346,6 +397,13 @@ onBeforeRouteUpdate(guard);
             </button>
         </div>
     </form>
+    <TraitImpactModal
+        v-if="impact"
+        :name="form.name"
+        :impact="impact"
+        @save="send"
+        @close="impact = null"
+    />
     <AddVarietiesModal
         v-if="adding && current"
         :parent="current"

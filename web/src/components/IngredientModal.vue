@@ -7,6 +7,7 @@ import UModal from './UModal.vue';
 import { createIngredient } from '@/data/api/ingredients/fetch';
 import type { IngredientDto } from '@/data/dtos/ingredients/IngredientDto';
 import type { IDictionaries } from '@/data/dtos/taxonomy/DictionariesDto';
+import { ALLERGENS } from '@/shared/traits/rules';
 
 // Full editing (with macros and conversions) is in the admin panel: AdminIngredientEdit.
 const props = defineProps<{
@@ -38,7 +39,9 @@ async function save() {
         const ing = await createIngredient({
             name: name.value.trim(),
             typeCode: typeCode.value,
-            allergens: allergens.value,
+            traits: {
+                allergens: Object.fromEntries(allergens.value.map((c) => [c, 'contains' as const])),
+            },
         });
         emit('saved', ing);
     } catch (e) {
@@ -113,11 +116,11 @@ async function save() {
                 id="ing-modal-allergens"
                 class="field-label"
             >
-                Alergeny
+                Zawiera alergeny
             </span>
             <div class="ing-modal__chips">
                 <button
-                    v-for="a in dicts.allergens"
+                    v-for="a in ALLERGENS"
                     :key="a.code"
                     type="button"
                     class="chip"
@@ -128,7 +131,10 @@ async function save() {
                     {{ a.label }}
                 </button>
             </div>
-            <span class="field-hint">Pokazywane w przepisie. Zostaw puste, jeśli brak.</span>
+            <span class="field-hint">
+                Zaznacz to, co na pewno jest w składzie. Reszta zostanie jako „nie wiadomo”, dopóki
+                nie uzupełnisz jej w panelu składnika.
+            </span>
         </div>
         <UFieldError v-if="error">{{ error }}</UFieldError>
         <template #footer>

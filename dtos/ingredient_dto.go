@@ -1,6 +1,9 @@
 package dtos
 
-import "uszatakuchnia/db/entities"
+import (
+	"uszatakuchnia/db/entities"
+	"uszatakuchnia/traits"
+)
 
 type IngredientDto struct {
 	ID       uint   `json:"id"`
@@ -10,10 +13,13 @@ type IngredientDto struct {
 	// readers see the card's summary instead.
 	Summary   *string              `json:"summary"`
 	Card      *KnowledgeCardRefDto `json:"card"`      // the published card; nil = none
-	Allergens []string             `json:"allergens"` // codes from entities.Allergens
-	UsedIn    int                  `json:"usedIn"`    // list only
-	Type      TypeDto              `json:"type"`
-	Image     *ImageDto            `json:"image"`
+	Allergens []string             `json:"allergens"` // codes that are certainly in (own or inherited)
+	// Own traits (a missing one is inherited) and resolved ones (an allergen that isn't there is unknown).
+	OwnTraits traits.Own      `json:"ownTraits"`
+	Traits    traits.Resolved `json:"traits"`
+	UsedIn    int             `json:"usedIn"` // list only
+	Type      TypeDto         `json:"type"`
+	Image     *ImageDto       `json:"image"`
 	// Never added to the shopping list (e.g. water).
 	SkipShopping bool `json:"skipShopping"`
 
@@ -38,10 +44,13 @@ type ConversionDto struct {
 
 // A missing key in Nutrition = no own data.
 type IngredientRequest struct {
-	Name      string   `json:"name"`
-	TypeCode  string   `json:"typeCode"`
+	Name     string `json:"name"`
+	TypeCode string `json:"typeCode"`
+	// Codes the ingredient contains; it only adds them. Traits say more and win when both are given.
 	Allergens []string `json:"allergens"`
-	ParentID  *uint    `json:"parentId"`
+	// Own traits, replaced as a whole: what isn't there is inherited. Missing (or null) = unchanged.
+	Traits   *traits.Own `json:"traits"`
+	ParentID *uint       `json:"parentId"`
 	// Up to 160 characters. Missing = unchanged, null or blank = none.
 	Summary      Optional[string]               `json:"summary"`
 	SkipShopping bool                           `json:"skipShopping"`

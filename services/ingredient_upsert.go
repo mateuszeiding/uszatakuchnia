@@ -64,12 +64,17 @@ func UpsertIngredient(conn *gorm.DB, id uint, req dtos.IngredientRequest, okStat
 		return fail(http.StatusInternalServerError, err.Error())
 	}
 
-	conn.Preload("Type").Preload("Image").Preload("Allergens").First(&ing, ing.ID)
+	conn.Preload("Type").Preload("Image").First(&ing, ing.ID)
 	if ix, err = LoadNutritionIndex(conn); err != nil {
 		return fail(http.StatusInternalServerError, err.Error())
 	}
 	out := []dtos.IngredientDto{mappers.MapIngredientToDto(ing)}
 	FillIngredientNutrition(&out[0], ix)
+	tix, err := LoadTraits(conn)
+	if err != nil {
+		return fail(http.StatusInternalServerError, err.Error())
+	}
+	FillIngredientTraits(&out[0], tix)
 	if err := FillIngredientCards(conn, out); err != nil {
 		return fail(http.StatusInternalServerError, err.Error())
 	}

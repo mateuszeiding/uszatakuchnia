@@ -110,6 +110,9 @@ func seedTaxonomy(tx *gorm.DB) error {
 				c := v.Color
 				val.Color = &c
 			}
+			if code, ok := entities.DietCodes[v.Label]; ok && axis.Code == "diet" {
+				val.Code = &code
+			}
 			if v.Icon != "" {
 				ic := v.Icon
 				val.Icon = &ic

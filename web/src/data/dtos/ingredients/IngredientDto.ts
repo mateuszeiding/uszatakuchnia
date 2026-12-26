@@ -1,5 +1,6 @@
 import { ImageDto } from './ImageDto';
 import type { IType } from './IType';
+import { type IOwnTraits, type ITraits, unknownTraits } from './TraitsDto';
 
 import type { IKnowledgeCardRef } from '@/data/dtos/knowledge/KnowledgeDto';
 import { IngredientType } from '@/shared/enums/IngredientType';
@@ -30,8 +31,12 @@ export class IngredientDto {
     };
 
     skipShopping: boolean = false;
-    /** EU allergen codes (see IDictionaries.allergens). */
+    /** Allergens it certainly contains (codes), from `traits`. */
     allergens: string[] = [];
+    /** Set on the ingredient itself; the rest comes from the parent. */
+    ownTraits: IOwnTraits = { allergens: {} };
+    /** Allergens, origin, rennet, lactose with inheritance applied. */
+    traits: ITraits = unknownTraits();
     /** Number of recipes using it (list only). */
     usedIn: number = 0;
 

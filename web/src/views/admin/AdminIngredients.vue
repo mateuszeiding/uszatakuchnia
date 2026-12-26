@@ -19,6 +19,7 @@ import { invalidateRecipes } from '@/data/api/recipe/fetch';
 import { fetchDictionariesWithClient } from '@/data/api/taxonomy/fetch';
 import type { IngredientDto } from '@/data/dtos/ingredients/IngredientDto';
 import type { IDictionaries } from '@/data/dtos/taxonomy/DictionariesDto';
+import { allergenLabel, ALLERGENS } from '@/shared/traits/rules';
 import { plural } from '@/shared/utils/challenges';
 import { MAX_DEPTH, treeRows } from '@/shared/utils/ingredientTree';
 import { normalize } from '@/shared/utils/search';
@@ -43,9 +44,21 @@ onMounted(async () => {
     loading.value = false;
 });
 
-const allergenLabel = computed(() =>
-    Object.fromEntries((dicts.value?.allergens ?? []).map((a) => [a.code, a.label]))
-);
+/** What isn't certain, in words: an empty cell would read as "none". */
+function allergenNote(i: IngredientDto): string {
+    const states = ALLERGENS.map((a) => i.traits.allergens[a.code] ?? 'unknown');
+    const may = ALLERGENS.filter((_, k) => states[k] === 'may').map((a) => a.label);
+    const unknown = states.filter((s) => s === 'unknown').length;
+    const parts = [
+        may.length ? `może: ${may.join(', ')}` : '',
+        unknown === ALLERGENS.length
+            ? 'nie wiadomo'
+            : unknown
+              ? `nie\u00a0wiadomo:\u00a0${unknown}`
+              : '',
+    ].filter(Boolean);
+    return parts.join(' · ') || (i.allergens.length ? '' : 'żadnego');
+}
 
 const q = computed(() => normalize(search.value.trim()));
 const rows = computed(() =>
@@ -244,14 +257,14 @@ async function remove(ing: IngredientDto) {
                                 :key="a"
                                 class="allergen-tag"
                             >
-                                {{ allergenLabel[a] ?? a }}
+                                {{ allergenLabel(a) }}
                             </span>
                         </div>
                         <span
-                            v-else
-                            class="muted"
+                            v-if="allergenNote(ing)"
+                            class="allergen-note"
                         >
-                            —
+                            {{ allergenNote(ing) }}
                         </span>
                     </td>
                     <td class="num">{{ ing.usedIn }}</td>
@@ -465,6 +478,11 @@ async function remove(ing: IngredientDto) {
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
+}
+.allergen-note {
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ink-dim);
 }
 .allergen-tag {
     font-size: 12px;

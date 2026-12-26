@@ -100,12 +100,6 @@ export function nameParts(
         : [{ text: sub.name, card: sub.card }];
 }
 
-/** Option allergens (mix = main + substitute). */
-export function optionAllergens(ing: RecipeIngredientDto, sub: IRecipeSubstitute | null): string[] {
-    if (!sub) return ing.allergens;
-    return sub.mix ? [...new Set([...ing.allergens, ...sub.allergens])] : sub.allergens;
-}
-
 // ─── The chosen variant's parts: the one place that says what to measure ───────
 // Used by the ingredient list, the chooser, the step refs, macros (effectiveLines), the shopping list and cooking mode.
 
@@ -234,6 +228,7 @@ export function effectiveLines(items: RecipeIngredientDto[], subs: SubsMap): Eff
                       unitId: p.unitId,
                       unit: p.unit,
                       allergens: sub.allergens,
+                      traits: sub.traits,
                       ingredientType: sub.ingredientType,
                       skipShopping: sub.skipShopping,
                       gramsPerUnit: sub.gramsPerUnit,

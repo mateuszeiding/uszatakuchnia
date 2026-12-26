@@ -8,10 +8,11 @@ import (
 )
 
 func MapTaxonomyValueToDto(e entities.TaxonomyValue) dtos.TaxonomyValueDto {
-	return dtos.TaxonomyValueDto{ID: e.ID, Label: e.Label, Color: e.Color, Icon: e.Icon}
+	return dtos.TaxonomyValueDto{ID: e.ID, Label: e.Label, Color: e.Color, Icon: e.Icon, Code: e.Code}
 }
 
-// MapRecipeTaxonomyToDto groups values by axis code. Needs "Taxonomy.Value.Axis" preloaded.
+// MapRecipeTaxonomyToDto groups values by axis code. Needs "Taxonomy.Value.Axis" preloaded. Diets worked out from the
+// ingredients are left out: a recipe saved before the rules can still have them picked by hand.
 func MapRecipeTaxonomyToDto(a []entities.RecipeTaxonomy) dtos.RecipeTaxonomyDto {
 	sorted := make([]entities.RecipeTaxonomy, len(a))
 	copy(sorted, a)
@@ -21,6 +22,9 @@ func MapRecipeTaxonomyToDto(a []entities.RecipeTaxonomy) dtos.RecipeTaxonomyDto 
 
 	out := dtos.RecipeTaxonomyDto{}
 	for _, rt := range sorted {
+		if rt.Value.Code != nil {
+			continue
+		}
 		code := rt.Value.Axis.Code
 		out[code] = append(out[code], MapTaxonomyValueToDto(rt.Value))
 	}
@@ -66,14 +70,6 @@ func MapAllergensToDto() []dtos.AllergenDto {
 	out := make([]dtos.AllergenDto, 0, len(entities.Allergens))
 	for _, a := range entities.Allergens {
 		out = append(out, dtos.AllergenDto{Code: a.Code, Label: a.Label})
-	}
-	return out
-}
-
-func mapIngredientAllergenCodes(a []entities.IngredientAllergen) []string {
-	out := make([]string, 0, len(a))
-	for _, x := range a {
-		out = append(out, x.Code)
 	}
 	return out
 }

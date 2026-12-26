@@ -17,6 +17,7 @@ import {
     readQuery,
     recipesLabel,
     toQuery,
+    withDiets,
 } from './listFilters';
 
 import { fetchRecipesWithClient } from '@/data/api/recipe/fetch';
@@ -30,9 +31,10 @@ const qc = useQueryClient();
 
 // Dictionaries and recipes load independently: the filters don't wait for the list, the grid doesn't wait for the dictionaries.
 // Skeletons until loaded, always (also when coming back from a recipe).
-const recipes = ref<RecipeBaseDto[]>([]);
+const loaded = ref<RecipeBaseDto[]>([]);
 const loading = ref(true);
 const axes = ref<ITaxonomyAxis[]>([]);
+const recipes = computed(() => withDiets(loaded.value, axes.value));
 const filtersReady = ref(false);
 const filters = ref<IListFilters>(emptyFilters());
 const shown = ref(PAGE_SIZE);
@@ -45,7 +47,7 @@ onMounted(() => {
         filtersReady.value = true;
     });
     fetchRecipesWithClient(qc, 'list').then((list) => {
-        recipes.value = list;
+        loaded.value = list;
         loading.value = false;
     });
 });

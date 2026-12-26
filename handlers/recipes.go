@@ -82,18 +82,28 @@ func RecipeList(w http.ResponseWriter, r *http.Request) {
 		subs[r.RecipeID] = append(subs[r.RecipeID], r.Name)
 	}
 
-	dtos := mappers.MapRecipeBaseArrayToDto(list)
-	for i := range dtos {
-		dtos[i].IngredientNames = names[dtos[i].ID]
-		if dtos[i].IngredientNames == nil {
-			dtos[i].IngredientNames = []string{}
+	items, err := services.RecipeItems(conn)
+	if err != nil {
+		resp.JSON(w, http.StatusInternalServerError, map[string]any{"error": err.Error()})
+		return
+	}
+
+	out := mappers.MapRecipeBaseArrayToDto(list)
+	for i := range out {
+		out[i].Items = items[out[i].ID]
+		if out[i].Items == nil {
+			out[i].Items = []dtos.RecipeItemDto{}
 		}
-		dtos[i].SubstituteNames = subs[dtos[i].ID]
-		if dtos[i].SubstituteNames == nil {
-			dtos[i].SubstituteNames = []string{}
+		out[i].IngredientNames = names[out[i].ID]
+		if out[i].IngredientNames == nil {
+			out[i].IngredientNames = []string{}
+		}
+		out[i].SubstituteNames = subs[out[i].ID]
+		if out[i].SubstituteNames == nil {
+			out[i].SubstituteNames = []string{}
 		}
 	}
-	resp.JSON(w, http.StatusOK, dtos)
+	resp.JSON(w, http.StatusOK, out)
 }
 
 // RecipeCreate: no status = draft.
@@ -149,12 +159,10 @@ func RecipeGet(w http.ResponseWriter, r *http.Request) {
 		Preload("PieceSizes").
 		Preload("Steps", func(tx *gorm.DB) *gorm.DB { return tx.Order("step_no") }).
 		Preload("Ingredients", func(tx *gorm.DB) *gorm.DB { return tx.Order("sort_order") }).
-		Preload("Ingredients.Ingredient.Allergens").
 		Preload("Ingredients.Ingredient.Type").
 		Preload("Ingredients.Unit").
 		Preload("Ingredients.LinkedRecipe.Photo").
 		Preload("Ingredients.Substitutes", func(tx *gorm.DB) *gorm.DB { return tx.Order("position") }).
-		Preload("Ingredients.Substitutes.Ingredient.Allergens").
 		Preload("Ingredients.Substitutes.Ingredient.Type").
 		Preload("Ingredients.Substitutes.Unit").
 		Preload("Taxonomy.Value.Axis").
@@ -195,6 +203,12 @@ func RecipeGet(w http.ResponseWriter, r *http.Request) {
 		resp.Error(w, http.StatusInternalServerError, err.Error())
 		return
 	}
+	tix, err := services.LoadTraits(conn)
+	if err != nil {
+		resp.Error(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	services.FillRecipeTraits(&dto, tix)
 	services.FillGramsPerUnit(dto.Ingredients, ix)
 	services.FillPieces(dto.Ingredients, ix)
 	services.FillLineNutrition(dto.Ingredients, entity, ix)
