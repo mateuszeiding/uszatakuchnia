@@ -3,6 +3,7 @@ import { type QueryClient, useQueryClient } from '@tanstack/vue-query';
 import { API } from '../API';
 
 import type { IngredientDto } from '@/data/dtos/ingredients/IngredientDto';
+import type { IOwnStats } from '@/data/dtos/ingredients/StatsDto';
 import type { IOwnTraits } from '@/data/dtos/ingredients/TraitsDto';
 import type { Macros } from '@/shared/utils/nutrition';
 import type { IPieceSize } from '@/shared/utils/pieces';
@@ -23,12 +24,14 @@ export const invalidateIngredients = (qc: QueryClient) =>
     qc.invalidateQueries({ queryKey: LIST_KEY });
 
 /** Full ingredient state. PUT overwrites everything: missing nutrition / conversions / parentId = clear.
- *  Only pieceSizes ([] = remove them) and summary (null = none) stay as they are when missing. */
+ *  Only pieceSizes ([] = remove them), summary (null = none) and stats stay as they are when missing. */
 export interface IIngredientPayload {
     name: string;
     typeCode: string;
     /** All own traits: a missing key = taken from the parent. */
     traits: IOwnTraits;
+    /** All own stats: a missing key = taken from the parent. */
+    stats?: IOwnStats;
     parentId: number | null;
     summary?: string | null;
     skipShopping: boolean;

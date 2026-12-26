@@ -1,6 +1,6 @@
 # Koncepcja: cechy składników z dziedziczeniem
 
-Pomysł właściciela z 26.12.2026. Status: alergeny i diety na produkcji od 26.12 (PR #23, `fbf9b7d`), według designu „Cechy składników”; statystyki dania jeszcze nie. Wspólna podstawa dla alergenów, diet i statystyk dania (`koncepcja-profil-skladnikow.md`).
+Pomysł właściciela z 26.12.2026. Status: alergeny i diety na produkcji od 26.12 (PR #23, `fbf9b7d`), według designu „Cechy składników”; statystyki dania wdrożone 26.12 na gałęzi, czekają na zatwierdzenie tabel przez właściciela. Wspólna podstawa dla alergenów, diet i statystyk dania (`koncepcja-profil-skladnikow.md`).
 
 ## Pomysł
 
@@ -12,7 +12,7 @@ Przykład: „Ser” zawiera mleko. „Ser twardy” to dziedziczy. „Parmezan�
 
 - **Alergeny:** zawiera / może zawierać (zależy od producenta) / nie zawiera / nie wiadomo.
 - **Pochodzenie:** roślinne, nabiał, jaja, mięso, ryby i owoce morza, podpuszczka zwierzęca. Z tego wynikają diety.
-- **Statystyki:** ostrość, słoność i pozostałe, w skali. Orientacyjne.
+- **Statystyki:** ostrość, słoność, kwaśność, dym, słodycz, umami i tłustość. Zapisane jako moc w 100 g składnika (SHU, gramy, miligramy), na skalę 0–10 przelicza je dopiero danie. Orientacyjne. Dziedziczą się klucz po kluczu jak reszta; brak = nie wiadomo, 0 = sprawdzone, nie ma. Inaczej niż przy alergenach odmiany nie ograniczają składnika ogólnego: ma on własne, typowe wartości.
 
 ## Zasady
 

@@ -12,6 +12,7 @@ import RecipeHero from './RecipeHero.vue';
 import RecipeSources from './RecipeSources.vue';
 import StepsList from './StepsList.vue';
 
+import StatsLive from '@/components/StatsLive.vue';
 import TraitsLive from '@/components/TraitsLive.vue';
 import { useCookingProgress } from '@/composables/useCookingProgress';
 import { useMiseSwitch } from '@/composables/useMiseSwitch';
@@ -97,6 +98,11 @@ const swapNote = computed(() =>
     <TraitsLive
         v-if="!cooking"
         :items="traitItems"
+    />
+    <StatsLive
+        v-if="!cooking"
+        :items="recipe.ingredients"
+        :subs="progress.subs"
     />
     <div class="recipe-grid">
         <div class="recipe-grid__side">

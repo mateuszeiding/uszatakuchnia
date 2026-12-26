@@ -6,6 +6,7 @@ import { onBeforeRouteLeave, onBeforeRouteUpdate, useRouter } from 'vue-router';
 import AddVarietiesModal from './components/AddVarietiesModal.vue';
 import ConversionsTable from './components/ConversionsTable.vue';
 import IngredientBasics from './components/IngredientBasics.vue';
+import IngredientStats from './components/IngredientStats.vue';
 import IngredientTraits from './components/IngredientTraits.vue';
 import NutritionStateNote from './components/NutritionStateNote.vue';
 import NutritionTable from './components/NutritionTable.vue';
@@ -39,7 +40,7 @@ import type { IngredientDto } from '@/data/dtos/ingredients/IngredientDto';
 import type { IDictionaries } from '@/data/dtos/taxonomy/DictionariesDto';
 import { LOADING_DICTIONARIES } from '@/data/dtos/taxonomy/loadingDictionaries';
 import { type IImpact, reachesFurther, traitImpact } from '@/shared/traits/impact';
-import { byId, type ITraitNode } from '@/shared/traits/inherit';
+import { byId, chainOf, type ITraitNode } from '@/shared/traits/inherit';
 import { childrenOf, MAX_DEPTH, pathLabel, pathOf } from '@/shared/utils/ingredientTree';
 import { shortName } from '@/shared/utils/knowledgeTree';
 import { NUTRIENTS } from '@/shared/utils/nutrition';
@@ -146,6 +147,10 @@ const edited = computed<ITraitNode>(() => ({
     ownTraits: form.value.traits,
 }));
 const nodes = computed(() => byId<ITraitNode>([...all.value, edited.value]));
+
+// ─── Dish stats ───
+const statsAbove = computed(() => chainOf(byId(all.value), form.value.parentId));
+const fatFromMacros = computed(() => ownKeys.value.includes('fat') || !!inherited.value?.fat);
 
 /** A change that goes further than this ingredient waits here for "Zapisz zmianę". */
 const impact = ref<IImpact | null>(null);
@@ -363,6 +368,19 @@ onBeforeRouteUpdate(guard);
                 :inherited="inheritedConversions"
                 :inherited-piece="parent?.piece ?? null"
                 :name="form.name"
+                :errors="errors"
+            />
+        </section>
+
+        <section class="edit__section">
+            <div class="edit__head">
+                <span class="edit__no">05</span>
+                <h2 class="edit__title">Statystyki dania</h2>
+            </div>
+            <IngredientStats
+                v-model="form.stats"
+                :above="statsAbove"
+                :fat-from-macros="fatFromMacros"
                 :errors="errors"
             />
         </section>

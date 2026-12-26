@@ -17,9 +17,12 @@ type IngredientDto struct {
 	// Own traits (a missing one is inherited) and resolved ones (an allergen that isn't there is unknown).
 	OwnTraits traits.Own      `json:"ownTraits"`
 	Traits    traits.Resolved `json:"traits"`
-	UsedIn    int             `json:"usedIn"` // list only
-	Type      TypeDto         `json:"type"`
-	Image     *ImageDto       `json:"image"`
+	// Own stats (missing = inherited, null = own "unknown") and resolved ones (missing = unknown; fat from the macros).
+	OwnStats traits.OwnStats `json:"ownStats"`
+	Stats    traits.Stats    `json:"stats"`
+	UsedIn   int             `json:"usedIn"` // list only
+	Type     TypeDto         `json:"type"`
+	Image    *ImageDto       `json:"image"`
 	// Never added to the shopping list (e.g. water).
 	SkipShopping bool `json:"skipShopping"`
 
@@ -49,8 +52,10 @@ type IngredientRequest struct {
 	// Codes the ingredient contains; it only adds them. Traits say more and win when both are given.
 	Allergens []string `json:"allergens"`
 	// Own traits, replaced as a whole: what isn't there is inherited. Missing (or null) = unchanged.
-	Traits   *traits.Own `json:"traits"`
-	ParentID *uint       `json:"parentId"`
+	Traits *traits.Own `json:"traits"`
+	// Own stats, replaced as a whole like traits. Missing (or null) = unchanged.
+	Stats    traits.OwnStats `json:"stats"`
+	ParentID *uint           `json:"parentId"`
 	// Up to 160 characters. Missing = unchanged, null or blank = none.
 	Summary      Optional[string]               `json:"summary"`
 	SkipShopping bool                           `json:"skipShopping"`

@@ -1,5 +1,6 @@
 import { ImageDto } from './ImageDto';
 import type { IType } from './IType';
+import type { IOwnStats, IStats } from './StatsDto';
 import { type IOwnTraits, type ITraits, unknownTraits } from './TraitsDto';
 
 import type { IKnowledgeCardRef } from '@/data/dtos/knowledge/KnowledgeDto';
@@ -37,6 +38,9 @@ export class IngredientDto {
     ownTraits: IOwnTraits = { allergens: {} };
     /** Allergens, origin, rennet, lactose with inheritance applied. */
     traits: ITraits = unknownTraits();
+    /** Own strengths of the dish stats, and those with inheritance applied (fat comes from the macros). */
+    ownStats: IOwnStats = {};
+    stats: IStats = {};
     /** Number of recipes using it (list only). */
     usedIn: number = 0;
 

@@ -13,6 +13,7 @@ var models = []any{
 	&entities.IngredientType{},
 	&entities.Ingredient{},
 	&entities.IngredientAllergen{},
+	&entities.IngredientStat{},
 	&entities.IngredientUnitConversion{},
 	&entities.IngredientPieceSize{},
 

@@ -50,6 +50,7 @@ var All = []Migration{
 	ideas,
 	knowledge,
 	ingredientTraits,
+	ingredientStats,
 }
 
 // Run wykonuje migracje, których nie ma jeszcze w schema_migrations.

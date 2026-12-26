@@ -30,6 +30,8 @@ type RecipeIngredientDto struct {
 	Allergens []string `json:"allergens"`
 	// Everything the rules need (web/src/shared/traits/rules.ts); allergens above are only the certain ones.
 	Traits traits.Resolved `json:"traits"`
+	// Strengths per 100 g for the dish stats (web/src/shared/stats/engine.ts); a missing code is unknown.
+	Stats traits.Stats `json:"stats"`
 
 	// Store aisle (shopping list).
 	IngredientType IngredientTypeRefDto `json:"ingredientType"`
@@ -70,6 +72,7 @@ type RecipeSubstituteDto struct {
 	Unit           *string              `json:"unit"`
 	Allergens      []string             `json:"allergens"`
 	Traits         traits.Resolved      `json:"traits"`
+	Stats          traits.Stats         `json:"stats"`
 	IngredientType IngredientTypeRefDto `json:"ingredientType"`
 	SkipShopping   bool                 `json:"skipShopping"`
 	// Grams per 1 unit for the substitute, in its own unit when it has one (else the row's); nil = can't convert.

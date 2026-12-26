@@ -185,18 +185,23 @@ func Resolve(chain ...Own) Resolved {
 	return r
 }
 
-// Index is the whole ingredient tree with own traits.
+// Index is the whole ingredient tree with own traits and stats.
 type Index struct {
 	Own      map[uint]Own
+	OwnStats map[uint]OwnStats
 	Parent   map[uint]*uint
 	Children map[uint][]uint
 	Names    map[uint]string
 }
 
 func NewIndex(ings []entities.Ingredient) *Index {
-	ix := &Index{Own: map[uint]Own{}, Parent: map[uint]*uint{}, Children: map[uint][]uint{}, Names: map[uint]string{}}
+	ix := &Index{Own: map[uint]Own{}, OwnStats: map[uint]OwnStats{}, Parent: map[uint]*uint{}, Children: map[uint][]uint{}, Names: map[uint]string{}}
 	for _, ing := range ings {
 		ix.Own[ing.ID] = FromEntity(ing)
+		ix.OwnStats[ing.ID] = OwnStats{}
+		for _, s := range ing.Stats {
+			ix.OwnStats[ing.ID][s.Code] = s.Value
+		}
 		ix.Parent[ing.ID] = ing.ParentID
 		ix.Names[ing.ID] = ing.Name
 		if ing.ParentID != nil {
@@ -206,12 +211,19 @@ func NewIndex(ings []entities.Ingredient) *Index {
 	return ix
 }
 
+// chain is the ingredient and its ancestors, nearest first.
+func (ix *Index) chain(id uint) []uint {
+	out := []uint{}
+	for cur := &id; cur != nil && !slices.Contains(out, *cur); cur = ix.Parent[*cur] {
+		out = append(out, *cur)
+	}
+	return out
+}
+
 func (ix *Index) nearest(id uint) Resolved {
 	chain := []Own{}
-	seen := map[uint]bool{}
-	for cur := &id; cur != nil && !seen[*cur]; cur = ix.Parent[*cur] {
-		seen[*cur] = true
-		chain = append(chain, ix.Own[*cur])
+	for _, cur := range ix.chain(id) {
+		chain = append(chain, ix.Own[cur])
 	}
 	return Resolve(chain...)
 }

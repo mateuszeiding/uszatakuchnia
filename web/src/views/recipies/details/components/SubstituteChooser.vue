@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId } from 'vue';
 
+import StatChange from './StatChange.vue';
+import StatIcon from './StatIcon.vue';
+
 import QtyText from '@/components/QtyText.vue';
 import type { ISubChoice } from '@/composables/useCookingProgress';
 import type {
@@ -8,6 +11,7 @@ import type {
     RecipeIngredientDto,
 } from '@/data/dtos/recipe/RecipeIngredientDto';
 import type { IUnit } from '@/data/dtos/taxonomy/DictionariesDto';
+import { type ISwapEffects, swapEffects } from '@/shared/stats/engine';
 import { type ISwapWarning, swapWarnings } from '@/shared/traits/dish';
 import { keepType } from '@/shared/utils/knowledge';
 import {
@@ -55,6 +59,14 @@ const warnings = computed(
                 s,
                 swapWarnings(props.rows, props.subs, props.ing, s),
             ])
+        )
+);
+
+/** This swap alone against the recipe as written, without the other choices. */
+const effects = computed(
+    () =>
+        new Map<IRecipeSubstitute | null, ISwapEffects | null>(
+            props.ing.substitutes.map((s) => [s, swapEffects(props.rows, props.ing, s)])
         )
 );
 
@@ -229,6 +241,28 @@ onBeforeUnmount(() => {
                                 <strong>{{ w.title }}:</strong>
                                 {{ w.text }}
                             </span>
+                        </span>
+                        <span
+                            v-if="effects.get(o)?.changes.length"
+                            class="subs__effects"
+                        >
+                            <span
+                                v-for="e in effects.get(o)!.changes"
+                                :key="e.feature.code"
+                                class="subs__effect"
+                            >
+                                <StatIcon
+                                    class="subs__icon"
+                                    :code="e.feature.code"
+                                />
+                                <StatChange v-bind="e" />
+                            </span>
+                        </span>
+                        <span
+                            v-if="effects.get(o)?.unknown"
+                            class="subs__note"
+                        >
+                            brak danych o smaku
                         </span>
                         <span
                             v-if="noData(o)"
@@ -410,6 +444,23 @@ onBeforeUnmount(() => {
     margin-top: 4px;
     font-size: 12.5px;
     color: var(--ink-muted);
+}
+.subs__effects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    margin-top: 5px;
+    font-size: 13.5px;
+    line-height: 20px;
+}
+.subs__effect {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.subs__icon {
+    width: 16px;
+    height: 16px;
 }
 .subs__warn {
     display: block;
