@@ -152,5 +152,37 @@
       "text": "Wyłącz ogień, dodaj trochę soku z cytryny, spróbuj i dopraw.",
       "hints": []
     }
+  ],
+  "mise": [
+    {
+      "key": "5xu5jh3j",
+      "text": "Pokrój cebulę {{ing:cebula}} w grubą kostkę.",
+      "beforeStep": null
+    },
+    {
+      "key": "dgb549p3",
+      "text": "Pokrój czosnek {{ing:czosnek}} w plasterki.",
+      "beforeStep": 2
+    },
+    {
+      "key": "ofovm1gg",
+      "text": "Pokrój kiełbasę myśliwską {{ing:mysliwska}} i podsuszaną {{ing:podsuszana}} w grube półplasterki.",
+      "beforeStep": 2
+    },
+    {
+      "key": "bxejsmiv",
+      "text": "Pokrój paprykę {{ing:papryka}} w paski szerokości ok. 1 cm, a potem każdy na pół.",
+      "beforeStep": 3
+    },
+    {
+      "key": "8zq5oab1",
+      "text": "Pokrój pomidory {{ing:pomidory}} w grubą kostkę.",
+      "beforeStep": 3
+    },
+    {
+      "key": "jprn3flp",
+      "text": "Posiekaj świeże oregano {{ing:oregano}}.",
+      "beforeStep": 5
+    }
   ]
 }
