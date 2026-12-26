@@ -1,6 +1,6 @@
 # Koncepcja: profil składnika i skutki zamiany
 
-Pomysł właściciela z 26.12.2026, wyszedł przy gotowaniu leczo. Status: próba na papierze zrobiona 26.12.2026 (wyniki niżej), „Statystyki dania” wdrożone tego samego dnia na gałęzi (opis na końcu), czekają na zatwierdzenie tabel przez właściciela.
+Pomysł właściciela z 26.12.2026, wyszedł przy gotowaniu leczo. Status: próba na papierze zrobiona 26.12.2026 (wyniki niżej), „Statystyki dania” na produkcji od tego samego dnia (PR #25, opis na końcu).
 
 ## Pomysł
 

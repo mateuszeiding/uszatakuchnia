@@ -1,6 +1,6 @@
 # Koncepcja: cechy składników z dziedziczeniem
 
-Pomysł właściciela z 26.12.2026. Status: alergeny i diety na produkcji od 26.12 (PR #23, `fbf9b7d`), według designu „Cechy składników”; statystyki dania wdrożone 26.12 na gałęzi, czekają na zatwierdzenie tabel przez właściciela. Wspólna podstawa dla alergenów, diet i statystyk dania (`koncepcja-profil-skladnikow.md`).
+Pomysł właściciela z 26.12.2026. Status: alergeny i diety na produkcji od 26.12 (PR #23, `fbf9b7d`), według designu „Cechy składników”; statystyki dania na produkcji od 26.12 (PR #25). Wspólna podstawa dla alergenów, diet i statystyk dania (`koncepcja-profil-skladnikow.md`).
 
 ## Pomysł
 
