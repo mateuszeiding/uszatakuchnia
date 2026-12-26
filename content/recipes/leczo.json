@@ -124,65 +124,96 @@
   "steps": [
     {
       "text": "Pokrój cebulę {{ing:cebula}} w grubą kostkę. Rozgrzej olej {{ing:olej}} w dużym garnku na średnim ogniu, wrzuć cebulę i smaż 5 minut.",
-      "hints": []
+      "hints": [],
+      "timeMin": 5,
+      "timeMax": null
     },
     {
       "text": "Pokrój czosnek {{ing:czosnek}} w plasterki, a kiełbasę myśliwską {{ing:mysliwska}} i podsuszaną {{ing:podsuszana}} w grube półplasterki. Dorzuć do cebuli i smaż 10 minut bez przykrywki, mieszając co jakiś czas.",
       "hints": [
         "Lubisz bardziej mięsne leczo? Daj więcej kiełbasy."
-      ]
+      ],
+      "timeMin": 10,
+      "timeMax": null
     },
     {
       "text": "Pokrój paprykę {{ing:papryka}} w paski szerokości ok. 1 cm, a potem każdy na pół. Pomidory {{ing:pomidory}} pokrój w grubą kostkę. Wrzuć wszystko do garnka razem z papryką słodką {{ing:papryka-slodka}}, wędzoną {{ing:papryka-wedzona}}, chili {{ing:chili}} i solą {{ing:sol}}. Wymieszaj.",
       "hints": [
         "Jeśli gotujesz dla kogoś, kto lubi ostrzej, postaw chili na stole, zamiast sypać więcej do garnka."
-      ]
+      ],
+      "timeMin": 0,
+      "timeMax": null
     },
     {
       "text": "Przykryj i duś na małym ogniu 20–25 minut, mieszając co 5 minut. Papryka ma być miękka, ale jeszcze w całości.",
-      "hints": []
+      "hints": [],
+      "timeMin": 20,
+      "timeMax": 25
     },
     {
       "text": "Dodaj oregano {{ing:oregano}} i pieprz {{ing:pieprz}}, gotuj 5 minut bez przykrywki.",
       "hints": [
         "Świeże oregano posiekaj. Suszonego daj dużo mniej, na cały garnek wystarczy ok. łyżeczki."
-      ]
+      ],
+      "timeMin": 5,
+      "timeMax": null
     },
     {
       "text": "Wyłącz ogień, dodaj trochę soku z cytryny, spróbuj i dopraw.",
-      "hints": []
+      "hints": [],
+      "timeMin": null,
+      "timeMax": null
     }
   ],
   "mise": [
     {
       "key": "5xu5jh3j",
-      "text": "Pokrój cebulę {{ing:cebula}} w grubą kostkę.",
-      "beforeStep": null
+      "text": "{{ing:cebula}}",
+      "how": "w grubą kostkę",
+      "beforeStep": null,
+      "when": null
     },
     {
       "key": "dgb549p3",
-      "text": "Pokrój czosnek {{ing:czosnek}} w plasterki.",
-      "beforeStep": 2
+      "text": "{{ing:czosnek}}",
+      "how": "w plasterki",
+      "beforeStep": 2,
+      "when": null
     },
     {
       "key": "ofovm1gg",
-      "text": "Pokrój kiełbasę myśliwską {{ing:mysliwska}} i podsuszaną {{ing:podsuszana}} w grube półplasterki.",
-      "beforeStep": 2
+      "text": "{{ing:mysliwska}}",
+      "how": "w grube półplasterki",
+      "beforeStep": 2,
+      "when": null
+    },
+    {
+      "key": "qshlwc9f",
+      "text": "{{ing:podsuszana}}",
+      "how": "w grube półplasterki",
+      "beforeStep": 2,
+      "when": null
     },
     {
       "key": "bxejsmiv",
-      "text": "Pokrój paprykę {{ing:papryka}} w paski szerokości ok. 1 cm, a potem każdy na pół.",
-      "beforeStep": 3
+      "text": "{{ing:papryka}}",
+      "how": "w paski",
+      "beforeStep": 3,
+      "when": null
     },
     {
       "key": "8zq5oab1",
-      "text": "Pokrój pomidory {{ing:pomidory}} w grubą kostkę.",
-      "beforeStep": 3
+      "text": "pomidory {{ing:pomidory}}",
+      "how": "w grubą kostkę",
+      "beforeStep": 3,
+      "when": null
     },
     {
       "key": "jprn3flp",
-      "text": "Posiekaj świeże oregano {{ing:oregano}}.",
-      "beforeStep": 5
+      "text": "{{ing:oregano}}",
+      "how": "posiekane",
+      "beforeStep": 5,
+      "when": null
     }
   ]
 }
