@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed } from 'vue';
+import { computed, nextTick } from 'vue';
 
 import { bySection, leadText } from '../recipeView';
 
@@ -10,7 +10,8 @@ import StepHints from './StepHints.vue';
 import BulbIcon from '@/components/BulbIcon.vue';
 import StepText from '@/components/StepText.vue';
 import type { RecipeDto } from '@/data/dtos/recipe/RecipeDto';
-import { miseBefore, miseGroups } from '@/shared/utils/mise';
+import { type IMiseTile, miseLeft } from '@/shared/utils/mise';
+import type { IPlanRecipe } from '@/shared/utils/misePlan';
 import { stepProgress } from '@/shared/utils/progress';
 import type { IRefContext } from '@/shared/utils/stepRefs';
 
@@ -21,9 +22,9 @@ const props = defineProps<{
     refs?: IRefContext;
     done: number[];
     canReset: boolean;
-    /** "Mise en place": the switch, quantities in the preparations and ticked keys. */
+    /** "Mise en place": the switch, the preparations and ticked keys. */
     miseOn?: boolean;
-    miseRefs?: IRefContext;
+    mise?: IPlanRecipe<IMiseTile>;
     miseDone?: string[];
 }>();
 const emit = defineEmits<{
@@ -39,9 +40,18 @@ const sections = computed(() => bySection(props.recipe?.steps ?? []));
 const progress = computed(() => stepProgress(props.recipe?.steps ?? [], props.done));
 const total = computed(() => progress.value.total);
 const hasSteps = computed(() => (props.recipe?.steps.length ?? 0) > 0);
-const mise = computed(() => miseGroups(props.recipe?.mise ?? [], props.recipe?.steps ?? []));
-const miseFor = (stepNo: number) =>
-    props.miseOn ? miseBefore(props.recipe?.mise ?? [], stepNo) : [];
+// above a step: only what could wait; things from before the start don't come back
+const miseNotes = computed(() =>
+    props.miseOn && props.mise ? miseLeft(props.mise, props.miseDone ?? []) : []
+);
+const miseFor = (stepNo: number) => miseNotes.value.filter((m) => m.before === stepNo);
+/** The note above the step is gone: the focus goes to the step itself. */
+async function focusStep(stepNo: number) {
+    await nextTick();
+    document
+        .querySelector<HTMLElement>(`#step-${stepNo} .step__check`)
+        ?.focus({ preventScroll: true });
+}
 const oldTip = computed(() => props.recipe?.tip?.trim() ?? '');
 const doneCount = computed(() => progress.value.done);
 </script>
@@ -116,11 +126,10 @@ const doneCount = computed(() => progress.value.done);
         </aside>
 
         <MiseCard
-            v-if="mise.length && miseRefs"
+            v-if="mise?.items.length"
             :class="{ 'mise-gap': sections[0]?.label }"
             :on="!!miseOn"
-            :groups="mise"
-            :refs="miseRefs"
+            :recipe="mise"
             :done="miseDone ?? []"
             @update:on="emit('update:miseOn', $event)"
             @toggle="emit('toggle-mise', $event)"
@@ -161,14 +170,6 @@ const doneCount = computed(() => progress.value.done);
                         v-for="s in sec.items"
                         :key="s.stepNo"
                     >
-                        <MiseNote
-                            v-if="miseRefs && miseFor(s.stepNo).length"
-                            :step="s.stepNo"
-                            :items="miseFor(s.stepNo)"
-                            :refs="miseRefs"
-                            :done="miseDone ?? []"
-                            @toggle="emit('toggle-mise', $event)"
-                        />
                         <div
                             :id="`step-${s.stepNo}`"
                             class="step"
@@ -178,6 +179,14 @@ const doneCount = computed(() => progress.value.done);
                                 'is-optional': s.optional,
                             }"
                         >
+                            <MiseNote
+                                v-if="miseFor(s.stepNo).length"
+                                class="step__mise"
+                                :step="s.stepNo"
+                                :items="miseFor(s.stepNo)"
+                                @toggle="emit('toggle-mise', $event)"
+                                @empty="focusStep(s.stepNo)"
+                            />
                             <button
                                 type="button"
                                 role="checkbox"
@@ -276,7 +285,7 @@ const doneCount = computed(() => progress.value.done);
                 class="uncheck__note"
             >
                 {{
-                    mise.length
+                    mise?.items.length
                         ? 'Odznacza składniki, kroki i przygotowania.'
                         : 'Odznacza składniki i kroki.'
                 }}
@@ -407,6 +416,10 @@ const doneCount = computed(() => progress.value.done);
 }
 .step__body {
     padding-top: 4px;
+}
+/* in line with the step text */
+.step__mise {
+    grid-column: 2;
 }
 .step__labels {
     display: flex;

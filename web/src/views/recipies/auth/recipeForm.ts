@@ -8,6 +8,7 @@ import {
     portionFromRecipe,
     portionToRequest,
 } from './portionForm';
+import { type IStepTime, stepTimeError, stepTimeFields, stepTimeOf } from './stepTimeForm';
 
 import type { IUpsertRecipeRequest, RecipeDto, RecipeStatus } from '@/data/dtos/recipe/RecipeDto';
 import type { ILinkedRecipe, SubRating } from '@/data/dtos/recipe/RecipeIngredientDto';
@@ -87,7 +88,7 @@ export function subAmountError(qty: string, unitId: number | null, units: IUnit[
 
 export type ILinkedRef = Pick<ILinkedRecipe, 'id' | 'title' | 'status'>;
 
-export interface IStepItem {
+export interface IStepItem extends IStepTime {
     id: number;
     text: string;
     prep: boolean;
@@ -171,6 +172,9 @@ export const blankStep = (): IStepItem => ({
     prepLead: '',
     optional: false,
     hints: [],
+    timeFrom: '',
+    timeTo: '',
+    moment: false,
 });
 
 export const newForm = (): IRecipeForm => ({
@@ -265,6 +269,7 @@ export function fromRecipe(r: RecipeDto): IRecipeForm {
             prepLead: s.prepLead ?? '',
             optional: s.optional ?? false,
             hints: [...(s.hints ?? [])],
+            ...stepTimeFields(s.timeMin, s.timeMax),
         })
     );
     return {
@@ -338,6 +343,7 @@ export function toRequest(f: IRecipeForm, status: RecipeStatus): IUpsertRecipeRe
                     prepLead: s.prep ? orNull(s.prepLead) : null,
                     optional: s.optional,
                     hints: s.hints.map((h) => h.trim()).filter(Boolean),
+                    ...stepTimeOf(s),
                 }))
         ),
         mise: misePayload(f),
@@ -431,6 +437,8 @@ export interface IValidation {
     sources: Record<string, string>;
     /** errors.mise blocks a draft too (a text over the API limit). */
     miseBlocksDraft: boolean;
+    /** errors.steps is about a step time: the API wouldn't take even a draft. */
+    stepsBlockDraft: boolean;
 }
 
 /** Empty, or a positive number of litres that fits the column (up to 9999,99). */
@@ -525,10 +533,21 @@ export function validate(
     if (brokenAt >= 0)
         errors.steps = `Krok ${brokenAt + 1}: składnik z odwołania został usunięty — wybierz inny albo usuń odwołanie.`;
 
+    // blank steps aren't saved, so neither is their time
+    const timeAt = steps.findIndex((s) => s.text.trim() && stepTimeError(s));
+    if (timeAt >= 0)
+        errors.steps = `Krok ${timeAt + 1}: popraw czas. ${stepTimeError(steps[timeAt]!)}`;
+
     const mise = miseError(f);
     if (mise.text) errors.mise = mise.text;
 
-    return { errors, rows, sources, miseBlocksDraft: mise.blocksDraft };
+    return {
+        errors,
+        rows,
+        sources,
+        miseBlocksDraft: mise.blocksDraft,
+        stepsBlockDraft: timeAt >= 0,
+    };
 }
 
 /** Keys of rows that are saved (picked from the database); a ref to anything else is broken. */

@@ -1,10 +1,13 @@
-// "Mise en place" in the recipe form: rows with a moment ("Na start" / "Przed krokiem N") and their errors.
+// "Mise en place" in the recipe form: rows (what, how, for which step, when), their errors, and the plan worked out
+// live from the step times.
 
 import { type IRecipeForm, newRowKey, savedKeys, uid } from './recipeForm';
+import { stepTimeOf } from './stepTimeForm';
 
-import type { IMiseItem } from '@/shared/utils/mise';
+import { type IMiseItem, type IMiseTile, miseContext, miseRecipe } from '@/shared/utils/mise';
+import { about, type IPlanRecipe, isShort, type MiseWhen, plan } from '@/shared/utils/misePlan';
 import { pluralPL } from '@/shared/utils/quantity';
-import { stepRefs, termPlainText } from '@/shared/utils/stepRefs';
+import { type IRefContext, stepRefs } from '@/shared/utils/stepRefs';
 
 /** services.MaxMiseTextLen: the raw text, refs included. */
 export const MAX_MISE_LEN = 500;
@@ -16,15 +19,25 @@ export interface IMiseRow {
     /** Stable key (readers' ticks are saved by it). */
     key: string;
     text: string;
-    /** Id of the step row it's done before, so reordering steps moves the number along; null = at the start. An id
+    how: string;
+    /** Id of the step row that needs it, so reordering steps moves the number along; null = the first step. An id
      *  that no step has (GONE_STEP after loading a draft) = the step was removed. */
     before: number | null;
+    /** null = worked out from the step times. */
+    when: MiseWhen | null;
 }
 
 /** No step has it: step row ids start at 1. */
 export const GONE_STEP = 0;
 
-export const blankMise = (): IMiseRow => ({ id: uid(), key: newRowKey(), text: '', before: null });
+export const blankMise = (): IMiseRow => ({
+    id: uid(),
+    key: newRowKey(),
+    text: '',
+    how: '',
+    before: null,
+    when: null,
+});
 
 const stepRows = (f: IRecipeForm) => f.stepGroups.flatMap((g) => g.items);
 
@@ -34,7 +47,10 @@ export function miseRows(items: IMiseItem[] | undefined, stepIds: number[]): IMi
         id: uid(),
         key: m.key || newRowKey(),
         text: m.text,
-        before: m.beforeStep === null ? null : (stepIds[m.beforeStep - 1] ?? GONE_STEP),
+        how: m.how ?? '',
+        before:
+            m.beforeStep === null ? (stepIds[0] ?? null) : (stepIds[m.beforeStep - 1] ?? GONE_STEP),
+        when: m.when ?? null,
     }));
 }
 
@@ -46,34 +62,78 @@ export function misePayload(f: IRecipeForm): IMiseItem[] {
         .map((m) => ({
             key: m.key,
             text: m.text.trim(),
+            how: m.how.trim() || null,
+            when: m.when,
             beforeStep: m.before === null ? null : saved.findIndex((s) => s.id === m.before) + 1,
         }));
 }
 
+/** The plan as the reader will see it, with the step numbers of the editor. ctx: refs as in the steps. */
+export function formPlan(f: IRecipeForm, ctx: IRefContext): IPlanRecipe<IMiseTile> {
+    const steps = stepRows(f);
+    const items = f.mise
+        .filter((m) => m.text.trim())
+        .map((m) => ({
+            key: m.key,
+            text: m.text,
+            how: m.how.trim() || null,
+            when: m.when,
+            beforeStep: m.before === null ? 1 : steps.findIndex((s) => s.id === m.before) + 1,
+        }));
+    return miseRecipe(
+        steps.map((s, i) => {
+            // a blank step isn't saved, so it takes no time
+            const time = s.text.trim() ? stepTimeOf(s) : { timeMin: 0, timeMax: null };
+            return {
+                stepNo: i + 1,
+                optional: s.optional,
+                prep: s.prep,
+                prepLead: s.prepLead.trim() || null,
+                ...time,
+            };
+        }),
+        items,
+        miseContext(ctx, items)
+    );
+}
+
+/** What the app would choose for the item, without the author's choice: "może poczekać, ok. 15 min". */
+export function autoWhen(r: IPlanRecipe, key: string): string {
+    const auto = plan({
+        ...r,
+        items: r.items.map((m) => (m.key === key ? { ...m, when: null } : m)),
+    });
+    const w = auto.windows.find((x) => x.items.some((m) => m.key === key));
+    return w && !isShort(w) ? `może poczekać, ${about(w.lo, w.hi, w.gap)}` : 'przed startem';
+}
+
 export interface IMiseIssue {
-    kind: 'step' | 'blank-step' | 'ing' | 'long';
+    kind: 'step' | 'blank-step' | 'ing' | 'long' | 'no-text';
     text: string;
 }
 
-/** Errors per row, in row order. "long" blocks a draft too, the rest only publishing. */
+/** Errors per row, in row order. "long" and "no-text" block a draft too, the rest only publishing. */
 export function miseIssues(f: IRecipeForm): IMiseIssue[][] {
     const keys = savedKeys(f);
     const steps = new Map(stepRows(f).map((s) => [s.id, s]));
     return f.mise.map((m) => {
         const text = m.text.trim();
-        if (!text) return [];
+        if (!text)
+            return m.how.trim()
+                ? [{ kind: 'no-text', text: 'Wybierz składnik albo usuń ten wiersz.' }]
+                : [];
         const out: IMiseIssue[] = [];
         if (m.before !== null) {
             const step = steps.get(m.before);
             if (!step)
                 out.push({
                     kind: 'step',
-                    text: 'Krok, przed którym to było, został usunięty. Wybierz inny moment albo usuń przygotowanie.',
+                    text: 'Krok, do którego to było, został usunięty. Wybierz inny krok albo usuń przygotowanie.',
                 });
             else if (!step.text.trim())
                 out.push({
                     kind: 'blank-step',
-                    text: 'Krok, przed którym to jest, nie ma treści. Uzupełnij go albo wybierz inny moment.',
+                    text: 'Krok, do którego to jest, nie ma treści. Uzupełnij go albo wybierz inny krok.',
                 });
         }
         if (stepRefs(text).some((r) => !keys.has(r.key)))
@@ -102,6 +162,12 @@ export function miseError(f: IRecipeForm): { text: string | null; blocksDraft: b
             text: `Skróć ${count(long)}: najwyżej ${MAX_MISE_LEN} znaków.`,
             blocksDraft: true,
         };
+    const empty = issues.filter((i) => i.some((x) => x.kind === 'no-text')).length;
+    if (empty)
+        return {
+            text: `Wybierz składnik: brakuje go w ${empty} ${pluralPL(empty, 'wierszu', 'wierszach', 'wierszach')}.`,
+            blocksDraft: true,
+        };
     const bad = issues.filter((i) => i.length).length;
     return {
         text: bad
@@ -109,18 +175,4 @@ export function miseError(f: IRecipeForm): { text: string | null; blocksDraft: b
             : null,
         blocksDraft: false,
     };
-}
-
-const EXCERPT_LEN = 30;
-
-/** Start of a step for the moment picker: "Dodaj cukinię i podsmażoną…". */
-export function stepExcerpt(text: string): string {
-    const plain = termPlainText(text)
-        .replace(/\s*\{\{[^{}]*\}\}/g, '')
-        .replace(/\s+/g, ' ')
-        .trim();
-    if ([...plain].length <= EXCERPT_LEN) return plain;
-    const cut = plain.slice(0, EXCERPT_LEN + 1);
-    const space = cut.lastIndexOf(' ');
-    return `${cut.slice(0, space > 0 ? space : EXCERPT_LEN).replace(/[\s,.;:–—-]+$/, '')}…`;
 }

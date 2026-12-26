@@ -21,7 +21,7 @@ import type { RecipeDto } from '@/data/dtos/recipe/RecipeDto';
 import type { IDictionaries } from '@/data/dtos/taxonomy/DictionariesDto';
 import { dishItems } from '@/shared/traits/dish';
 import { wholeNames } from '@/shared/utils/eaten';
-import { miseContext } from '@/shared/utils/mise';
+import { miseContext, miseRecipe } from '@/shared/utils/mise';
 import { uncheckedText } from '@/shared/utils/progress';
 import type { IRefContext } from '@/shared/utils/stepRefs';
 import { activeSubs, swapSummary, variantNutrition } from '@/shared/utils/substitutes';
@@ -75,7 +75,9 @@ const refCtx = computed<IRefContext>(() => ({
     subs: progress.value.subs,
     terms: props.recipe.terms,
 }));
-const miseCtx = computed(() => miseContext(refCtx.value, props.recipe.mise));
+const mise = computed(() =>
+    miseRecipe(props.recipe.steps, props.recipe.mise, miseContext(refCtx.value, props.recipe.mise))
+);
 // rows counted whole in the chosen variant ("niemiarodajne": what does count)
 const whole = computed(() => wholeNames(props.recipe.ingredients, progress.value.subs));
 const swapNote = computed(() =>
@@ -134,7 +136,7 @@ const swapNote = computed(() =>
                 :done="progress.steps"
                 :can-reset="hasChecks"
                 :mise-on="miseOn"
-                :mise-refs="miseCtx"
+                :mise="mise"
                 :mise-done="progress.mise"
                 @toggle="toggle('steps', $event)"
                 @cook="cooking = true"
@@ -172,8 +174,8 @@ const swapNote = computed(() =>
         :done="progress.steps"
         :checked-ing="progress.ing"
         :subs="progress.subs"
-        :mise="miseOn ? recipe.mise : []"
-        :mise-refs="miseCtx"
+        :mise-on="miseOn && mise.items.length > 0"
+        :mise="mise"
         :mise-done="progress.mise"
         @close="cooking = false"
         @set-step="setStep"

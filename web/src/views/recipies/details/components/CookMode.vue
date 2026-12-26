@@ -9,7 +9,9 @@ import CookBefore from './CookBefore.vue';
 import CookHints from './CookHints.vue';
 import CookIngredientsSheet from './CookIngredientsSheet.vue';
 import CookNav from './CookNav.vue';
-import MiseList from './MiseList.vue';
+import MiseAhead from './MiseAhead.vue';
+import MisePlan from './MisePlan.vue';
+import MiseTiles from './MiseTiles.vue';
 
 import StepText from '@/components/StepText.vue';
 import type { ISubChoice } from '@/composables/useCookingProgress';
@@ -17,7 +19,16 @@ import { COOK_TERMS } from '@/composables/useTermExplain';
 import { useWakeLock } from '@/composables/useWakeLock';
 import type { RecipeDto } from '@/data/dtos/recipe/RecipeDto';
 import type { IDictionaries } from '@/data/dtos/taxonomy/DictionariesDto';
-import { cookScreens, type IMiseItem, resumeScreen, thingsLeft } from '@/shared/utils/mise';
+import {
+    type CookScreen,
+    cookScreens,
+    type IMiseTile,
+    miseLeft,
+    resumeScreen,
+    screenMise,
+    screenStep,
+} from '@/shared/utils/mise';
+import { ahead as aheadOf, type IPlanRecipe } from '@/shared/utils/misePlan';
 import type { SizeChoice } from '@/shared/utils/portion';
 import type { IRefContext } from '@/shared/utils/stepRefs';
 import type { SubsMap } from '@/shared/utils/substitutes';
@@ -34,9 +45,9 @@ const props = defineProps<{
     checkedIng: number[];
     /** Chosen substitutes, shared with the recipe page. */
     subs: SubsMap;
-    /** Preparations with their own screens; empty = the switch is off or the recipe has none. */
-    mise: IMiseItem[];
-    miseRefs: IRefContext;
+    /** The plan and "Przed krokiem N"; false = the switch is off or the recipe has no preparations. */
+    miseOn: boolean;
+    mise: IPlanRecipe<IMiseTile>;
     miseDone: string[];
 }>();
 const emit = defineEmits<{
@@ -54,13 +65,20 @@ const steps = computed(() => props.recipe.steps);
 const prep = computed(() => prepRows(steps.value));
 const hasBefore = computed(() => props.recipe.cautions.length > 0 || prep.value.length > 0);
 
-// "Zanim zaczniesz" → "Mise en place" → steps, each after its own preparations. Resuming (some steps checked)
-// opens the step after the last checked one, or its preparations.
-// The preparations are taken once: the switch flipped in another tab must not move the screens under the reader.
-const mise = props.mise;
-const screens = computed(() => cookScreens(steps.value, mise, hasBefore.value));
-const at = ref(resumeScreen(screens.value, steps.value, props.done, props.miseDone));
-const screen = computed(() => screens.value[at.value]!);
+// "Zanim zaczniesz" → the plan → steps, with "Przed krokiem N" while something for the step isn't ticked. Resuming
+// (some steps checked) opens the step after the last checked one, or what is left before it.
+// The switch is read once: flipped in another tab, it must not move the screens under the reader.
+const withMise = props.miseOn;
+const left = computed(() => (withMise ? miseLeft(props.mise, props.miseDone) : []));
+const screensAt = (at?: CookScreen) =>
+    cookScreens(steps.value, left.value, { before: hasBefore.value, plan: withMise }, at);
+const screen = ref<CookScreen>(resumeScreen(screensAt(), steps.value, props.done));
+const screens = computed(() => screensAt(screen.value));
+const at = computed(() => screens.value.indexOf(screen.value));
+function go(by: 1 | -1) {
+    const to = screens.value[at.value + by];
+    if (to) screen.value = to;
+}
 
 const showIng = ref(false);
 /** The reader opened collapsed hints once: they stay open until the mode closes. */
@@ -74,40 +92,44 @@ const bar = ref<InstanceType<typeof CookBar>>();
 
 const { layout, size, tight, measuring, more, fit, updateMore } = useCookFit(stage);
 
-const step = computed(() =>
-    screen.value.kind === 'step' ? steps.value[screen.value.index]! : null
+const step = computed(() => {
+    const no = screenStep(screen.value);
+    return no === null ? null : (steps.value.find((s) => s.stepNo === no) ?? null);
+});
+/** N of the "Przed krokiem N" screen. */
+const miseStep = computed(() => screenMise(screen.value));
+/** Its things, taken on entering: what gets ticked here stays, crossed out, until the reader leaves. */
+const miseKeys = ref<string[]>([]);
+watch(
+    miseStep,
+    (n) => (miseKeys.value = left.value.filter((m) => m.before === n).map((m) => m.key)),
+    { immediate: true }
 );
-const miseScreen = computed(() => (screen.value.kind === 'mise' ? screen.value : null));
-const nextScreen = computed(() => screens.value[at.value + 1]);
-const last = computed(() => !nextScreen.value);
+const miseNow = computed(() => props.mise.items.filter((m) => miseKeys.value.includes(m.key)));
+const last = computed(() => at.value === screens.value.length - 1);
 /** The last step at or before this screen (0 = none). */
 const stepNo = computed(() => {
-    for (const s of screens.value.slice(0, at.value + 1).reverse())
-        if (s.kind === 'step') return steps.value[s.index]!.stepNo;
+    for (const s of screens.value.slice(0, at.value + 1).reverse()) {
+        const no = screenStep(s);
+        if (no !== null) return no;
+    }
     return 0;
 });
 const title = computed(() => {
     if (step.value) return undefined;
-    if (!miseScreen.value) return 'Zanim zaczniesz';
-    const n = miseScreen.value.before;
-    return n === null ? 'Mise en place' : `Przed krokiem ${n}`;
+    if (screen.value === 'before') return 'Zanim zaczniesz';
+    return miseStep.value === null ? 'Mise en place' : `Przed krokiem ${miseStep.value}`;
 });
-const nextLabel = computed(() =>
-    miseScreen.value && nextScreen.value?.kind === 'step'
-        ? `Krok ${steps.value[nextScreen.value.index]!.stepNo}`
-        : undefined
+/** "Zaczynam" stands on the last screen before the steps. */
+const nextLabel = computed(() => (screen.value === 'plan' ? 'Zaczynam' : undefined));
+/** On a step: the nearest thing not ready yet and the time left for it, from the start of this step. */
+const ahead = computed(() =>
+    withMise && step.value ? aheadOf(props.mise, step.value.stepNo, props.miseDone) : null
 );
-/** On a step: what is still to prepare for the next one, so it can be done e.g. while this one simmers. */
-const ahead = computed(() => {
-    const s = nextScreen.value;
-    if (!step.value || s?.kind !== 'mise') return null;
-    const left = s.items.filter((m) => !props.miseDone.includes(m.key)).length;
-    return left ? { step: s.before!, left } : null;
-});
 const collapsible = computed(() => !measuring.value && tight.value);
 
 // a new step always starts at the top (otherwise, after scrolling a long step, the next one starts halfway down)
-watch(at, async () => {
+watch(screen, async () => {
     stage.value?.scrollTo({ top: 0 });
     await nextTick();
     void fit();
@@ -120,7 +142,7 @@ watch(
         void fit();
     }
 );
-watch(hintsOpen, async () => {
+watch([hintsOpen, () => props.miseDone], async () => {
     await nextTick();
     updateMore();
 });
@@ -132,38 +154,33 @@ async function closeIng() {
     bar.value?.focusIngredients();
 }
 
-/** The step left with "Pokaż", not checked yet (an optional one may be skipped, so it isn't kept). */
-let leftOpen: number | null = null;
-function showAhead() {
-    if (step.value && !step.value.optional) leftOpen = step.value.stepNo;
-    at.value++;
-}
-
 function next() {
     if (step.value) emit('set-step', step.value.stepNo, true);
-    // "Krok N →" after "Pokaż": the step left without "Dalej" is done now
-    else if (leftOpen !== null) emit('set-step', leftOpen, true);
-    leftOpen = null;
     if (last.value) emit('close');
-    else at.value++;
+    else go(1);
 }
 /** An optional step: on without checking it ("Pomiń"); on the last step, "Pomiń i zakończ". */
 function skip() {
     if (last.value) emit('close');
-    else at.value++;
+    else go(1);
 }
 function prev() {
     if (at.value === 0) return;
-    leftOpen = null;
-    at.value--;
+    go(-1);
     if (step.value) emit('set-step', step.value.stepNo, false);
 }
 const goTo = (no: number) => {
-    const idx = screens.value.findIndex(
-        (s) => s.kind === 'step' && steps.value[s.index]!.stepNo === no
-    );
-    if (idx >= 0) at.value = idx;
+    if (steps.value.some((s) => s.stepNo === no)) screen.value = `step-${no}`;
 };
+/** A tile under the step disappears once ticked: the focus stays inside the dialog. */
+async function tickAhead(key: string) {
+    emit('toggle-mise', key);
+    await nextTick();
+    const el =
+        root.value?.querySelector<HTMLElement>('.mise-ahead .tile') ??
+        root.value?.querySelector<HTMLElement>('.cook-nav__next');
+    el?.focus({ preventScroll: true });
+}
 
 function moreDown() {
     const el = stage.value;
@@ -231,7 +248,7 @@ onBeforeUnmount(() => {
                 <div
                     ref="stage"
                     class="cook__stage"
-                    :class="{ 'is-mise': miseScreen }"
+                    :class="{ 'is-plan': screen === 'plan' }"
                     @scroll="updateMore"
                 >
                     <div
@@ -240,22 +257,31 @@ onBeforeUnmount(() => {
                         aria-live="polite"
                     >
                         <CookBefore
-                            v-if="screen.kind === 'before'"
+                            v-if="screen === 'before'"
                             :name="recipe.name"
                             :steps="steps.length"
                             :cautions="recipe.cautions"
                             :prep="prep"
                             @step="goTo"
                         />
-                        <MiseList
-                            v-else-if="miseScreen"
-                            :items="miseScreen.items"
-                            :refs="miseRefs"
+                        <MisePlan
+                            v-else-if="screen === 'plan'"
+                            :recipe="mise"
                             :done="miseDone"
-                            :label="title!"
-                            large
+                            :big="layout !== 'desktop'"
                             @toggle="emit('toggle-mise', $event)"
                         />
+                        <template v-else-if="miseStep !== null">
+                            <h2 class="cook__now">Potrzebne teraz</h2>
+                            <MiseTiles
+                                :items="miseNow"
+                                :done="miseDone"
+                                :label="title!"
+                                :cols="2"
+                                big
+                                @toggle="emit('toggle-mise', $event)"
+                            />
+                        </template>
                         <template v-else-if="step">
                             <div
                                 v-if="step.section"
@@ -298,18 +324,13 @@ onBeforeUnmount(() => {
                                 :open="hintsOpen"
                                 @toggle="hintsOpen = !hintsOpen"
                             />
-                            <button
+                            <MiseAhead
                                 v-if="ahead"
-                                type="button"
                                 class="cook__ahead"
-                                @click="showAhead"
-                            >
-                                <span>
-                                    Do kroku {{ ahead.step }}: {{ thingsLeft(ahead.left) }} do
-                                    przygotowania
-                                </span>
-                                <span class="cook__show">Pokaż</span>
-                            </button>
+                                :ahead="ahead"
+                                :recipe="mise"
+                                @toggle="tickAhead"
+                            />
                         </template>
                     </div>
                 </div>
@@ -343,7 +364,7 @@ onBeforeUnmount(() => {
                 </template>
             </div>
             <CookNav
-                :start="screen.kind === 'before'"
+                :start="screen === 'before' && !withMise"
                 :can-back="at > 0"
                 :next-label="nextLabel"
                 :last="last"
@@ -396,8 +417,14 @@ onBeforeUnmount(() => {
     overflow-y: auto;
     padding: 22px 20px 20px;
 }
-.cook__stage.is-mise {
-    padding-block: 12px;
+.cook__stage.is-plan {
+    padding: 14px 14px 20px;
+}
+.cook__now {
+    margin-bottom: 12px;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.6px;
 }
 .cook__section {
     font-family: var(--font-mono);
@@ -449,35 +476,16 @@ onBeforeUnmount(() => {
     font-size: 17px;
     line-height: 1.45;
 }
-/* what the next step needs, at the bottom of the screen */
+/* what a next step needs, at the bottom of the screen */
 .cook__ahead {
-    width: 100%;
-    min-height: 48px;
-    margin-top: 24px;
-    padding: 8px 0 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    background: none;
-    border: none;
-    border-top: 1px solid var(--rule);
-    color: var(--ink-muted);
-    font: inherit;
-    font-size: 16px;
-    text-align: left;
-    cursor: pointer;
+    padding-top: 20px;
 }
-.cook__show {
-    color: var(--accent);
-    font-weight: 600;
-}
-.cook:not(.cook--desktop) .has-ahead {
+.cook .has-ahead {
     min-height: 100%;
     display: flex;
     flex-direction: column;
 }
-.cook:not(.cook--desktop) .cook__ahead {
+.cook .cook__ahead {
     margin-top: auto;
 }
 .cook__fade {
@@ -520,6 +528,10 @@ onBeforeUnmount(() => {
     max-width: 760px;
     width: 100%;
     margin-block: auto;
+}
+/* the time left stands at the bottom, like on a phone */
+.cook--desktop .cook__content.has-ahead {
+    margin-block: 0;
 }
 .cook--desktop .cook__text {
     font-size: clamp(24px, 3.4vw, 40px);
