@@ -1,6 +1,6 @@
 # Koncepcja: cechy składników z dziedziczeniem
 
-Pomysł właściciela z 26.12.2026. Status: alergeny i diety wdrożone według designu „Cechy składników” (26.12), statystyki dania jeszcze nie. Wspólna podstawa dla alergenów, diet i statystyk dania (`koncepcja-profil-skladnikow.md`).
+Pomysł właściciela z 26.12.2026. Status: alergeny i diety na produkcji od 26.12 (PR #23, `fbf9b7d`), według designu „Cechy składników”; statystyki dania jeszcze nie. Wspólna podstawa dla alergenów, diet i statystyk dania (`koncepcja-profil-skladnikow.md`).
 
 ## Pomysł
 
@@ -44,7 +44,7 @@ Osobny moduł, niezależny od reszty systemu (właściciel, 26.12). Wejście: wo
 
 ## Dane na start
 
-`content/ingredients/2026-12-26-cechy.json`: cechy wszystkich 94 składników, przygotowane przez Claude z etykiet, stron producentów i wiedzy ogólnej. Do bazy wczytuje je migracja 0017; składnik, którego alergeny różnią się od pliku, zachowuje dzisiejsze i trafia do logu. Żaden dzisiejszy alergen nie zniknął, a dzisiejsze etykiety czterech diet w przepisach zostają.
+`content/ingredients/2026-12-26-cechy.json`: cechy wszystkich 94 składników, przygotowane przez Claude z etykiet, stron producentów i wiedzy ogólnej. Do bazy wczytała je migracja 0017; po wdrożeniu cechy wszystkich 94 składników na produkcji zgadzają się z plikiem. Żaden dzisiejszy alergen nie zniknął, a dzisiejsze etykiety czterech diet w przepisach zostają.
 
 - Sól i woda nie są ani roślinne, ani zwierzęce. Mają stan „sprawdzone, nic z listy”, inny niż „nie wiadomo”. W designie go nie było, w panelu jest jako „nic z listy”.
 - `traceCheck` przy przyprawach: etykiety bywają z ostrzeżeniem o śladach z zakładu. Czy to odbiera „bez glutenu”, jest do ustalenia.
