@@ -92,7 +92,7 @@ Na później, osobno:
 
 | Cecha | Stopnie | 10 stopni to | Próg słowa |
 |---|---|---|---|
-| Ostrość | 3,3 × log10(1 + SHU / 3) | ok. 3200 SHU | 0,7 |
+| Ostrość | 3,9 × log10(1 + SHU / 8) | ok. 2900 SHU | 0,7 |
 | Słoność | g soli × 4 | 2,5 g soli | 0,7 |
 | Kwaśność | g kwasów × 20 | 0,5 g kwasów | 0,5 |
 | Dym | punkty × 3 | 1/3 dania to boczek wędzony | 0,7 |
@@ -102,13 +102,15 @@ Na później, osobno:
 
 Próg kwaśności jest niższy niż w designie (0,7), bo przy 0,7 wino zastąpione wodą w ragù przechodziło bez słowa, a próba na papierze i zdrowy rozsądek mówią „mniej kwaśne”.
 
+Ostrość ustawiona pod przeciętną osobę, nie pod właściciela, który prawie jej nie czuje. Peperoncino → świeża papryczka: aplikacja milczy. Na gram peperoncino jest dużo ostrzejsze, ale świeża sztuka waży prawie 40 razy więcej, a odmiany różnią się nawet 10 razy, więc kierunku nie znamy (próba na papierze mówiła „ostrzej”, to było za pewne).
+
 **Przepisy przy tej skali** (+ = „do smaku”):
 
 | Przepis | Ostrość | Słoność | Kwaśność | Dym | Słodycz | Umami | Tłustość |
 |---|---|---|---|---|---|---|---|
-| Leczo | 3 | 2 | 5+ | 4 | 2 | 4 | 3 |
-| Spaghetti all'ubriaco | 3 | 0+ | 8 | 0 | 0 | 0 | 5 |
-| Kurczak 5 smaków | 4 | 5 | 5 | 0 | 1 | 6 | 3 |
+| Leczo | 2 | 2 | 5+ | 4 | 2 | 4 | 3 |
+| Spaghetti all'ubriaco | 2 | 0+ | 8 | 0 | 0 | 0 | 5 |
+| Kurczak 5 smaków | 2 | 5 | 5 | 0 | 1 | 6 | 3 |
 | Ragù alla bolognese | 0 | 2+ | 4 | 3 | 1 | 4 | 5 |
 | Bułki do burgerów | 0 | 3 | 0 | 0 | 2 | 0 | 4 |
 | Ciasto na pizzę New York | 0 | 6 | 0 | 0 | 0 | 0 | 2 |

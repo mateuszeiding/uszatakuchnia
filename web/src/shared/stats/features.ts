@@ -30,8 +30,8 @@ export const FEATURES: IStatFeature[] = [
         down: 'mniej ostre',
         none: 'bez ostrości',
         levels: FEMININE,
-        // we taste the ratio, not the difference: ten times more SHU = 3.3 degrees
-        degree: (v) => 3.3 * Math.log10(1 + v / 3),
+        // we taste the ratio, not the difference: ten times more SHU = 3.9 degrees; a trace stays at 1–2
+        degree: (v) => 3.9 * Math.log10(1 + v / 8),
         threshold: 0.7,
         tasteFrom: 20000,
     },

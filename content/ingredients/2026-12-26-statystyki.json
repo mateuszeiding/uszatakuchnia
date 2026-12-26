@@ -412,9 +412,9 @@
     {
       "name": "Papryczka chili",
       "parent": null,
-      "stats": {"heat": 4000, "salt": 0, "acid": 0.2, "smoke": 0, "sweet": 5.3, "umami": 15},
+      "stats": {"heat": 1300, "salt": 0, "acid": 0.2, "smoke": 0, "sweet": 5.3, "umami": 15},
       "estimated": ["heat", "acid", "umami"],
-      "note": "Świeża. SHU podaje się dla suchej masy, a świeża papryczka to w ok. 88% woda. Odmiany różnią się nawet 10 razy."
+      "note": "Świeża, zwykła ze sklepu. SHU podaje się dla suchej masy, a świeża papryczka to w ok. 88% woda. Odmiany różnią się nawet 10 razy, cayenne ma ok. 4000."
     },
     {
       "name": "Papryka",

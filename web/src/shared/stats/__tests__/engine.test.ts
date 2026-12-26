@@ -73,7 +73,7 @@ describe('the scale', () => {
     it('is logarithmic for heat', () => {
         const heat = (shu: number) =>
             of(dishStats([row('x', 100, st({ heat: shu }))], {}), 'heat')?.now;
-        expect([10, 100, 1000].map(heat)).toEqual([2, 5, 8]);
+        expect([10, 100, 1000].map(heat)).toEqual([1, 4, 8]);
         expect(heat(0)).toBeUndefined();
     });
 
