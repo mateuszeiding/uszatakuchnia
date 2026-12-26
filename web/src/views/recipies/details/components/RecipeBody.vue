@@ -183,8 +183,8 @@ const swapNote = computed(() =>
 <style scoped>
 .recipe-grid {
     display: grid;
-    grid-template-columns: 340px minmax(0, 1fr);
-    gap: 56px;
+    grid-template-columns: clamp(340px, 38vw, 430px) minmax(0, 1fr);
+    gap: clamp(32px, 4vw, 56px);
     margin-top: 56px;
     align-items: start;
 }

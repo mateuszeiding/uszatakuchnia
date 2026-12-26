@@ -371,7 +371,7 @@ async function close() {
 .ing-item {
     width: 100%;
     display: grid;
-    grid-template-columns: 18px 92px minmax(0, 1fr);
+    grid-template-columns: 18px 104px minmax(0, 1fr);
     gap: 10px;
     align-items: baseline;
     background: transparent;
