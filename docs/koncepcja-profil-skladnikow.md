@@ -71,6 +71,7 @@ Policzone 14 ocenionych zamian i 2 z leczo. Cechy składników, masy dań i ilo�
 Małe, orientacyjne statystyki potrawy, trochę jak w grze: ostrość, słoność, kwaśność i dym w skali 0–10, każda z własną ikoną (ostrość = płomyki). Bajer z pożytkiem: po zamianie od razu widać, że danie wyjdzie ostrzejsze albo bardziej octowe, niż miało być.
 
 - Pokazujemy różnicę względem przepisu: ile miało być i ile przybyło albo ubyło (innym kolorem i innym kształtem, nie samym kolorem).
+- **Design przyjęty 26.12** (`Statystyki dania.html`: blok w nagłówku, pod kaloriami), z jedną zmianą: podpis „Statystyki · orientacyjnie” zamiast „Smak · orientacyjnie”. „Smak” brzmi zbyt poważnie i ogranicza, co można tam dodać. Do poprawienia w artefakcie razem z progami, przed wdrożeniem.
 - Mają zajmować mało miejsca. To informacja przy okazji, nie główna treść strony.
 - Bez połówek i bez liczb udających dokładność.
 - Liczenie: moc składnika × gramy, suma dla całego dania, podzielona przez jego wagę, przeliczona na skalę 0–10. Ostrość skalą logarytmiczną, bo różnice są kilkunastokrotne.
