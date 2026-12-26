@@ -1,6 +1,6 @@
 # Koncepcja: cechy składników z dziedziczeniem
 
-Pomysł właściciela z 26.12.2026. Status: koncepcja, nic nie jest wdrożone. Wspólna podstawa dla alergenów, diet i statystyk dania (`koncepcja-profil-skladnikow.md`).
+Pomysł właściciela z 26.12.2026. Status: design „Cechy składników” zaakceptowany 26.12, nic nie jest wdrożone. Wspólna podstawa dla alergenów, diet i statystyk dania (`koncepcja-profil-skladnikow.md`).
 
 ## Pomysł
 
@@ -35,6 +35,20 @@ Osobny moduł, niezależny od reszty systemu (właściciel, 26.12). Wejście: wo
 
 **Diety nadaje aplikacja, nie autor.** Wegetariańskie, wegańskie, bez glutenu i bez laktozy wynikają z cech składników. Wysokobiałkowe, niskokaloryczne i keto można liczyć z wartości odżywczych, gdy ustalimy progi. Low FODMAP i „bez cukru” zostają na razie ręczne.
 
+## Rozstrzygnięte (właściciel, 26.12)
+
+- **„Może zawierać”** (gluten, mleko, jaja) odbiera etykietę diety, której dotyczy. Wynik to „nie wiadomo”.
+- **Śladowa laktoza** (parmezan, pecorino): bez etykiety „bez laktozy”.
+- **Wino:** pochodzenie „nie wiadomo”, bo bywa klarowane białkiem zwierzęcym. Danie z winem nie jest „wegetariańskie” ani „wegańskie”, dopóki nie wskażemy konkretnego wina.
+- **Miód** ma własne pochodzenie: wegetariański, nie wegański. **Żelatyna** liczy się jak mięso.
+
+## Dane na start
+
+`content/ingredients/2026-12-26-cechy.json`: cechy wszystkich 94 składników, przygotowane przez Claude z etykiet, stron producentów i wiedzy ogólnej. Jeszcze nie w bazie. Żaden dzisiejszy alergen nie zniknął, a dzisiejsze etykiety czterech diet w przepisach zostają.
+
+- Sól i woda nie są ani roślinne, ani zwierzęce. Potrzebny stan „sprawdzone, nic z listy”, inny niż „nie wiadomo”. W designie go nie ma.
+- `traceCheck` przy przyprawach: etykiety bywają z ostrzeżeniem o śladach z zakładu. Czy to odbiera „bez glutenu”, jest do ustalenia.
+
 ## Dziś
 
 - Alergeny kopiują się z nadrzędnego przy dodaniu odmiany i dalej żyją osobno. Późniejsza zmiana u rodzica nie przechodzi.
@@ -43,6 +57,5 @@ Osobny moduł, niezależny od reszty systemu (właściciel, 26.12). Wejście: wo
 
 ## Do ustalenia
 
-- Laktoza to nie to samo co mleko: masło i długo dojrzewające sery mają jej śladowe ilości, a mleko bez laktozy nadal zawiera alergen. Potrzebna osobna cecha.
-- „Może zawierać gluten”: czy danie dostaje wtedy „bez glutenu”? Propozycja: nie.
+- Ślady z zakładu przy przyprawach: czy odbierają „bez glutenu”.
 - Migracja: skopiowane alergeny trzeba rozdzielić na odziedziczone i własne, bez zgubienia żadnego.
