@@ -1,5 +1,7 @@
 import type { AxisCode, IDictionaries, ITaxonomyAxis } from './DictionariesDto';
 
+import { ALLERGENS, DIETS } from '@/shared/traits/rules';
+
 // Axes shown while the recipe form loads: value counts and lengths match the real dictionaries,
 // so the chips wrap into the same number of rows. Chip labels are invisible in the skeleton.
 const AXES: [AxisCode, string, boolean, string[]][] = [
@@ -99,13 +101,13 @@ const loadingAxes: ITaxonomyAxis[] = AXES.map(([code, label, required, values], 
         id: -100 * (ai + 1) - i,
         label: v,
         ...(code === 'dish' ? { color: 'brown' } : {}),
+        // the four worked-out diets have their own rows instead of chips
+        ...(code === 'diet' ? { code: DIETS.find((d) => d.label === v)?.code } : {}),
     })),
 }));
 
 /**
- * Dictionaries while the forms load (skeleton in the final layout): the 14 EU allergens are fixed
- * (Regulation 1169/2011), so the allergen chips get their final count and widths right away.
- * The rest is empty: select fields have the same height without options.
+ * Dictionaries while the forms load (skeleton in the final layout). The rest is empty: select fields have the same height without options.
  */
 export const LOADING_DICTIONARIES: IDictionaries = {
     axes: loadingAxes,
@@ -113,20 +115,5 @@ export const LOADING_DICTIONARIES: IDictionaries = {
     ingredientTypes: [],
     equipment: [],
     challengeFormats: [],
-    allergens: [
-        'gluten',
-        'mleko',
-        'jaja',
-        'ryby',
-        'skorupiaki',
-        'mięczaki',
-        'orzeszki ziemne',
-        'orzechy',
-        'soja',
-        'seler',
-        'gorczyca',
-        'sezam',
-        'siarczyny',
-        'łubin',
-    ].map((label, i) => ({ code: `loading-${i}`, label })),
+    allergens: ALLERGENS,
 };

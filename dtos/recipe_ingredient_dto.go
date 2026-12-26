@@ -1,6 +1,9 @@
 package dtos
 
-import "uszatakuchnia/db/entities"
+import (
+	"uszatakuchnia/db/entities"
+	"uszatakuchnia/traits"
+)
 
 type RecipeIngredientDto struct {
 	SortOrder int `json:"sortOrder"`
@@ -25,6 +28,8 @@ type RecipeIngredientDto struct {
 	About *string `json:"about"`
 
 	Allergens []string `json:"allergens"`
+	// Everything the rules need (web/src/shared/traits/rules.ts); allergens above are only the certain ones.
+	Traits traits.Resolved `json:"traits"`
 
 	// Store aisle (shopping list).
 	IngredientType IngredientTypeRefDto `json:"ingredientType"`
@@ -64,6 +69,7 @@ type RecipeSubstituteDto struct {
 	UnitID         *uint                `json:"unitId"`
 	Unit           *string              `json:"unit"`
 	Allergens      []string             `json:"allergens"`
+	Traits         traits.Resolved      `json:"traits"`
 	IngredientType IngredientTypeRefDto `json:"ingredientType"`
 	SkipShopping   bool                 `json:"skipShopping"`
 	// Grams per 1 unit for the substitute, in its own unit when it has one (else the row's); nil = can't convert.

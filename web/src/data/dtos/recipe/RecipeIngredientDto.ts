@@ -1,3 +1,4 @@
+import { type ITraits, unknownTraits } from '@/data/dtos/ingredients/TraitsDto';
 import type { IKnowledgeCardRef } from '@/data/dtos/knowledge/KnowledgeDto';
 import type { IRecipeNutrition } from '@/shared/utils/nutrition';
 import type { IPiece } from '@/shared/utils/pieces';
@@ -24,6 +25,7 @@ export interface IRecipeSubstitute {
     /** Unit name (dictionary form); unitLabel() inflects it. */
     unit: string | null;
     allergens: string[];
+    traits: ITraits;
     ingredientType: { code: string; label: string };
     skipShopping: boolean;
     /** Grams per 1 unit, in the substitute's own unit when it has one (else the row's); null = can't convert. */
@@ -60,7 +62,9 @@ export class RecipeIngredientDto {
     optional: boolean = false;
     /** How much of the row we eat, in % (100 all, 0 strained, 1–99 a part); substitutes inherit it. */
     eatenPct: number = 100;
+    /** Allergens it certainly contains; what may be in it or isn't known is only in `traits`. */
     allergens: string[] = [];
+    traits: ITraits = unknownTraits();
     /** Store aisle (ingredient type), for the shopping list. */
     ingredientType: { code: string; label: string } = { code: 'OTHER', label: 'inne' };
     skipShopping: boolean = false;
@@ -82,12 +86,14 @@ export class RecipeIngredientDto {
 
     constructor(obj: Partial<RecipeIngredientDto>) {
         Object.assign(this, obj);
-        // an API older than these fields: no own amount = like the row, no pieces = no hint, no card = plain name
+        // an API older than these fields: no own amount = like the row, no pieces = no hint, no card = plain name,
+        // no traits = nothing is known
         this.substitutes = (obj.substitutes ?? []).map((s) => ({
             ...s,
             quantity: s.quantity ?? null,
             unitId: s.unitId ?? null,
             unit: s.unit ?? null,
+            traits: s.traits ?? unknownTraits(),
             piece: s.piece ?? null,
             card: s.card ?? null,
             about: s.about ?? null,

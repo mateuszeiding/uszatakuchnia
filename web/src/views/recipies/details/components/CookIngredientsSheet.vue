@@ -12,11 +12,12 @@ import AllergenLine from '@/components/AllergenLine.vue';
 import PortionControl from '@/components/portion/PortionControl.vue';
 import RescaledNote from '@/components/portion/RescaledNote.vue';
 import SwapIcon from '@/components/SwapIcon.vue';
+import TraitsLive from '@/components/TraitsLive.vue';
 import type { ISubChoice } from '@/composables/useCookingProgress';
 import { useNarrow } from '@/composables/useNarrow';
 import type { RecipeDto } from '@/data/dtos/recipe/RecipeDto';
 import type { IDictionaries } from '@/data/dtos/taxonomy/DictionariesDto';
-import { allergenSummary } from '@/shared/utils/allergens';
+import { dishItems } from '@/shared/traits/dish';
 import {
     defaultSize,
     effectiveMode,
@@ -56,13 +57,7 @@ const changed = computed(
 );
 const hasLinks = computed(() => props.recipe.ingredients.some((x) => publicLink(x)));
 const subsCount = computed(() => activeSubs(props.recipe.ingredients, props.subs).size);
-const allergens = computed(() =>
-    props.dicts
-        ? allergenSummary(props.recipe.ingredients, props.subs, props.dicts.allergens)
-        : null
-);
-const allergenLabel = (code: string) =>
-    props.dicts?.allergens.find((a) => a.code === code)?.label ?? code;
+const traitItems = computed(() => dishItems(props.recipe.ingredients, props.subs));
 
 const narrow = useNarrow();
 const root = ref<HTMLElement>();
@@ -187,10 +182,10 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
 
             <div class="cis__body">
                 <AllergenLine
-                    v-if="allergens"
                     class="cis__allergens"
-                    :summary="allergens"
+                    :items="traitItems"
                 />
+                <TraitsLive :items="traitItems" />
                 <ServingsStepper
                     v-if="mode === 'servings'"
                     :value="servings"
@@ -253,8 +248,8 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
                             :ratio="ratio"
                             :checked="checkedIng.includes(ing.sortOrder)"
                             :sub="chosenSub(ing, subs)"
-                            :allergen-label="allergenLabel"
-                            :recipe-allergens="recipe.allergens"
+                            :recipe-ingredients="recipe.ingredients"
+                            :subs="subs"
                             :recipe-id="recipe.id"
                             roomy
                             @toggle="emit('toggle-ing', ing.sortOrder)"

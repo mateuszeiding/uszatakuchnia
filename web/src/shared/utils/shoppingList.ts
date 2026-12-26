@@ -8,6 +8,7 @@
 
 import type { RecipeIngredientDto } from '@/data/dtos/recipe/RecipeIngredientDto';
 import type { IUnit } from '@/data/dtos/taxonomy/DictionariesDto';
+import { labelCheck } from '@/shared/traits/rules';
 import { type IPiece, type IPiecesHint, pieces, shownGrams } from '@/shared/utils/pieces';
 import { fmtNum, isCountUnit, parseQty, shownAmount, unitLabel } from '@/shared/utils/quantity';
 
@@ -49,6 +50,8 @@ export interface IShopItem {
     groups: string[];
     /** Details ("mielona", "wędzony") from all occurrences, deduplicated, in recipe order. */
     notes: string[];
+    /** "sprawdź etykietę: mleko, soja"; null = nothing to check. */
+    labelCheck: string | null;
 }
 
 const GPU: Record<string, number> = { g: 1, kg: 1000 };
@@ -145,6 +148,7 @@ export function buildShopping(
             parts,
             groups: [...new Set(parts.map((p) => p.group).filter((x): x is string => !!x))],
             notes: [...new Set(parts.map((p) => p.note?.trim()).filter((x): x is string => !!x))],
+            labelCheck: labelCheck(ing.traits),
         });
     });
     return items;

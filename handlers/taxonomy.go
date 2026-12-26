@@ -116,6 +116,9 @@ func Dictionaries(w http.ResponseWriter, r *http.Request) {
 	axesDto := mappers.MapTaxonomyAxesToDto(axes, values)
 	for ai := range axesDto {
 		for vi := range axesDto[ai].Values {
+			if axesDto[ai].Values[vi].Code != nil {
+				continue // worked out from the ingredients, not stored
+			}
 			n := byValue[axesDto[ai].Values[vi].ID]
 			axesDto[ai].Values[vi].RecipeCount = &n
 		}
@@ -283,6 +286,11 @@ func ValueDelete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if val.Code != nil {
+		resp.Error(w, http.StatusConflict, "this diet is worked out from the ingredients")
+		return
+	}
+
 	var moveTo uint
 	if s := r.URL.Query().Get("moveTo"); s != "" {
 		n, err := strconv.ParseUint(s, 10, 64)
@@ -291,7 +299,7 @@ func ValueDelete(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		var target entities.TaxonomyValue
-		if err := conn.First(&target, n).Error; err != nil || target.AxisID != val.AxisID || target.ID == val.ID {
+		if err := conn.First(&target, n).Error; err != nil || target.AxisID != val.AxisID || target.ID == val.ID || target.Code != nil {
 			resp.Error(w, http.StatusBadRequest, "moveTo must be another value of the same axis")
 			return
 		}

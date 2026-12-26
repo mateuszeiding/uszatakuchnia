@@ -3,6 +3,7 @@ import { type QueryClient, useQueryClient } from '@tanstack/vue-query';
 import { API } from '../API';
 
 import type { IngredientDto } from '@/data/dtos/ingredients/IngredientDto';
+import type { IOwnTraits } from '@/data/dtos/ingredients/TraitsDto';
 import type { Macros } from '@/shared/utils/nutrition';
 import type { IPieceSize } from '@/shared/utils/pieces';
 
@@ -26,7 +27,8 @@ export const invalidateIngredients = (qc: QueryClient) =>
 export interface IIngredientPayload {
     name: string;
     typeCode: string;
-    allergens: string[];
+    /** All own traits: a missing key = taken from the parent. */
+    traits: IOwnTraits;
     parentId: number | null;
     summary?: string | null;
     skipShopping: boolean;
@@ -37,7 +39,7 @@ export interface IIngredientPayload {
 }
 
 /** New ingredient: macros, conversions and parent are optional (e.g. quick add from the recipe form). */
-export type INewIngredientPayload = Pick<IIngredientPayload, 'name' | 'typeCode' | 'allergens'> &
+export type INewIngredientPayload = Pick<IIngredientPayload, 'name' | 'typeCode' | 'traits'> &
     Partial<Pick<IIngredientPayload, 'parentId' | 'nutrition' | 'conversions' | 'skipShopping'>>;
 
 export const createIngredient = (payload: INewIngredientPayload): Promise<IngredientDto> =>

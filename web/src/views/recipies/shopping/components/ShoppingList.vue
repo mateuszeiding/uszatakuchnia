@@ -11,7 +11,7 @@ import { usePortion } from '@/composables/usePortion';
 import { useShoppingChecks } from '@/composables/useShoppingChecks';
 import type { RecipeDto } from '@/data/dtos/recipe/RecipeDto';
 import type { IDictionaries } from '@/data/dtos/taxonomy/DictionariesDto';
-import { allergenSummary } from '@/shared/utils/allergens';
+import { dishItems } from '@/shared/traits/dish';
 import { parseSizeQuery, type SizeChoice, sizeToQuery } from '@/shared/utils/portion';
 import { pluralPL } from '@/shared/utils/quantity';
 import { buildShopping, type IShopItem } from '@/shared/utils/shoppingList';
@@ -86,17 +86,8 @@ const items = computed(() =>
         ratio.value
     )
 );
-// only what gets bought (rows skipped on the list, e.g. water, don't count), in the same variant
-const allergens = computed(() =>
-    props.dicts
-        ? allergenSummary(
-              props.recipe.ingredients,
-              progress.value.subs,
-              props.dicts.allergens,
-              (l) => !l.skipShopping
-          )
-        : null
-);
+// the whole dish, also what isn't on the list (e.g. water): the same answer as on the recipe page
+const traitItems = computed(() => dishItems(props.recipe.ingredients, progress.value.subs));
 const isOn = (it: IShopItem) => checked.value.includes(it.id);
 const done = computed(() => items.value.filter(isOn));
 const optional = computed(() => items.value.filter((x) => x.optional));
@@ -139,9 +130,8 @@ const today = new Date().toLocaleDateString('pl-PL');
     />
     <div class="shop">
         <AllergenLine
-            v-if="allergens"
             class="shop__allergens"
-            :summary="allergens"
+            :items="traitItems"
         />
         <CautionsBlock
             class="shop__cautions"

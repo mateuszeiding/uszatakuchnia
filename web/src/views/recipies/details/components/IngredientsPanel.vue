@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import { ingredientGroups } from '../recipeView';
 
+import AllergenSources from './AllergenSources.vue';
 import IngGroupHeader from './IngGroupHeader.vue';
 import IngRow from './IngRow.vue';
 import IngRowSkeleton from './IngRowSkeleton.vue';
@@ -16,6 +17,7 @@ import type { ISubChoice } from '@/composables/useCookingProgress';
 import { useNarrow } from '@/composables/useNarrow';
 import type { RecipeDto } from '@/data/dtos/recipe/RecipeDto';
 import type { IDictionaries } from '@/data/dtos/taxonomy/DictionariesDto';
+import { dishItems } from '@/shared/traits/dish';
 import {
     defaultSize,
     effectiveMode,
@@ -25,13 +27,7 @@ import {
     sizeLabel,
     sizeToQuery,
 } from '@/shared/utils/portion';
-import {
-    activeSubs,
-    chosenSub,
-    effectiveLines,
-    type SubsMap,
-    subsToParam,
-} from '@/shared/utils/substitutes';
+import { activeSubs, chosenSub, type SubsMap, subsToParam } from '@/shared/utils/substitutes';
 
 const props = defineProps<{
     /** null = loading. */
@@ -56,8 +52,7 @@ const emit = defineEmits<{
 }>();
 
 const activeCount = computed(() => activeSubs(props.recipe?.ingredients ?? [], props.subs).size);
-const allergenLabel = (code: string) =>
-    props.dicts?.allergens.find((a) => a.code === code)?.label ?? code;
+const traitItems = computed(() => dishItems(props.recipe?.ingredients ?? [], props.subs));
 
 const ratio = computed(() => props.scale ?? 1);
 const mode = computed(() => (props.recipe ? effectiveMode(props.recipe) : 'servings'));
@@ -105,24 +100,6 @@ onBeforeUnmount(() => io?.disconnect());
 
 const doneIn = (items: RecipeDto['ingredients']) =>
     items.filter((i) => props.checked.includes(i.sortOrder)).length;
-
-/** Allergen → the ingredients it comes from (EU list order), per the chosen variant. An ingredient from several groups appears once;
- *  "(opcj.)" only when it's optional in every occurrence. */
-const allergens = computed(() =>
-    (props.dicts?.allergens ?? [])
-        .map((a) => {
-            const by = new Map<number, { name: string; optional: boolean }>();
-            for (const i of effectiveLines(props.recipe?.ingredients ?? [], props.subs)) {
-                if (!i.allergens.includes(a.code)) continue;
-                const seen = by.get(i.ingredientId);
-                if (seen) seen.optional &&= i.optional;
-                else by.set(i.ingredientId, { name: i.ingredientName, optional: i.optional });
-            }
-            const sources = [...by.values()].map((s) => s.name + (s.optional ? ' (opcj.)' : ''));
-            return { label: a.label, sources };
-        })
-        .filter((a) => a.sources.length)
-);
 
 // Desktop: the list scrolls inside the panel; the bottom gradient shows only when there's more below.
 const list = ref<HTMLElement>();
@@ -288,8 +265,8 @@ onBeforeUnmount(() => ro?.disconnect());
                             :ratio="ratio"
                             :checked="checked.includes(ing.sortOrder)"
                             :sub="chosenSub(ing, subs)"
-                            :allergen-label="allergenLabel"
-                            :recipe-allergens="recipe?.allergens"
+                            :recipe-ingredients="recipe?.ingredients"
+                            :subs="subs"
                             :recipe-id="recipe?.id"
                             @toggle="emit('toggle', ing.sortOrder)"
                             @sub="emit('sub', ing.sortOrder, $event)"
@@ -297,24 +274,7 @@ onBeforeUnmount(() => ro?.disconnect());
                     </ul>
                 </div>
 
-                <!-- target of "skąd ↓" in the hero -->
-                <div
-                    v-if="allergens.length"
-                    id="alergeny"
-                    class="allergens"
-                    tabindex="-1"
-                >
-                    <h3 class="allergens__title">Alergeny</h3>
-                    <ul class="allergens__list">
-                        <li
-                            v-for="a in allergens"
-                            :key="a.label"
-                        >
-                            <strong>{{ a.label }}</strong>
-                            <span class="allergens__src">· {{ a.sources.join(', ') }}</span>
-                        </li>
-                    </ul>
-                </div>
+                <AllergenSources :items="traitItems" />
             </div>
         </div>
 
@@ -455,33 +415,6 @@ onBeforeUnmount(() => ro?.disconnect());
     padding: 0;
     margin: 0;
 }
-.allergens__title {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--ink-muted);
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    font-weight: 600;
-    margin-bottom: 8px;
-}
-.allergens__list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    font-size: 14px;
-    line-height: 1.45;
-}
-.allergens__list strong {
-    font-weight: 600;
-}
-.allergens__src {
-    margin-left: 4px;
-    color: var(--ink-muted);
-}
-
 @media (max-width: 900px) {
     .ing-panel {
         position: static;

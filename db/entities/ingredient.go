@@ -27,6 +27,12 @@ type Ingredient struct {
 	FiberMin   *float64 `gorm:"type:numeric"`
 	FiberMax   *float64 `gorm:"type:numeric"`
 
+	// Own traits (package traits); nil = inherited from the parent, or unknown at the root.
+	// Origin: "unknown", "none" (checked, nothing from the list: salt, water) or codes joined with commas ("dairy,eggs").
+	Origin       *string `gorm:"type:varchar(64)"`
+	AnimalRennet *string `gorm:"type:varchar(16);check:chk_ingredients_rennet,animal_rennet IN ('yes', 'no', 'unknown')"`
+	Lactose      *string `gorm:"type:varchar(16);check:chk_ingredients_lactose,lactose IN ('yes', 'traces', 'no', 'unknown')"`
+
 	Allergens   []IngredientAllergen       `gorm:"foreignKey:IngredientID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE"`
 	Conversions []IngredientUnitConversion `gorm:"foreignKey:IngredientID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE"`
 

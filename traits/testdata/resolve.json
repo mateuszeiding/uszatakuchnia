@@ -1,0 +1,28 @@
+{
+    "tree": [
+        { "id": 1, "parentId": null, "name": "Ser", "ownTraits": { "allergens": { "milk": "contains" }, "origin": ["dairy"], "lactose": "yes" } },
+        { "id": 2, "parentId": 1, "name": "Ser twardy", "ownTraits": { "allergens": { "eggs": "may", "nuts": "no" }, "lactose": "traces" } },
+        { "id": 3, "parentId": 2, "name": "Parmezan", "ownTraits": { "allergens": { "eggs": "no" }, "animalRennet": "yes" } },
+        { "id": 4, "parentId": 2, "name": "Ser twardy wegański", "ownTraits": { "allergens": { "milk": "no", "nuts": "unknown" }, "origin": ["plant"], "lactose": "no" } },
+        { "id": 5, "parentId": null, "name": "Woda", "ownTraits": { "allergens": {}, "origin": [], "lactose": "no" } },
+        { "id": 6, "parentId": 5, "name": "Woda gazowana", "ownTraits": { "allergens": {} } },
+        { "id": 7, "parentId": 5, "name": "Woda smakowa", "ownTraits": { "allergens": {}, "origin": null } }
+    ],
+    "resolved": {
+        "2": {
+            "allergens": { "milk": "contains", "eggs": "may", "nuts": "no" }, "origin": ["dairy"], "animalRennet": "unknown", "lactose": "traces",
+            "varieties": [
+                { "name": "Parmezan", "traits": { "allergens": { "milk": "contains", "eggs": "no", "nuts": "no" }, "origin": ["dairy"], "animalRennet": "yes", "lactose": "traces" } },
+                { "name": "Ser twardy wegański", "traits": { "allergens": { "milk": "no", "eggs": "may" }, "origin": ["plant"], "animalRennet": "unknown", "lactose": "no" } }
+            ]
+        },
+        "3": { "allergens": { "milk": "contains", "eggs": "no", "nuts": "no" }, "origin": ["dairy"], "animalRennet": "yes", "lactose": "traces" },
+        "4": { "allergens": { "milk": "no", "eggs": "may" }, "origin": ["plant"], "animalRennet": "unknown", "lactose": "no" },
+        "5": {
+            "allergens": {}, "origin": [], "animalRennet": "unknown", "lactose": "no",
+            "varieties": [{ "name": "Woda smakowa", "traits": { "allergens": {}, "origin": null, "animalRennet": "unknown", "lactose": "no" } }]
+        },
+        "6": { "allergens": {}, "origin": [], "animalRennet": "unknown", "lactose": "no" },
+        "7": { "allergens": {}, "origin": null, "animalRennet": "unknown", "lactose": "no" }
+    }
+}

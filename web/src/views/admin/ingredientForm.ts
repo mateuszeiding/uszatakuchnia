@@ -3,6 +3,7 @@
 
 import type { IIngredientPayload } from '@/data/api/ingredients/fetch';
 import type { IngredientDto } from '@/data/dtos/ingredients/IngredientDto';
+import type { IOwnTraits } from '@/data/dtos/ingredients/TraitsDto';
 import type { IUnit } from '@/data/dtos/taxonomy/DictionariesDto';
 import { MAX_SUMMARY } from '@/shared/utils/ingredientTree';
 import { type Macros, type NutrientKey, NUTRIENTS, type Range } from '@/shared/utils/nutrition';
@@ -33,7 +34,8 @@ export interface IIngredientForm {
     parentId: number | null;
     /** What sets it apart and what it's for; hidden and untouched when a published card says it. */
     summary: string;
-    allergens: string[];
+    /** Only the ingredient's own values; what's missing comes from the parent. */
+    traits: IOwnTraits;
     skipShopping: boolean;
     nutrition: Record<NutrientKey, IRangeInput>;
     conversions: IConvRow[];
@@ -161,7 +163,10 @@ export function formFromIngredient(ing?: IngredientDto): IIngredientForm {
         typeCode: ing?.type.code ?? '',
         parentId: ing?.parentId ?? null,
         summary: ing?.summary ?? '',
-        allergens: [...(ing?.allergens ?? [])],
+        traits: {
+            ...ing?.ownTraits,
+            allergens: { ...ing?.ownTraits?.allergens },
+        },
         skipShopping: ing?.skipShopping ?? false,
         nutrition,
         conversions: (ing?.conversions ?? [])
@@ -233,7 +238,7 @@ export function toPayload(
     return {
         name: f.name.trim(),
         typeCode: f.typeCode,
-        allergens: f.allergens,
+        traits: f.traits,
         parentId: f.parentId,
         ...(withSummary ? { summary: f.summary.trim() || null } : {}),
         skipShopping: f.skipShopping,

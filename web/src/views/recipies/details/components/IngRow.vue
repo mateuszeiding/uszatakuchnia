@@ -27,6 +27,7 @@ import {
     optionName,
     partAmount,
     partPieces,
+    type SubsMap,
     variantParts,
 } from '@/shared/utils/substitutes';
 
@@ -42,9 +43,9 @@ const props = defineProps<{
     ratio: number;
     checked: boolean;
     sub?: IRecipeSubstitute | null;
-    allergenLabel?: (code: string) => string;
-    /** Recipe allergens (for "zawiera: …" in the substitute chooser). */
-    recipeAllergens?: string[];
+    /** The whole recipe and its chosen substitutes: the chooser says what a swap does to the dish. */
+    recipeIngredients?: RecipeIngredientDto[];
+    subs?: SubsMap;
     roomy?: boolean;
     /** The card opened from the row says what to buy for this recipe. */
     recipeId?: number;
@@ -348,8 +349,8 @@ async function close() {
             :selected="swapped"
             :units="units"
             :ratio="ratio"
-            :allergen-label="allergenLabel ?? ((c: string) => c)"
-            :recipe-allergens="recipeAllergens"
+            :rows="recipeIngredients ?? [ing]"
+            :subs="subs ?? {}"
             :anchor="li ?? null"
             :sheet="narrow"
             @select="emit('sub', $event)"

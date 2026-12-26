@@ -22,11 +22,6 @@ defineProps<{
 }>();
 const emit = defineEmits<{ 'add-varieties': [] }>();
 const form = defineModel<IIngredientForm>({ required: true });
-
-function toggleAllergen(code: string) {
-    const a = form.value.allergens;
-    form.value.allergens = a.includes(code) ? a.filter((x) => x !== code) : [...a, code];
-}
 </script>
 
 <template>
@@ -187,32 +182,6 @@ function toggleAllergen(code: string) {
                 + Odmiany
             </button>
         </div>
-        <div
-            class="field"
-            role="group"
-            aria-labelledby="ing-allergens"
-        >
-            <span
-                id="ing-allergens"
-                class="field-label"
-            >
-                Alergeny
-            </span>
-            <div class="basics__chips">
-                <button
-                    v-for="a in dicts.allergens"
-                    :key="a.code"
-                    type="button"
-                    class="chip"
-                    :class="{ 'is-active': form.allergens.includes(a.code) }"
-                    :aria-pressed="form.allergens.includes(a.code)"
-                    @click="toggleAllergen(a.code)"
-                >
-                    {{ a.label }}
-                </button>
-            </div>
-            <span class="field-hint">Pokazywane w przepisie. Zostaw puste, jeśli brak.</span>
-        </div>
         <div class="field">
             <label
                 class="switch"
@@ -285,10 +254,5 @@ function toggleAllergen(code: string) {
 .basics__add {
     align-self: flex-start;
     margin-top: 6px;
-}
-.basics__chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
 }
 </style>

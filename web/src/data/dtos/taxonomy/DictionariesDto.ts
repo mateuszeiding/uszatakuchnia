@@ -9,6 +9,8 @@ export type AxisCode = 'dish' | 'base' | 'cuisine' | 'diet' | 'practical' | (str
 export interface ITaxonomyValue {
     id: number;
     label: string;
+    /** Diets the app works out from the ingredients (rules.ts DietCode); missing = picked by hand. */
+    code?: string;
     /** Color token key, e.g. "coral" → var(--c-coral). */
     color?: string;
     /** Dish-type icon key, e.g. "zupa" (DISH_ICONS); missing = no icon. */

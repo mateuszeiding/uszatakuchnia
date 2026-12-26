@@ -205,7 +205,19 @@ async function doDelete(v: ITaxonomyValue, moveTo: number | null) {
                         {{ v.label }}
                     </span>
                 </td>
-                <td class="num">{{ v.recipeCount ?? 0 }}</td>
+                <!-- worked out from the ingredients, never picked in a recipe -->
+                <td
+                    v-if="v.code"
+                    class="num"
+                >
+                    ze składników
+                </td>
+                <td
+                    v-else
+                    class="num"
+                >
+                    {{ v.recipeCount ?? 0 }}
+                </td>
                 <td>
                     <div class="actions">
                         <template v-if="editId === v.id">
@@ -239,6 +251,7 @@ async function doDelete(v: ITaxonomyValue, moveTo: number | null) {
                                 <UIcon name="edit" />
                             </button>
                             <button
+                                v-if="!v.code"
                                 type="button"
                                 class="tbl-btn tbl-btn--danger"
                                 :aria-label="`Usuń ${v.label}`"
@@ -279,7 +292,7 @@ async function doDelete(v: ITaxonomyValue, moveTo: number | null) {
         :label="deleting.label"
         :count="deleting.recipeCount ?? 0"
         :count-noun="recipesNoun(deleting.recipeCount ?? 0)"
-        :others="axis.values.filter((v) => v.id !== deleting?.id)"
+        :others="axis.values.filter((v) => v.id !== deleting?.id && !v.code)"
         :required="axis.required"
         @confirm="doDelete(deleting!, $event)"
         @close="deleting = null"

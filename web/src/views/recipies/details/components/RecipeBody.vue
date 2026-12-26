@@ -12,12 +12,14 @@ import RecipeHero from './RecipeHero.vue';
 import RecipeSources from './RecipeSources.vue';
 import StepsList from './StepsList.vue';
 
+import TraitsLive from '@/components/TraitsLive.vue';
 import { useCookingProgress } from '@/composables/useCookingProgress';
 import { useMiseSwitch } from '@/composables/useMiseSwitch';
 import { usePortion } from '@/composables/usePortion';
 import { showToast } from '@/composables/useToast';
 import type { RecipeDto } from '@/data/dtos/recipe/RecipeDto';
 import type { IDictionaries } from '@/data/dtos/taxonomy/DictionariesDto';
+import { dishItems } from '@/shared/traits/dish';
 import { wholeNames } from '@/shared/utils/eaten';
 import { miseContext } from '@/shared/utils/mise';
 import { uncheckedText } from '@/shared/utils/progress';
@@ -44,6 +46,7 @@ keepMise(props.recipe.mise.map((m) => m.key));
 const { miseOn, setMise } = useMiseSwitch();
 // One scale for the list, step quantities, cooking mode and macros: servings or the chosen size.
 const { size, scale } = usePortion(() => props.recipe, progress);
+const traitItems = computed(() => dishItems(props.recipe.ingredients, progress.value.subs));
 
 // "Odznacz wszystko": no confirmation, with "Cofnij" in the toast for 8 s.
 function onUncheckAll() {
@@ -86,9 +89,12 @@ const swapNote = computed(() =>
         :nutrition="nutrition"
         :servings="progress.servings"
         :size="size"
-        :dicts="dicts"
         :subs="progress.subs"
         @restore="clearSubs"
+    />
+    <TraitsLive
+        v-if="!cooking"
+        :items="traitItems"
     />
     <div class="recipe-grid">
         <div class="recipe-grid__side">

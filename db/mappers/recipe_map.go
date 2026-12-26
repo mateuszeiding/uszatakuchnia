@@ -5,23 +5,6 @@ import (
 	"uszatakuchnia/dtos"
 )
 
-// recipeAllergens: union of the ingredients' allergens, in EU list order.
-func recipeAllergens(items []entities.RecipeIngredient) []string {
-	present := map[string]bool{}
-	for _, it := range items {
-		for _, a := range it.Ingredient.Allergens {
-			present[a.Code] = true
-		}
-	}
-	out := []string{}
-	for _, a := range entities.Allergens {
-		if present[a.Code] {
-			out = append(out, a.Code)
-		}
-	}
-	return out
-}
-
 func recipeNeedsPrep(steps []entities.RecipeStep) bool {
 	for _, s := range steps {
 		if s.Prep && !s.Optional {
@@ -31,8 +14,8 @@ func recipeNeedsPrep(steps []entities.RecipeStep) bool {
 	return false
 }
 
-// MapRecipeToDto needs these preloads: Photo, PieceUnit, PieceSizes, Steps, Ingredients.Ingredient.Allergens, Ingredients.Ingredient.Type, Ingredients.Unit, Taxonomy.Value.Axis.
-// Ingredient gramsPerUnit is filled in by services.FillGramsPerUnit.
+// MapRecipeToDto needs these preloads: Photo, PieceUnit, PieceSizes, Steps, Ingredients.Ingredient.Type, Ingredients.Unit, Taxonomy.Value.Axis.
+// Allergens and traits are filled in by services.FillRecipeTraits, ingredient gramsPerUnit by services.FillGramsPerUnit.
 func MapRecipeToDto(e entities.Recipe) dtos.RecipeDto {
 	return dtos.RecipeDto{
 		ID:             e.ID,
@@ -50,7 +33,6 @@ func MapRecipeToDto(e entities.Recipe) dtos.RecipeDto {
 		Status:         e.Status,
 		NeedsPrep:      recipeNeedsPrep(e.Steps),
 		Taxonomy:       MapRecipeTaxonomyToDto(e.Taxonomy),
-		Allergens:      recipeAllergens(e.Ingredients),
 		Nutrition:      e.Nutrition,
 		Photo:          MapRecipePhotoToDto(e.Photo),
 		Steps:          MapRecipeStepArrayToDto(e.Steps),

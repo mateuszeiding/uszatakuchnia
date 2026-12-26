@@ -2,6 +2,7 @@ import { RecipeIngredientDto, type SubRating } from './RecipeIngredientDto';
 import { RecipeStepDto } from './RecipeStepDto';
 
 import { API } from '@/data/api/API';
+import type { ITraits } from '@/data/dtos/ingredients/TraitsDto';
 import type { ITaxonomyValue, RecipeTaxonomy } from '@/data/dtos/taxonomy/DictionariesDto';
 import type { IMiseItem } from '@/shared/utils/mise';
 import type { IRecipeNutrition, SumRange } from '@/shared/utils/nutrition';
@@ -16,6 +17,14 @@ export const STATUS_LABEL: Record<RecipeStatus, string> = {
     draft: 'Szkic',
     published: 'Opublikowany',
 };
+
+/** A row's main ingredient with its traits (list only). */
+export interface IRecipeItem {
+    ingredientId: number;
+    name: string;
+    optional: boolean;
+    traits: ITraits;
+}
 
 export class RecipeBaseDto {
     id: number = 0;
@@ -42,6 +51,8 @@ export class RecipeBaseDto {
     ingredientNames: string[] = [];
     /** Substitute names (list search: "pancetta" finds the recipe with bacon). */
     substituteNames: string[] = [];
+    /** Main ingredients with traits: diets on the list and in its filters (list only). */
+    items: IRecipeItem[] = [];
 
     constructor(obj: Partial<RecipeBaseDto> & { photo?: BackendRecipePhoto }) {
         Object.assign(this, obj);

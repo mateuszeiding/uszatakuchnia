@@ -5,6 +5,7 @@ import (
 	"uszatakuchnia/dtos"
 )
 
+// Traits and allergens are filled in by services.FillIngredientTraits.
 func MapIngredientToDto(e entities.Ingredient) dtos.IngredientDto {
 	ingredientType := dtos.TypeDto{
 		Name: e.Type.Name,
@@ -12,13 +13,12 @@ func MapIngredientToDto(e entities.Ingredient) dtos.IngredientDto {
 	}
 
 	return dtos.IngredientDto{
-		ID:        e.ID,
-		Name:      e.Name,
-		ParentID:  e.ParentID,
-		Summary:   e.Summary,
-		Allergens: mapIngredientAllergenCodes(e.Allergens),
-		Type:      ingredientType,
-		Image:     MapImageToDto(&e.Image),
+		ID:       e.ID,
+		Name:     e.Name,
+		ParentID: e.ParentID,
+		Summary:  e.Summary,
+		Type:     ingredientType,
+		Image:    MapImageToDto(&e.Image),
 
 		SkipShopping: e.SkipShopping,
 	}

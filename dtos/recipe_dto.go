@@ -1,6 +1,9 @@
 package dtos
 
-import "uszatakuchnia/db/entities"
+import (
+	"uszatakuchnia/db/entities"
+	"uszatakuchnia/traits"
+)
 
 type RecipeTaxonomyDto map[string][]TaxonomyValueDto
 
@@ -63,6 +66,16 @@ type RecipeBaseDto struct {
 	IngredientNames []string `json:"ingredientNames"`
 	// Substitute names (deduplicated): the list search matches them too ("pancetta" → Ragù).
 	SubstituteNames []string `json:"substituteNames"`
+	// Main ingredients with traits: the list works the diets out with the same rules as the recipe page.
+	Items []RecipeItemDto `json:"items"`
+}
+
+// RecipeItemDto is one ingredient row as the diet rules see it.
+type RecipeItemDto struct {
+	IngredientID uint            `json:"ingredientId"`
+	Name         string          `json:"name"`
+	Optional     bool            `json:"optional"`
+	Traits       traits.Resolved `json:"traits"`
 }
 
 type UpsertRecipeRequest struct {

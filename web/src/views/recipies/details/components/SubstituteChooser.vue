@@ -8,14 +8,15 @@ import type {
     RecipeIngredientDto,
 } from '@/data/dtos/recipe/RecipeIngredientDto';
 import type { IUnit } from '@/data/dtos/taxonomy/DictionariesDto';
+import { type ISwapWarning, swapWarnings } from '@/shared/traits/dish';
 import { keepType } from '@/shared/utils/knowledge';
 import {
     byRating,
     lowerFirst,
     optionAbout,
-    optionAllergens,
     optionName,
     ratingLabel,
+    type SubsMap,
     variantAmount,
 } from '@/shared/utils/substitutes';
 
@@ -27,9 +28,9 @@ const props = defineProps<{
     units: IUnit[];
     /** Portion multiplier: each option's amount is shown already scaled. */
     ratio: number;
-    allergenLabel: (code: string) => string;
-    /** Whole-recipe allergens: "zawiera: X" only when the option adds an allergen the recipe doesn't have. */
-    recipeAllergens?: string[];
+    /** The whole recipe with its other choices: warnings compare the dish, not the two ingredients. */
+    rows: RecipeIngredientDto[];
+    subs: SubsMap;
     anchor: HTMLElement | null;
     sheet: boolean;
 }>();
@@ -47,11 +48,15 @@ const isOn = (o: IRecipeSubstitute | null) =>
           props.selected.ingredientId === o.ingredientId &&
           props.selected.mix === o.mix;
 
-/** Allergens the option adds to the recipe (neither the main ingredient nor the rest of the recipe has them). */
-const added = (o: IRecipeSubstitute | null) =>
-    optionAllergens(props.ing, o)
-        .filter((a) => !props.ing.allergens.includes(a) && !props.recipeAllergens?.includes(a))
-        .map(props.allergenLabel);
+const warnings = computed(
+    () =>
+        new Map<IRecipeSubstitute | null, ISwapWarning[]>(
+            props.ing.substitutes.map((s) => [
+                s,
+                swapWarnings(props.rows, props.subs, props.ing, s),
+            ])
+        )
+);
 
 /** The option's amount (substitutes.variantAmount): its own unit; half and half as two amounts. */
 const amountOf = (o: IRecipeSubstitute | null) =>
@@ -211,20 +216,25 @@ onBeforeUnmount(() => {
                             />
                             {{ optionAbout(ing, o) }}
                         </span>
+                        <!-- inside the label, so it's part of the option's name -->
                         <span
-                            v-if="added(o).length || noData(o)"
-                            class="subs__note"
+                            v-if="warnings.get(o)?.length"
+                            class="subs__warn"
                         >
                             <span
-                                v-if="added(o).length"
-                                class="subs__alg"
+                                v-for="w in warnings.get(o)"
+                                :key="w.title"
+                                class="subs__warn-line"
                             >
-                                zawiera: {{ added(o).join(', ') }}
+                                <strong>{{ w.title }}:</strong>
+                                {{ w.text }}
                             </span>
-                            <template v-if="noData(o)">
-                                {{ added(o).length ? ' · ' : '' }}bez danych o wartościach
-                                odżywczych
-                            </template>
+                        </span>
+                        <span
+                            v-if="noData(o)"
+                            class="subs__note"
+                        >
+                            bez danych o wartościach odżywczych
                         </span>
                     </span>
                     <span class="subs__qty">
@@ -397,12 +407,23 @@ onBeforeUnmount(() => {
 }
 .subs__note {
     display: block;
-    margin-top: 2px;
+    margin-top: 4px;
     font-size: 12.5px;
     color: var(--ink-muted);
 }
-.subs__alg {
-    color: var(--prep);
+.subs__warn {
+    display: block;
+    margin-top: 7px;
+    padding: 2px 0 2px 10px;
+    border-left: 3px solid var(--prep);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink);
+}
+.subs__warn-line {
+    display: block;
+}
+.subs__warn strong {
     font-weight: 600;
 }
 .subs__qty {

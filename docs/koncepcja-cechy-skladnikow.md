@@ -1,6 +1,6 @@
 # Koncepcja: cechy składników z dziedziczeniem
 
-Pomysł właściciela z 26.12.2026. Status: design „Cechy składników” zaakceptowany 26.12, nic nie jest wdrożone. Wspólna podstawa dla alergenów, diet i statystyk dania (`koncepcja-profil-skladnikow.md`).
+Pomysł właściciela z 26.12.2026. Status: alergeny i diety wdrożone według designu „Cechy składników” (26.12), statystyki dania jeszcze nie. Wspólna podstawa dla alergenów, diet i statystyk dania (`koncepcja-profil-skladnikow.md`).
 
 ## Pomysł
 
@@ -44,18 +44,17 @@ Osobny moduł, niezależny od reszty systemu (właściciel, 26.12). Wejście: wo
 
 ## Dane na start
 
-`content/ingredients/2026-12-26-cechy.json`: cechy wszystkich 94 składników, przygotowane przez Claude z etykiet, stron producentów i wiedzy ogólnej. Jeszcze nie w bazie. Żaden dzisiejszy alergen nie zniknął, a dzisiejsze etykiety czterech diet w przepisach zostają.
+`content/ingredients/2026-12-26-cechy.json`: cechy wszystkich 94 składników, przygotowane przez Claude z etykiet, stron producentów i wiedzy ogólnej. Do bazy wczytuje je migracja 0017; składnik, którego alergeny różnią się od pliku, zachowuje dzisiejsze i trafia do logu. Żaden dzisiejszy alergen nie zniknął, a dzisiejsze etykiety czterech diet w przepisach zostają.
 
-- Sól i woda nie są ani roślinne, ani zwierzęce. Potrzebny stan „sprawdzone, nic z listy”, inny niż „nie wiadomo”. W designie go nie ma.
+- Sól i woda nie są ani roślinne, ani zwierzęce. Mają stan „sprawdzone, nic z listy”, inny niż „nie wiadomo”. W designie go nie było, w panelu jest jako „nic z listy”.
 - `traceCheck` przy przyprawach: etykiety bywają z ostrzeżeniem o śladach z zakładu. Czy to odbiera „bez glutenu”, jest do ustalenia.
 
 ## Dziś
 
-- Alergeny kopiują się z nadrzędnego przy dodaniu odmiany i dalej żyją osobno. Późniejsza zmiana u rodzica nie przechodzi.
+- Alergeny, pochodzenie, podpuszczka i laktoza dziedziczą się na bieżąco. Zmiana u rodzica przechodzi na odmiany bez własnej wartości, a panel przed zapisem pokazuje, co się zmieni.
 - Wartości odżywcze składnika ogólnego liczą się z odmian, ale odmiana nie bierze ich od rodzica.
-- Diety są zaznaczane ręcznie na przepisie i niesprawdzane.
+- Cztery diety wynikają ze składników, pozostałe autor zaznacza ręcznie.
 
 ## Do ustalenia
 
 - Ślady z zakładu przy przyprawach: czy odbierają „bez glutenu”.
-- Migracja: skopiowane alergeny trzeba rozdzielić na odziedziczone i własne, bez zgubienia żadnego.

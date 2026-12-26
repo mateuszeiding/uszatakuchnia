@@ -3,15 +3,15 @@ import { computed } from 'vue';
 
 import { DIFFICULTY, prepRows } from '../recipeView';
 
-import AllergenRow from './AllergenRow.vue';
+import AllergenBlock from './AllergenBlock.vue';
+import DietRow from './DietRow.vue';
 import SourcesMention from './SourcesMention.vue';
 import UsefulRecipes from './UsefulRecipes.vue';
 
 import CautionsBlock from '@/components/CautionsBlock.vue';
 import USpinner from '@/components/USpinner.vue';
 import type { RecipeDto } from '@/data/dtos/recipe/RecipeDto';
-import type { IDictionaries } from '@/data/dtos/taxonomy/DictionariesDto';
-import { allergenSummary } from '@/shared/utils/allergens';
+import { dishItems } from '@/shared/traits/dish';
 import { avg, fmt, type IRecipeNutrition, nf, scaleRange } from '@/shared/utils/nutrition';
 import {
     effectiveMode,
@@ -37,24 +37,20 @@ const props = defineProps<{
     size?: SizeChoice | null;
     /** Macros of the chosen variant (substitutes); none = the recipe's macros. */
     nutrition?: IRecipeNutrition | null;
-    /** Allergen names; until they load the allergen row waits. */
-    dicts?: IDictionaries;
-    /** Chosen substitutes: the allergen row follows the variant. */
+    /** Chosen substitutes: allergens and diets follow the variant. */
     subs?: SubsMap;
 }>();
 const emit = defineEmits<{ restore: [] }>();
 
-const allergens = computed(() =>
-    props.recipe && props.dicts
-        ? allergenSummary(props.recipe.ingredients, props.subs ?? {}, props.dicts.allergens)
-        : null
-);
+const items = computed(() => dishItems(props.recipe?.ingredients ?? [], props.subs ?? {}));
+const base = computed(() => dishItems(props.recipe?.ingredients ?? [], {}));
 const subsCount = computed(() =>
     props.recipe ? activeSubs(props.recipe.ingredients, props.subs ?? {}).size : 0
 );
 
 const dish = computed(() => props.recipe?.taxonomy.dish ?? []);
 const cuisine = computed(() => props.recipe?.taxonomy.cuisine?.[0]?.label);
+// only the ones picked by hand; the rest follows from the ingredients (DietRow)
 const diets = computed(() => props.recipe?.taxonomy.diet ?? []);
 const practical = computed(() => props.recipe?.taxonomy.practical ?? []);
 // "prepare ahead" steps: the first items of the Uwagi block
@@ -216,12 +212,17 @@ function scrollToStep(no: number) {
                     </dd>
                 </div>
             </dl>
-            <AllergenRow
-                v-if="allergens"
+            <AllergenBlock
                 class="hero__allergens"
-                :summary="allergens"
+                :items="items"
+                :base="base"
                 :subs-count="subsCount"
                 @restore="emit('restore')"
+            />
+            <DietRow
+                class="hero__diets"
+                :items="items"
+                :base="base"
             />
             <CautionsBlock
                 class="hero__cautions"
@@ -368,6 +369,12 @@ function scrollToStep(no: number) {
 .hero .hero__mention + .hero__meta {
     margin-top: 16px;
 }
+.hero__allergens {
+    margin-top: 16px;
+}
+.hero__diets {
+    margin-top: 12px;
+}
 .hero__cautions {
     margin-top: 20px;
     max-width: 580px;
@@ -471,6 +478,9 @@ function scrollToStep(no: number) {
     .hero__meta {
         margin-top: 24px;
         gap: 24px;
+    }
+    .hero__diets {
+        margin-top: 8px;
     }
     .hero--text {
         padding-top: 14px;

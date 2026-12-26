@@ -1,45 +1,97 @@
 <script lang="ts" setup>
 import { computed } from 'vue';
 
-import { ALLERGY_NOTICE, type IAllergenSummary, presentLabels } from '@/shared/utils/allergens';
+import AllergyNotice from './AllergyNotice.vue';
 
-// One short line (cooking mode sheet, shopping list and its printout): what the chosen variant contains.
-const props = defineProps<{ summary: IAllergenSummary }>();
-const main = computed(() => presentLabels(props.summary.main));
-const opt = computed(() => props.summary.optionalOnly.map((a) => a.label));
+import {
+    allergenLabel,
+    allergenNames,
+    dishAllergens,
+    dishDiets,
+    groupByCodes,
+    isClean,
+    type ITraitItem,
+} from '@/shared/traits/rules';
+
+// Short version of the hero's block (cooking mode sheet, shopping list and its printout): one line per answer.
+const props = defineProps<{ items: ITraitItem[] }>();
+
+const allergens = computed(() => dishAllergens(props.items));
+const lines = computed(() => {
+    const { contains, may, unknown } = allergens.value;
+    const required = contains.filter((c) => !c.optional).map((c) => allergenLabel(c.code));
+    const optional = contains
+        .filter((c) => c.optional)
+        .map((c) => `${allergenLabel(c.code)} (opcjonalnie)`);
+    const diets = dishDiets(props.items).filter((d) => d.verdict === 'yes');
+    const both = (names: string[], codes: string[] | null) =>
+        codes ? `${names.join(', ')} (${allergenNames(codes)})` : names.join(', ');
+    return [
+        { label: 'Zawiera', text: [...required, ...optional].join(' · '), strong: true },
+        {
+            label: 'Może zawierać',
+            text: groupByCodes(may)
+                .map((g) => `${allergenNames(g.codes!)} (${g.names.join(', ')})`)
+                .join('; '),
+        },
+        {
+            label: 'Nie wiadomo',
+            text: groupByCodes(unknown)
+                .map((g) => both(g.names, g.codes))
+                .join('; '),
+        },
+        {
+            label: 'Alergeny',
+            text: isClean(props.items) ? 'nie znaleźliśmy żadnego z 14 głównych' : '',
+        },
+        { label: 'Diety', text: diets.map((d) => d.label).join(', ') },
+    ].filter((l) => l.text);
+});
 </script>
 
 <template>
-    <div class="alline">
-        <p class="alline__main">
-            <strong class="alline__label">Alergeny:</strong>
-            {{ main.length ? main.join(' · ') : 'brak wpisanych alergenów' }}
-        </p>
+    <section
+        class="alline"
+        aria-label="Alergeny i diety"
+    >
         <p
-            v-if="opt.length"
-            class="alline__opt"
+            v-for="l in lines"
+            :key="l.label"
+            class="alline__row"
         >
-            Tylko w składnikach opcjonalnych: {{ opt.join(' · ') }}
+            <strong class="alline__label">{{ l.label }}:</strong>
+            {{ ' ' }}
+            <span :class="{ alline__sure: l.strong }">{{ l.text }}</span>
         </p>
-        <p class="alline__notice">{{ ALLERGY_NOTICE }}</p>
-    </div>
+        <AllergyNotice class="alline__notice" />
+    </section>
 </template>
 
-<style scoped>
-.alline p {
-    margin: 0;
-    font-size: 13px;
-    line-height: 1.5;
+<style lang="scss" scoped>
+@use '@/scss/mixins/media' as m;
+
+.alline {
+    font-size: 14px;
 }
-.alline__main,
-.alline__notice {
+.alline__row {
+    margin: 0 0 3px;
+    line-height: 1.5;
     color: var(--ink-dim);
 }
 .alline__label {
-    color: var(--ink);
     font-weight: 600;
+    color: var(--ink);
 }
-.alline__opt {
-    color: var(--ink-muted);
+.alline__sure {
+    font-weight: 700;
+    color: var(--ink);
+}
+.alline__notice {
+    margin-top: 5px;
+}
+@include m.print {
+    .alline {
+        font-size: 13px;
+    }
 }
 </style>

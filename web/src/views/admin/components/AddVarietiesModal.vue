@@ -125,9 +125,8 @@ async function save() {
                     v-if="!lines.length"
                     class="av__empty"
                 >
-                    Tu zobaczysz pełne nazwy, zanim coś zapiszesz. Typ i alergeny przejdą z „{{
-                        keepType(parent.name)
-                    }}”, resztę uzupełnisz później.
+                    Tu zobaczysz pełne nazwy, zanim coś zapiszesz. Typ, alergeny i pochodzenie wezmą
+                    z „{{ keepType(parent.name) }}”, resztę uzupełnisz później.
                 </p>
                 <ul
                     v-else

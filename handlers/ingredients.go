@@ -22,7 +22,6 @@ func IngredientList(w http.ResponseWriter, r *http.Request) {
 	if err := conn.
 		Preload("Type").
 		Preload("Image").
-		Preload("Allergens").
 		Order("name").
 		Find(&list).Error; err != nil {
 		resp.JSON(w, http.StatusInternalServerError, map[string]any{"error": err.Error()})
@@ -42,10 +41,17 @@ func IngredientList(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	tix, err := services.LoadTraits(conn)
+	if err != nil {
+		resp.JSON(w, http.StatusInternalServerError, map[string]any{"error": err.Error()})
+		return
+	}
+
 	dtos := mappers.MapIngredientArrayToDto(list)
 	for i := range dtos {
 		dtos[i].UsedIn = usedIn[dtos[i].ID]
 		services.FillIngredientNutrition(&dtos[i], ix)
+		services.FillIngredientTraits(&dtos[i], tix)
 	}
 	if err := services.FillIngredientCards(conn, dtos); err != nil {
 		resp.JSON(w, http.StatusInternalServerError, map[string]any{"error": err.Error()})
@@ -112,6 +118,9 @@ func IngredientDelete(w http.ResponseWriter, r *http.Request) {
 
 	// Deleting changes the tree (inherited macros and conversions), so recompute recipe macros.
 	if err := conn.Transaction(func(tx *gorm.DB) error {
+		if err := services.KeepInheritedTraits(tx, ing.ID); err != nil {
+			return err
+		}
 		if err := tx.Delete(&ing).Error; err != nil {
 			return err
 		}

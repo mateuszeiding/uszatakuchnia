@@ -5,6 +5,7 @@ import (
 	"uszatakuchnia/dtos"
 )
 
+// Traits and allergens are filled in by services.FillRecipeTraits.
 func MapRecipeIngredientToDto(e entities.RecipeIngredient) dtos.RecipeIngredientDto {
 	var unit *string
 	if e.Unit != nil {
@@ -24,7 +25,6 @@ func MapRecipeIngredientToDto(e entities.RecipeIngredient) dtos.RecipeIngredient
 		Note:           e.Note,
 		Optional:       e.Optional,
 		EatenPct:       e.Eaten(),
-		Allergens:      mapIngredientAllergenCodes(e.Ingredient.Allergens),
 		IngredientType: dtos.IngredientTypeRefDto{Code: e.Ingredient.Type.Code, Label: e.Ingredient.Type.Name},
 		SkipShopping:   e.Ingredient.SkipShopping,
 		LinkedRecipe:   mapLinkedRecipe(e.LinkedRecipe),
@@ -32,7 +32,7 @@ func MapRecipeIngredientToDto(e entities.RecipeIngredient) dtos.RecipeIngredient
 	}
 }
 
-// mapSubstitutes needs Ingredients.Substitutes.Ingredient.{Allergens,Type} and Ingredients.Substitutes.Unit preloaded.
+// mapSubstitutes needs Ingredients.Substitutes.Ingredient.Type and Ingredients.Substitutes.Unit preloaded.
 // gramsPerUnit, hasNutrition and nutrition are filled in by services.FillLineNutrition.
 func mapSubstitutes(a []entities.RecipeIngredientSubstitute) []dtos.RecipeSubstituteDto {
 	out := make([]dtos.RecipeSubstituteDto, 0, len(a))
@@ -55,7 +55,6 @@ func mapSubstitutes(a []entities.RecipeIngredientSubstitute) []dtos.RecipeSubsti
 			Quantity:       quantity,
 			UnitID:         unitID,
 			Unit:           unit,
-			Allergens:      mapIngredientAllergenCodes(s.Ingredient.Allergens),
 			IngredientType: dtos.IngredientTypeRefDto{Code: s.Ingredient.Type.Code, Label: s.Ingredient.Type.Name},
 			SkipShopping:   s.Ingredient.SkipShopping,
 		})
