@@ -128,7 +128,11 @@ export class RecipeDto extends RecipeBaseDto {
         this.linkedFrom = obj.linkedFrom ?? [];
         this.equipment = obj.equipment ?? [];
         this.sources = obj.sources ?? [];
-        this.mise = obj.mise ?? [];
+        this.mise = (obj.mise ?? []).map((m) => ({
+            ...m,
+            how: m.how ?? null,
+            when: m.when ?? null,
+        }));
         this.terms = obj.terms ?? [];
     }
 }
@@ -163,6 +167,9 @@ export interface IUpsertRecipeRequest {
         prep: boolean;
         prepLead?: string | null;
         optional: boolean;
+        /** Minutes: null = none, 0 = a moment; both missing = the time the step already has. */
+        timeMin?: number | null;
+        timeMax?: number | null;
         hints: string[];
     }[];
     ingredients: {

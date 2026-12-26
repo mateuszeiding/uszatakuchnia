@@ -1,14 +1,15 @@
 import { ref } from 'vue';
 
-// The "Mise en place" switch: off by default, one choice for all recipes on this device (localStorage `uk:mise`).
+// The "Mise en place" switch: on by default, one choice for all recipes on this device (localStorage `uk:mise`,
+// '0' = the reader turned it off).
 // Changes from another browser tab apply too.
 const KEY = 'uk:mise';
 
 function load(): boolean {
     try {
-        return localStorage.getItem(KEY) === '1';
+        return localStorage.getItem(KEY) !== '0';
     } catch {
-        return false;
+        return true;
     }
 }
 

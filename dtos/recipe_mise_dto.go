@@ -4,8 +4,12 @@ package dtos
 type RecipeMiseDto struct {
 	Key  string `json:"key"`
 	Text string `json:"text"`
-	// Number of the step it's done before; null = at the start.
+	// How to prepare it, briefly; null = Text is a whole sentence.
+	How *string `json:"how"`
+	// Number of the step that needs it; null = step 1.
 	BeforeStep *int `json:"beforeStep"`
+	// "start" | "later" | "fresh"; null = worked out from the step times.
+	When *string `json:"when"`
 }
 
 type UpsertMiseRequest struct {
@@ -14,7 +18,11 @@ type UpsertMiseRequest struct {
 	Key string `json:"key"`
 	// 1–500 characters, ingredient refs as in a step.
 	Text string `json:"text"`
-	// Step number from the same request; nil = at the start. A number without a step only blocks publishing
+	// Up to 40 characters, no refs; null or blank = none. Missing = what the item with this key already has.
+	How Optional[string] `json:"how"`
+	// Step number from the same request; nil = step 1. A number without a step only blocks publishing
 	// (the form sends 0 for a removed step).
 	BeforeStep *int `json:"beforeStep"`
+	// "start" | "later" | "fresh" | null (worked out); anything else = 422. Missing = as with How.
+	When Optional[string] `json:"when"`
 }

@@ -1,51 +1,101 @@
 <script lang="ts" setup>
-import MiseList from './MiseList.vue';
+import { nextTick, ref } from 'vue';
 
-import type { IMiseItem } from '@/shared/utils/mise';
-import type { IRefContext } from '@/shared/utils/stepRefs';
+import type { IMiseTile } from '@/shared/utils/mise';
 
-// The reminder right above a step: the same items as in the plan at the top.
-defineProps<{ step: number; items: IMiseItem[]; refs: IRefContext; done: string[] }>();
-const emit = defineEmits<{ toggle: [key: string] }>();
+// The reminder above a step: only what could wait or couldn't be done ahead, and isn't ticked yet. A ticked item
+// disappears (and the note with the last one), so the focus moves on instead of getting lost.
+const props = defineProps<{ step: number; items: IMiseTile[] }>();
+const emit = defineEmits<{ toggle: [key: string]; empty: [] }>();
+
+const root = ref<HTMLElement>();
+const nameOf = (m: IMiseTile) => m.name || m.parts.map((p) => p.name).join(', ');
+
+async function tick(m: IMiseTile, i: number) {
+    emit('toggle', m.key);
+    if (props.items.length === 1) emit('empty');
+    await nextTick();
+    const rest = root.value?.querySelectorAll<HTMLElement>('button');
+    if (rest?.length) rest[Math.min(i, rest.length - 1)]!.focus({ preventScroll: true });
+}
 </script>
 
 <template>
-    <div class="mise-note">
+    <div
+        ref="root"
+        class="mise-note"
+        role="group"
+        :aria-label="`Przygotuj przed krokiem ${step}`"
+    >
         <p
             class="mise-note__title"
             aria-hidden="true"
         >
             Przygotuj przed krokiem {{ step }}
         </p>
-        <MiseList
-            :items="items"
-            :refs="refs"
-            :done="done"
-            :label="`Przygotuj przed krokiem ${step}`"
-            @toggle="emit('toggle', $event)"
-        />
+        <div class="mise-note__items">
+            <button
+                v-for="(m, i) in items"
+                :key="m.key"
+                type="button"
+                role="checkbox"
+                aria-checked="false"
+                class="mise-note__item"
+                @click="tick(m, i)"
+            >
+                <span
+                    class="mise-note__box"
+                    aria-hidden="true"
+                />
+                <span>
+                    <template v-if="!m.wide && m.parts[0]?.qty">
+                        <b class="mise-note__qty">{{ m.parts[0].qty }}</b>
+                        {{ ' ' }}
+                    </template>
+                    <span>{{ nameOf(m) }}</span>
+                </span>
+            </button>
+        </div>
     </div>
 </template>
 
 <style scoped>
-.mise-note {
-    margin-bottom: 12px;
-    padding: 14px 20px 4px;
-    border: 1px solid var(--rule-strong);
-    border-radius: var(--r-xl);
-}
 .mise-note__title {
     margin: 0;
-    font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
+    color: var(--ink-muted);
 }
-
-@media (max-width: 900px) {
-    .mise-note {
-        padding: 12px 16px 4px;
-    }
+.mise-note__items {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 18px;
+}
+.mise-note__item {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+}
+.mise-note__box {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    border: 1.5px solid var(--ink-faint);
+    border-radius: var(--r-sm);
+}
+.mise-note__qty {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-weight: 600;
+    white-space: nowrap;
 }
 </style>

@@ -7,6 +7,7 @@ import { COUNT_FROM, type IRefRow, STEP_LIMIT } from '../stepRefsForm';
 import GroupShell from './GroupShell.vue';
 import StepHintsEditor from './StepHintsEditor.vue';
 import StepTextEditor from './StepTextEditor.vue';
+import StepTimeFields from './StepTimeFields.vue';
 
 import { confirmAction } from '@/composables/useConfirm';
 import { useListDnd } from '@/composables/useListDnd';
@@ -79,6 +80,10 @@ async function removeGroup(g: IGroup<IStepItem>) {
         <p class="steps-editor__limit">
             Krok w trybie gotowania mieści się na telefonie do ok. {{ STEP_LIMIT }} znaków (ilości
             liczą się tak, jak je widać) i z najwyżej 3 krótkimi wskazówkami.
+        </p>
+        <p class="steps-editor__limit">
+            Czas kroku: ile mniej więcej trwa, gdy wszystko jest już pokrojone. Nie wiesz? Zostaw
+            puste.
         </p>
         <GroupShell
             v-for="(g, gi) in groups"
@@ -270,6 +275,13 @@ async function removeGroup(g: IGroup<IStepItem>) {
                                 {{ l === 'dzień wcześniej' ? l : `${l} wcześniej` }}
                             </option>
                         </select>
+                        <StepTimeFields
+                            v-model:from="s.timeFrom"
+                            v-model:to="s.timeTo"
+                            v-model:moment="s.moment"
+                            class="step-row__time"
+                            :step-no="stepNo(gi, ii)"
+                        />
                     </div>
                 </div>
                 <button
@@ -398,6 +410,9 @@ async function removeGroup(g: IGroup<IStepItem>) {
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
+}
+.step-row__time {
+    margin-left: auto;
 }
 .hint-add {
     margin-right: 8px;

@@ -9,7 +9,9 @@ import (
 func MapRecipeMiseToDto(a []entities.RecipeMiseItem) []dtos.RecipeMiseDto {
 	out := make([]dtos.RecipeMiseDto, 0, len(a))
 	for _, m := range a {
-		out = append(out, dtos.RecipeMiseDto{Key: m.Key, Text: m.Text, BeforeStep: m.BeforeStep})
+		out = append(out, dtos.RecipeMiseDto{
+			Key: m.Key, Text: m.Text, How: m.How, BeforeStep: m.BeforeStep, When: m.When,
+		})
 	}
 	return out
 }

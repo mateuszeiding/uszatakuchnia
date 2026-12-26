@@ -238,18 +238,24 @@ func ReplaceRecipeChildren(tx *gorm.DB, recipeID uint, req dtos.UpsertRecipeRequ
 		}
 	}
 
+	var storedSteps []entities.RecipeStep
+	if err := tx.Where("recipe_id = ?", recipeID).Order("step_no").Find(&storedSteps).Error; err != nil {
+		return err
+	}
+	keepStepTimes(req.Steps, storedSteps)
 	if err := tx.Where("recipe_id = ?", recipeID).Delete(&entities.RecipeStep{}).Error; err != nil {
 		return err
 	}
 	for i, s := range req.Steps {
+		timeMin, timeMax := stepTime(s)
 		var lead *string
 		if s.Prep {
 			lead = s.PrepLead
 		}
 		step := entities.RecipeStep{
 			RecipeID: recipeID, StepNo: i + 1, Section: s.Section, Text: s.Text, Prep: s.Prep, PrepLead: lead,
-			Optional: s.Optional,
-			Hints:    CleanHints(s.Hints),
+			Optional: s.Optional, TimeMin: timeMin, TimeMax: timeMax,
+			Hints: CleanHints(s.Hints),
 		}
 		if err := tx.Create(&step).Error; err != nil {
 			return err
@@ -318,6 +324,7 @@ func validateSteps(req dtos.UpsertRecipeRequest, add func(field, msg string)) {
 		if s.PrepLead != nil && !s.Prep {
 			add(fmt.Sprintf("steps[%d].prepLead", i), "„Ile wcześniej” dotyczy tylko kroku przygotowania")
 		}
+		validateStepTime(i, s, add)
 		for _, h := range CleanHints(s.Hints) {
 			if utf8.RuneCountInString(VisibleTermText(h)) > MaxHintLen {
 				add("steps", fmt.Sprintf("Krok %d: wskazówka może mieć najwyżej %d znaków", i+1, MaxHintLen))

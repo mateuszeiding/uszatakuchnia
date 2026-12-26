@@ -1,16 +1,11 @@
 <script lang="ts" setup>
-import MiseList from './MiseList.vue';
+import MisePlan from './MisePlan.vue';
 
-import type { IMiseGroup } from '@/shared/utils/mise';
-import type { IRefContext } from '@/shared/utils/stepRefs';
+import type { IMiseTile } from '@/shared/utils/mise';
+import type { IPlanRecipe } from '@/shared/utils/misePlan';
 
-// The switch stays in one place above the steps; turning it on unfolds the whole plan below it.
-defineProps<{
-    on: boolean;
-    groups: IMiseGroup[];
-    refs: IRefContext;
-    done: string[];
-}>();
+// The switch stays in one place above the steps; turned off, it hides the plan, the notes and the cooking screens.
+defineProps<{ on: boolean; recipe: IPlanRecipe<IMiseTile>; done: string[] }>();
 const emit = defineEmits<{ 'update:on': [on: boolean]; toggle: [key: string] }>();
 </script>
 
@@ -20,27 +15,18 @@ const emit = defineEmits<{ 'update:on': [on: boolean]; toggle: [key: string] }>(
         aria-labelledby="h-mise"
     >
         <div class="mise__head">
-            <div class="mise__titles">
-                <h3
-                    id="h-mise"
-                    class="mise__title"
-                >
-                    Mise en place
-                </h3>
-                <p
-                    id="mise-sub"
-                    class="mise__sub"
-                >
-                    Co przygotować i kiedy
-                </p>
-            </div>
+            <h3
+                id="h-mise"
+                class="mise__title"
+            >
+                Mise en place
+            </h3>
             <button
                 type="button"
                 role="switch"
                 class="mise__switch"
                 :aria-checked="on"
                 aria-labelledby="h-mise"
-                aria-describedby="mise-sub"
                 @click="emit('update:on', !on)"
             >
                 <span
@@ -50,35 +36,23 @@ const emit = defineEmits<{ 'update:on': [on: boolean]; toggle: [key: string] }>(
                 />
             </button>
         </div>
-        <div
+        <MisePlan
             v-if="on"
             class="mise__plan"
-        >
-            <div
-                v-for="g in groups"
-                :key="g.label"
-                class="mise__group"
-            >
-                <h4 class="mise__moment">{{ g.label }}</h4>
-                <MiseList
-                    :items="g.items"
-                    :refs="refs"
-                    :done="done"
-                    :label="g.label"
-                    @toggle="emit('toggle', $event)"
-                />
-            </div>
-        </div>
+            :recipe="recipe"
+            :done="done"
+            @toggle="emit('toggle', $event)"
+        />
     </section>
 </template>
 
 <style scoped>
 .mise {
     margin-bottom: 12px;
-    padding: 10px 20px;
-    background: var(--bg-alt);
-    border: 1px solid var(--rule);
-    border-radius: var(--r-xl);
+    padding: 6px 18px;
+    background: var(--bg);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--r-2xl);
 }
 .mise__head {
     min-height: 48px;
@@ -87,18 +61,10 @@ const emit = defineEmits<{ 'update:on': [on: boolean]; toggle: [key: string] }>(
     justify-content: space-between;
     gap: 12px;
 }
-.mise__titles {
-    padding: 4px 0;
-}
 .mise__title {
     font-size: 17px;
     font-weight: 600;
     letter-spacing: -0.2px;
-}
-.mise__sub {
-    margin: 1px 0 0;
-    font-size: 14px;
-    color: var(--ink-muted);
 }
 /* the 46 × 28 track sits in a 44 px touch target */
 .mise__switch {
@@ -139,26 +105,15 @@ const emit = defineEmits<{ 'update:on': [on: boolean]; toggle: [key: string] }>(
     left: 21px;
 }
 .mise__plan {
-    margin-top: 8px;
-    padding-bottom: 4px;
-    border-top: 1px solid var(--rule);
-}
-.mise__group {
-    padding-top: 16px;
-}
-.mise__moment {
-    padding-bottom: 6px;
-    border-bottom: 1px solid var(--rule-strong);
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
+    margin: 6px 0 14px;
 }
 
 @media (max-width: 900px) {
     .mise {
-        padding: 8px 16px;
+        padding: 4px 12px;
+    }
+    .mise__plan {
+        margin: 4px 0 10px;
     }
 }
 </style>

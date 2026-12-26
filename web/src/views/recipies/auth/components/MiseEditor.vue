@@ -1,19 +1,24 @@
 <script lang="ts" setup>
 import { computed, nextTick } from 'vue';
 
-import { blankMise, type IMiseIssue, type IMiseRow, MISE_WARN_LEN, stepExcerpt } from '../miseForm';
+import { autoWhen, blankMise, type IMiseIssue, type IMiseRow, MISE_WARN_LEN } from '../miseForm';
 import type { IStepItem } from '../recipeForm';
 import type { IRefRow } from '../stepRefsForm';
 
+import MiseAdd from './MiseAdd.vue';
 import StepTextEditor from './StepTextEditor.vue';
 
 import WarnIcon from '@/components/WarnIcon.vue';
 import { useListDnd } from '@/composables/useListDnd';
+import { type IMiseTile, MAX_HOW_LEN } from '@/shared/utils/mise';
+import type { IPlanRecipe, MiseWhen } from '@/shared/utils/misePlan';
 import { pluralPL } from '@/shared/utils/quantity';
-import { type IRefContext, stepRefs, visibleLength } from '@/shared/utils/stepRefs';
+import { type IRefContext, refToken, stepRefs, visibleLength } from '@/shared/utils/stepRefs';
+import MiseCard from '@/views/recipies/details/components/MiseCard.vue';
 
-// "Mise en place": one action per row and its moment. The moment points at a step, not at a number, so the numbers
-// follow when steps are reordered. ✕ without confirmation (nothing is saved until "Zapisz"); blank rows are skipped.
+// "Mise en place": what, how, for which step and when, with the reader's card below. A row points at a step, not at
+// a number, so the numbers follow when steps are reordered. ✕ without confirmation (nothing is saved until "Zapisz");
+// blank rows are skipped.
 const items = defineModel<IMiseRow[]>({ required: true });
 const props = defineProps<{
     /** Steps in editor order (continuous numbering). */
@@ -26,25 +31,24 @@ const props = defineProps<{
     issues: IMiseIssue[][];
     /** Ingredient rows whose fractions here add up to more than the whole. */
     overused: Set<string>;
+    /** The plan as the reader will see it. */
+    plan: IPlanRecipe<IMiseTile>;
     /** Why it can't be saved or published; shown after an attempt. */
     error?: string;
 }>();
 
 const dnd = useListDnd(computed(() => [{ id: 0, items: items.value }]));
 
-const options = computed(() =>
-    props.steps.map((s, i) => ({ id: s.id, text: s.text.trim(), n: i + 1 }))
-);
-const known = (id: number | null) => id === null || props.steps.some((s) => s.id === id);
-
-function setMoment(m: IMiseRow, value: string) {
-    m.before = value === 'start' ? null : Number(value);
-}
+/** Id of the step shown as chosen; '' = the step was removed. */
+const stepOf = (m: IMiseRow) => {
+    const id = m.before ?? props.steps[0]?.id;
+    return props.steps.some((s) => s.id === id) ? String(id) : '';
+};
 
 const badMoment = (i: number) =>
     !!props.issues[i]?.some((x) => x.kind === 'step' || x.kind === 'blank-step');
 const badText = (i: number) =>
-    !!props.issues[i]?.some((x) => x.kind === 'ing' || x.kind === 'long');
+    !!props.issues[i]?.some((x) => ['ing', 'long', 'no-text'].includes(x.kind));
 const len = (m: IMiseRow) => visibleLength(m.text, props.refCtx);
 const overusedIn = (m: IMiseRow) =>
     [...new Set(stepRefs(m.text).map((r) => r.key))]
@@ -52,18 +56,31 @@ const overusedIn = (m: IMiseRow) =>
         .map((k) => props.rows.find((r) => r.key === k)?.name)
         .filter(Boolean);
 
-/** A new row starts with the previous row's moment. */
-async function addRow() {
-    const prev = items.value[items.value.length - 1];
-    const row = { ...blankMise(), before: prev && known(prev.before) ? prev.before : null };
+/** key: the ingredient, needed for the first step that mentions it; null = something outside the ingredients. */
+async function addRow(key: string | null) {
+    const step =
+        props.steps.find((s) => stepRefs(s.text).some((r) => r.key === key)) ?? props.steps[0];
+    const row: IMiseRow = {
+        ...blankMise(),
+        text: key ? refToken(key, null) : '',
+        before: step?.id ?? null,
+    };
     items.value.push(row);
     await nextTick();
-    document.getElementById(`mise-text-${row.id}`)?.focus();
+    document.getElementById(`mise-${key ? 'how' : 'text'}-${row.id}`)?.focus();
 }
 </script>
 
 <template>
     <div class="mise-editor">
+        <div
+            v-if="items.length"
+            class="mise-editor__head"
+            aria-hidden="true"
+        >
+            <span>Składnik</span>
+            <span>Jak, krótko</span>
+        </div>
         <div
             v-for="(m, i) in items"
             :key="m.id"
@@ -107,81 +124,69 @@ async function addRow() {
                     />
                 </svg>
             </button>
-            <div class="mise-item__when">
-                <label
-                    :for="`mise-when-${m.id}`"
-                    class="sr-only"
-                >
-                    Przygotowanie {{ i + 1 }}: kiedy
-                </label>
+            <StepTextEditor
+                v-model="m.text"
+                :rows="rows"
+                :terms="[]"
+                :term-marks="false"
+                :field-id="`mise-text-${m.id}`"
+                :label="`Przygotowanie ${i + 1}: składnik`"
+                :describedby="`mise-msg-${m.id}`"
+                placeholder="@składnik"
+                :warn="len(m) > MISE_WARN_LEN"
+                :broken="badText(i)"
+            />
+            <label class="mise-item__how">
+                <span class="sr-only">Przygotowanie {{ i + 1 }}: jak, krótko</span>
+                <input
+                    :id="`mise-how-${m.id}`"
+                    v-model="m.how"
+                    class="input mise-item__input"
+                    :maxlength="MAX_HOW_LEN"
+                />
+            </label>
+            <div class="mise-item__second">
+                <span aria-hidden="true">Potrzebne do</span>
                 <select
-                    :id="`mise-when-${m.id}`"
-                    class="select mise-item__select"
+                    class="select mise-item__input mise-item__step"
+                    :aria-label="`Przygotowanie ${i + 1}: do którego kroku`"
                     :class="{ 'is-invalid': badMoment(i) }"
-                    :value="m.before === null ? 'start' : known(m.before) ? String(m.before) : ''"
+                    :value="stepOf(m)"
                     :aria-invalid="badMoment(i) || undefined"
                     :aria-describedby="issues[i]?.length ? `mise-msg-${m.id}` : undefined"
-                    @change="setMoment(m, ($event.target as HTMLSelectElement).value)"
+                    @change="m.before = Number(($event.target as HTMLSelectElement).value)"
                 >
                     <option
-                        v-if="!known(m.before)"
+                        v-if="!stepOf(m)"
                         value=""
                         disabled
                     >
-                        Wybierz moment
+                        wybierz
                     </option>
-                    <option value="start">Na start</option>
                     <option
-                        v-for="o in options"
-                        :key="o.id"
-                        :value="String(o.id)"
-                        :disabled="!o.text"
+                        v-for="(s, n) in steps"
+                        :key="s.id"
+                        :value="String(s.id)"
                     >
-                        Przed krokiem {{ o.n }} · {{ stepExcerpt(o.text) || '(bez treści)' }}
+                        krok {{ n + 1 }}
                     </option>
                 </select>
-            </div>
-            <div class="mise-item__body">
-                <StepTextEditor
-                    v-model="m.text"
-                    :rows="rows"
-                    :terms="[]"
-                    :term-marks="false"
-                    :field-id="`mise-text-${m.id}`"
-                    :label="`Przygotowanie ${i + 1}: co zrobić`"
-                    :describedby="`mise-msg-${m.id}`"
-                    placeholder="Cebulę pokrój w grubą kostkę"
-                    :warn="len(m) > MISE_WARN_LEN"
-                    :broken="badText(i)"
-                />
-                <div
-                    :id="`mise-msg-${m.id}`"
-                    class="mise-item__msgs"
+                <span aria-hidden="true">Kiedy przygotować</span>
+                <select
+                    class="select mise-item__input mise-item__when"
+                    :aria-label="`Przygotowanie ${i + 1}: kiedy przygotować`"
+                    :class="{ 'is-chosen': m.when }"
+                    :value="m.when ?? ''"
+                    @change="
+                        m.when = (($event.target as HTMLSelectElement).value ||
+                            null) as MiseWhen | null
+                    "
                 >
-                    <p
-                        v-for="x in issues[i]"
-                        :key="x.kind"
-                        class="mise-item__msg is-error"
-                    >
-                        <WarnIcon :size="14" />
-                        <span>{{ x.text }}</span>
-                    </p>
-                    <p
-                        v-if="len(m) > MISE_WARN_LEN && !issues[i]?.some((x) => x.kind === 'long')"
-                        class="mise-item__msg"
-                    >
-                        Długie: {{ len(m) }} {{ pluralPL(len(m), 'znak', 'znaki', 'znaków') }},
-                        najlepiej do {{ MISE_WARN_LEN }}. Podziel na dwa przygotowania albo zostaw
-                        szczegóły w kroku.
-                    </p>
-                    <p
-                        v-if="overusedIn(m).length"
-                        class="mise-item__msg"
-                    >
-                        Części składnika „{{ overusedIn(m).join('”, „') }}” w przygotowaniach dają
-                        więcej niż całość albo nie zostawiają nic na „resztę”.
-                    </p>
-                </div>
+                    <option value="">{{ autoWhen(plan, m.key) }}</option>
+                    <option value="start">zawsze przed startem</option>
+                    <option value="later">zawsze może poczekać</option>
+                    <option value="fresh">nie da się wcześniej</option>
+                </select>
             </div>
             <button
                 type="button"
@@ -204,6 +209,34 @@ async function addRow() {
                     />
                 </svg>
             </button>
+            <div
+                :id="`mise-msg-${m.id}`"
+                class="mise-item__msgs"
+            >
+                <p
+                    v-for="x in issues[i]"
+                    :key="x.kind"
+                    class="mise-item__msg is-error"
+                >
+                    <WarnIcon :size="14" />
+                    <span>{{ x.text }}</span>
+                </p>
+                <p
+                    v-if="len(m) > MISE_WARN_LEN && !issues[i]?.some((x) => x.kind === 'long')"
+                    class="mise-item__msg"
+                >
+                    Długie: {{ len(m) }} {{ pluralPL(len(m), 'znak', 'znaki', 'znaków') }},
+                    najlepiej do {{ MISE_WARN_LEN }}. Podziel na dwa przygotowania albo zostaw
+                    szczegóły w kroku.
+                </p>
+                <p
+                    v-if="overusedIn(m).length"
+                    class="mise-item__msg"
+                >
+                    Części składnika „{{ overusedIn(m).join('”, „') }}” w przygotowaniach dają
+                    więcej niż całość albo nie zostawiają nic na „resztę”.
+                </p>
+            </div>
         </div>
         <div
             v-bind="dnd.groupEnd(0)"
@@ -215,13 +248,11 @@ async function addRow() {
                 aria-hidden="true"
             />
         </div>
-        <button
-            type="button"
-            class="btn btn--secondary mise-editor__add"
-            @click="addRow"
-        >
-            + Przygotowanie
-        </button>
+        <MiseAdd
+            class="mise-editor__add"
+            :rows="rows"
+            @pick="addRow"
+        />
         <div
             v-if="error"
             class="mise-editor__alert"
@@ -230,6 +261,19 @@ async function addRow() {
             <WarnIcon class="mise-editor__warn" />
             <span>{{ error }}</span>
         </div>
+        <template v-if="plan.items.length">
+            <h3 class="mise-editor__preview-title">Tak zobaczy to czytelnik</h3>
+            <div
+                class="mise-editor__preview"
+                inert
+            >
+                <MiseCard
+                    on
+                    :recipe="plan"
+                    :done="[]"
+                />
+            </div>
+        </template>
     </div>
 </template>
 
@@ -238,41 +282,85 @@ async function addRow() {
     display: flex;
     flex-direction: column;
 }
+.mise-editor__head,
+.mise-item {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1.2fr) minmax(0, 1fr) 30px;
+    gap: 6px 8px;
+    align-items: start;
+}
+.mise-editor__head {
+    margin-bottom: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-dim);
+}
+.mise-editor__head span:first-child {
+    grid-column: 2;
+}
 .mise-item {
     position: relative;
-    display: grid;
-    grid-template-columns: 20px 210px minmax(0, 1fr) 30px;
-    gap: 10px;
-    align-items: start;
     padding: 10px 0;
-    border-bottom: 1px solid var(--rule);
+    border-top: 1px solid var(--rule);
+}
+/* the form column is too narrow for four fields in one line: a chip or "może poczekać, ok. 20–25 min" got cut */
+.mise-item__second {
+    grid-column: 2 / -2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-dim);
+    white-space: nowrap;
+}
+.mise-item__second .mise-item__step {
+    width: 100px;
+    margin-right: 8px;
+}
+.mise-item__second .mise-item__when {
+    flex: 1;
+    min-width: 0;
+}
+.mise-item__msgs {
+    grid-column: 2 / -2;
 }
 .mise-item.is-dragged {
     opacity: 0.4;
 }
 .mise-item__handle,
 .mise-item__del {
-    margin-top: 6px;
+    margin-top: 5px;
 }
-.mise-item__select {
+.mise-item__input {
     width: 100%;
-    height: 43px;
+    height: 40px;
+    padding-left: 10px;
     font-size: 14px;
     text-overflow: ellipsis;
 }
-.mise-item__select.is-invalid {
+.mise-item__input.is-invalid {
     border-color: var(--danger);
     color: var(--danger);
 }
+.mise-item__input.is-chosen {
+    border-color: var(--accent);
+}
 /* one line high until the text wraps */
 .mise-item :deep(.step-editor__field) {
-    min-height: 43px;
-    padding: 8px 12px;
-    line-height: 1.65;
+    min-height: 40px;
+    padding: 7px 10px;
+    font-size: 14.5px;
+    line-height: 1.6;
 }
 .mise-item :deep(.step-editor__ph) {
-    top: 9px;
-    line-height: 1.65;
+    top: 8px;
+    left: 11px;
+    font-size: 14.5px;
+    line-height: 1.6;
+}
+.mise-item__del {
+    grid-area: 1 / 4;
 }
 .mise-item__msg {
     display: flex;
@@ -291,7 +379,16 @@ async function addRow() {
 }
 .mise-editor__add {
     align-self: flex-start;
-    margin-top: 12px;
+    margin-top: 8px;
+}
+.mise-editor__preview-title {
+    margin: 18px 0 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-dim);
+}
+.mise-editor__preview {
+    max-width: 660px;
 }
 .mise-editor__alert {
     display: flex;

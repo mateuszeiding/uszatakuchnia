@@ -7,7 +7,7 @@ vi.mock('@/auth/createAuth', () => ({
     accessToken: () => Promise.resolve(null),
 }));
 
-import { blankMise, miseIssues, stepExcerpt } from '../miseForm';
+import { autoWhen, blankMise, formPlan, miseIssues } from '../miseForm';
 import {
     blankIng,
     blankStep,
@@ -17,8 +17,10 @@ import {
     toRequest,
     validate,
 } from '../recipeForm';
+import { formRefContext } from '../stepRefsForm';
 
 import { RecipeDto } from '@/data/dtos/recipe/RecipeDto';
+import { plan } from '@/shared/utils/misePlan';
 
 function form(...steps: string[]): IRecipeForm {
     const f = newForm();
@@ -35,10 +37,10 @@ const add = (f: IRecipeForm, text: string, before: number | null = null) => {
 const kinds = (f: IRecipeForm) => miseIssues(f).map((i) => i.map((x) => x.kind));
 
 describe('mise en place w formularzu', () => {
-    it('fromRecipe → toRequest keeps keys, texts and moments', () => {
+    it('fromRecipe → toRequest keeps keys, texts, how, when and steps', () => {
         const mise = [
-            { key: 'a1', text: 'Cebulę {{ing:cebula}} pokrój', beforeStep: null },
-            { key: 'b2', text: 'Jajka rozbij', beforeStep: 2 },
+            { key: 'a1', text: '{{ing:cebula}}', how: 'w kostkę', beforeStep: 1, when: 'start' },
+            { key: 'b2', text: 'Jajka rozbij', how: null, beforeStep: 2, when: null },
         ];
         const r = new RecipeDto({
             name: 'x',
@@ -113,10 +115,55 @@ describe('mise en place w formularzu', () => {
         expect(kinds(f)).toEqual([[]]);
     });
 
-    it('stepExcerpt: refs dropped, terms as words, cut at a word', () => {
-        expect(stepExcerpt('Dodaj cukinię {{ing:cu}} i sos.')).toBe('Dodaj cukinię i sos.');
-        expect(stepExcerpt('{{term:5|Zeszklij}} cebulę na tym samym tłuszczu, aż zmięknie')).toBe(
-            'Zeszklij cebulę na tym samym…'
+    it('"at the start" becomes the first step and then follows it', () => {
+        const f = fromRecipe(
+            new RecipeDto({
+                steps: [
+                    { stepNo: 1, text: 'a' },
+                    { stepNo: 2, text: 'b' },
+                ],
+                mise: [{ key: 'k', text: 'x', beforeStep: null }],
+            } as unknown as Partial<RecipeDto>)
         );
+        expect(toRequest(f, 'draft').mise![0]!.beforeStep).toBe(1);
+        f.stepGroups[0]!.items.reverse();
+        expect(toRequest(f, 'draft').mise![0]!.beforeStep).toBe(2);
+    });
+
+    it('"how" without an ingredient blocks a draft: saving would drop it silently', () => {
+        const f = form('a');
+        add(f, ' ').how = 'w kostkę';
+        expect(kinds(f)).toEqual([['no-text']]);
+        expect(validate(f, undefined)).toMatchObject({
+            errors: { mise: 'Wybierz składnik: brakuje go w 1 wierszu.' },
+            miseBlocksDraft: true,
+        });
+    });
+});
+
+describe('the plan while editing', () => {
+    const timed = () => {
+        const f = form('a', '', 'c');
+        f.stepGroups[0]!.items[0]!.timeFrom = '15';
+        add(f, '{{ing:cebula}}', stepId(f, 3)).how = 'w kostkę';
+        return f;
+    };
+    const live = (f: IRecipeForm) => formPlan(f, formRefContext(f, []));
+
+    it('follows the step times and uses the numbers seen in the editor', () => {
+        const f = timed();
+        expect(plan(live(f)).windows).toMatchObject([{ before: 3, lo: 15, hi: 15, gap: false }]);
+        expect(autoWhen(live(f), f.mise[0]!.key)).toBe('może poczekać, ok. 15 min');
+        f.stepGroups[0]!.items[0]!.timeFrom = '5';
+        expect(autoWhen(live(f), f.mise[0]!.key)).toBe('przed startem');
+    });
+
+    it('a wrong time counts as not given; the automatic result ignores the choice', () => {
+        const f = timed();
+        f.mise[0]!.when = 'start';
+        expect(autoWhen(live(f), f.mise[0]!.key)).toBe('może poczekać, ok. 15 min');
+        expect(plan(live(f)).windows).toEqual([]);
+        f.stepGroups[0]!.items[0]!.timeTo = '3';
+        expect(autoWhen(live(f), f.mise[0]!.key)).toBe('przed startem');
     });
 });

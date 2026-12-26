@@ -18,7 +18,7 @@ import StrainedNotice from './components/StrainedNotice.vue';
 import TaxonomyField from './components/TaxonomyField.vue';
 import TimeField from './components/TimeField.vue';
 import TipMove from './components/TipMove.vue';
-import { miseIssues } from './miseForm';
+import { formPlan, miseIssues } from './miseForm';
 import {
     brokenSteps,
     ERROR_ORDER,
@@ -156,6 +156,7 @@ const stepTexts = computed(() => form.value.stepGroups.flatMap((g) => g.items.ma
 const steps = computed(() => form.value.stepGroups.flatMap((g) => g.items));
 const miseTexts = computed(() => form.value.mise.map((m) => m.text));
 const miseRefCtx = computed(() => miseContext(stepRefCtx.value, form.value.mise));
+const misePlan = computed(() => formPlan(form.value, stepRefCtx.value));
 const miseProblems = computed(() => miseIssues(form.value));
 const miseOverused = computed(() => overusedKeys(form.value, miseTexts.value));
 const errors = computed<FormErrors>(() => {
@@ -164,12 +165,13 @@ const errors = computed<FormErrors>(() => {
     return {};
 });
 // A draft needs a name and valid data: sources with a link but no name or a bad address block it too,
-// and so does a preparation over the length limit.
+// and so do a preparation over the length limit or without an ingredient, and a wrong step time.
 const draftErrors = computed<FormErrors>(() => {
-    const { name, sources, mise } = validation.value.errors;
+    const { name, sources, mise, steps } = validation.value.errors;
     return {
         ...(name && { name }),
         ...(sources && { sources }),
+        ...(steps && validation.value.stepsBlockDraft && { steps }),
         ...(mise && validation.value.miseBlocksDraft && { mise }),
     };
 });
@@ -588,15 +590,8 @@ const prepSummary = computed(() => {
                     optional
                 >
                     <template #hint>
-                        <template v-if="form.mise.length">
-                            Jedna czynność w wierszu. Wpisz
-                            <code class="hint-key">@</code>
-                            , żeby wstawić ilość składnika.
-                        </template>
-                        <template v-else>
-                            Co pokroić, odmierzyć albo wymieszać i w którym momencie. Bez tego
-                            przepis wygląda jak zwykle.
-                        </template>
+                        Wybierz, do którego kroku coś jest potrzebne. Czy może poczekać, wynika z
+                        czasu kroków. Jeśli wiesz lepiej, zmień to.
                     </template>
                     <MiseEditor
                         v-model="form.mise"
@@ -604,6 +599,7 @@ const prepSummary = computed(() => {
                         :rows="stepRefRows"
                         :ref-ctx="miseRefCtx"
                         :issues="miseProblems"
+                        :plan="misePlan"
                         :overused="miseOverused"
                         :error="errors.mise"
                     />
@@ -814,10 +810,6 @@ const prepSummary = computed(() => {
 .hint-term {
     font-weight: 600;
     color: var(--ink-dim);
-}
-.hint-key {
-    font-family: var(--font-mono);
-    color: var(--ink);
 }
 .upsert-page {
     padding-top: 44px;
