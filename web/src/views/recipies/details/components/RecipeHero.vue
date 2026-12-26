@@ -5,6 +5,7 @@ import { DIFFICULTY, prepRows } from '../recipeView';
 
 import AllergenBlock from './AllergenBlock.vue';
 import DietRow from './DietRow.vue';
+import DishStats from './DishStats.vue';
 import SourcesMention from './SourcesMention.vue';
 import UsefulRecipes from './UsefulRecipes.vue';
 
@@ -37,7 +38,7 @@ const props = defineProps<{
     size?: SizeChoice | null;
     /** Macros of the chosen variant (substitutes); none = the recipe's macros. */
     nutrition?: IRecipeNutrition | null;
-    /** Chosen substitutes: allergens and diets follow the variant. */
+    /** Chosen substitutes: allergens, diets and stats follow the variant. */
     subs?: SubsMap;
 }>();
 const emit = defineEmits<{ restore: [] }>();
@@ -250,6 +251,11 @@ function scrollToStep(no: number) {
                     {{ p.label }}
                 </li>
             </ul>
+            <DishStats
+                class="hero__stats"
+                :items="recipe.ingredients"
+                :subs="subs ?? {}"
+            />
             <UsefulRecipes :ingredients="recipe.ingredients" />
         </div>
     </div>
@@ -387,6 +393,9 @@ function scrollToStep(no: number) {
     flex-wrap: wrap;
     gap: 6px;
 }
+.hero__stats {
+    margin-top: 20px;
+}
 .hero__tag {
     padding: 4px 12px;
     border-radius: var(--r-pill);
@@ -503,6 +512,7 @@ function scrollToStep(no: number) {
         gap: 14px 22px;
     }
     .hero--text .hero__cautions,
+    .hero--text .hero__stats,
     .hero--text .hero__tags {
         margin-top: 14px;
     }

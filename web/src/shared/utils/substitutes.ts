@@ -229,6 +229,7 @@ export function effectiveLines(items: RecipeIngredientDto[], subs: SubsMap): Eff
                       unit: p.unit,
                       allergens: sub.allergens,
                       traits: sub.traits,
+                      stats: sub.stats,
                       ingredientType: sub.ingredientType,
                       skipShopping: sub.skipShopping,
                       gramsPerUnit: sub.gramsPerUnit,

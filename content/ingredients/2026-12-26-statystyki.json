@@ -1,0 +1,634 @@
+{
+  "status": "Moce siedmiu cech do „Statystyk dania”, na 100 g składnika tak, jak się go waży. Do bazy wczytuje je migracja 0018 (tylko brakujące). Brak klucza = z nadrzędnego, null = nie wiadomo, 0 = sprawdzone, nie ma. estimated = szacunek Claude, reszta ze źródeł niżej (mediana albo środek zakresu, zaokrąglone).",
+  "units": {
+    "heat": "SHU w świeżej masie",
+    "salt": "g soli",
+    "acid": "g kwasów",
+    "smoke": "punkty: boczek wędzony = 10",
+    "sweet": "g cukrów, laktoza przeliczona na słodycz cukru",
+    "umami": "mg wolnego glutaminianu + połowa nukleotydów (IMP, GMP)",
+    "fat": "g; tylko tam, gdzie składnik nie ma wartości odżywczych, bo tłustość bierzemy z nich"
+  },
+  "sources": {
+    "Sól i cukry w produktach z etykietą (mediana do 100 produktów z kategorii, 26.12.2026)": [
+      "https://world.openfoodfacts.org/category/smoked-bacon",
+      "https://world.openfoodfacts.org/category/pancettas",
+      "https://world.openfoodfacts.org/category/sausages",
+      "https://world.openfoodfacts.org/category/chorizo",
+      "https://world.openfoodfacts.org/category/parmigiano-reggiano",
+      "https://world.openfoodfacts.org/category/grana-padano",
+      "https://world.openfoodfacts.org/category/pecorino-romano",
+      "https://world.openfoodfacts.org/category/soy-sauces",
+      "https://world.openfoodfacts.org/category/fish-sauces",
+      "https://world.openfoodfacts.org/category/tomato-passata",
+      "https://world.openfoodfacts.org/category/chopped-tomatoes",
+      "https://world.openfoodfacts.org/category/hamburger-buns",
+      "https://world.openfoodfacts.org/category/vegetable-broths",
+      "https://world.openfoodfacts.org/category/non-alcoholic-wines",
+      "https://world.openfoodfacts.org/category/bamboo-shoots"
+    ],
+    "Cukry i sód w warzywach (USDA FoodData Central: cebula, szalotka, czosnek, imbir, papryka, chili, pomidor, marchew, seler)": [
+      "https://fdc.nal.usda.gov/food-details/170000/nutrients",
+      "https://fdc.nal.usda.gov/food-details/170499/nutrients",
+      "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+      "https://fdc.nal.usda.gov/food-details/169231/nutrients",
+      "https://fdc.nal.usda.gov/food-details/170108/nutrients",
+      "https://fdc.nal.usda.gov/food-details/170106/nutrients",
+      "https://fdc.nal.usda.gov/food-details/170457/nutrients",
+      "https://fdc.nal.usda.gov/food-details/170393/nutrients",
+      "https://fdc.nal.usda.gov/food-details/169988/nutrients"
+    ],
+    "Sól w suszonych krewetkach": [
+      "https://patient.info/nutrition/foods/shrimps-dried"
+    ],
+    "Umami": [
+      "https://www.umamiinfo.com/richfood/foodstuff/vegetables.html",
+      "https://www.umamiinfo.com/richfood/foodstuff/tomato.html",
+      "https://www.umamiinfo.com/richfood/foodstuff/meat.html",
+      "https://www.umamiinfo.com/richfood/foodstuff/cheese.html",
+      "https://www.umamiinfo.com/richfood/foodstuff/fermented.html",
+      "https://www.umamiinfo.com/richfood/foodstuff/mushroom.html",
+      "https://en.wikipedia.org/wiki/Glutamate_flavoring"
+    ],
+    "Kwas w cytrynie i limonce": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC2637791"
+    ],
+    "Kwas w winie": [
+      "https://wine.ucdavis.edu/node/1921"
+    ],
+    "Kwas w pomidorach": [
+      "https://dergipark.org.tr/en/download/article-file/3476085"
+    ],
+    "Ostrość": [
+      "https://en.wikipedia.org/wiki/Scoville_scale",
+      "https://en.wikipedia.org/wiki/Piperine",
+      "https://en.wikipedia.org/wiki/Peperoncino",
+      "https://calabriastraordinaria.it/en/news/calabrian-chilli-pepper-tour-scoville-cultivation-and-uses",
+      "https://www.nist.gov/how-do-you-measure-it/how-do-you-measure-heat-pepper"
+    ]
+  },
+  "items": [
+    {
+      "name": "Bazylia",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0, "smoke": 0, "sweet": 0.3, "umami": 20},
+      "estimated": ["sweet", "umami"]
+    },
+    {
+      "name": "Boczek",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 2.7, "acid": 0, "smoke": 10, "sweet": 0.5, "umami": 150},
+      "estimated": ["smoke", "umami"],
+      "note": "Dym liczony jak w boczku wędzonym (punkt odniesienia skali). Surowy ma zero, wtedy potrzebna osobna odmiana."
+    },
+    {
+      "name": "Boczniaki",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0.1, "smoke": 0, "sweet": 1.1, "umami": 110},
+      "estimated": ["acid", "sweet", "umami"]
+    },
+    {
+      "name": "Bulion warzywny",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.9, "acid": 0.1, "smoke": 0, "sweet": 0.5, "umami": 40},
+      "estimated": ["salt", "acid", "umami"],
+      "note": "Sól jak w gotowym bulionie. Domowy bywa bez soli, z kostki słony."
+    },
+    {
+      "name": "Bułka do burgerów",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 1.1, "acid": 0.1, "smoke": 0, "sweet": 6.5, "umami": 15},
+      "estimated": ["acid", "umami"]
+    },
+    {
+      "name": "Cebula",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0.15, "smoke": 0, "sweet": 4.2, "umami": 35},
+      "estimated": ["acid"]
+    },
+    {
+      "name": "Cebula czerwona",
+      "parent": "Cebula",
+      "stats": {}
+    },
+    {
+      "name": "Cebula żółta",
+      "parent": "Cebula",
+      "stats": {}
+    },
+    {
+      "name": "Szalotka",
+      "parent": "Cebula",
+      "stats": {"sweet": 7.9}
+    },
+    {
+      "name": "Chili mielone",
+      "parent": null,
+      "stats": {"heat": 35000, "salt": 0.1, "acid": 0.5, "smoke": 0, "sweet": 8, "umami": 60},
+      "estimated": ["heat", "salt", "acid", "sweet", "umami"],
+      "note": "Zależy od mieszanki, zwykle 30–50 tys. SHU jak cayenne."
+    },
+    {
+      "name": "Cukier biały",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0, "smoke": 0, "sweet": 100, "umami": 0}
+    },
+    {
+      "name": "Cukier brązowy",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0, "smoke": 0, "sweet": 97, "umami": 0}
+    },
+    {
+      "name": "Cukinia",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0.1, "smoke": 0, "sweet": 2.5, "umami": 20},
+      "estimated": ["acid", "sweet", "umami"]
+    },
+    {
+      "name": "Cytryna",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 4.8, "smoke": 0, "sweet": 2, "umami": 15},
+      "estimated": ["sweet", "umami"],
+      "note": "Liczona jak sok, bo tak trafia do dania."
+    },
+    {
+      "name": "Czerwone wino wytrawne",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0.6, "smoke": 0, "sweet": 0.4, "umami": 10},
+      "estimated": ["sweet", "umami"]
+    },
+    {
+      "name": "Czosnek",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0.15, "smoke": 0, "sweet": 1, "umami": 100},
+      "estimated": ["acid"],
+      "note": "Ostrość surowego czosnku znika po obróbce, więc jej nie liczymy."
+    },
+    {
+      "name": "Dorsz",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.15, "acid": 0, "smoke": 0, "sweet": 0, "umami": 100},
+      "estimated": ["salt", "umami"]
+    },
+    {
+      "name": "Drożdże suche",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.1, "acid": 0, "smoke": 0, "sweet": 0, "umami": 200},
+      "estimated": ["salt", "umami"]
+    },
+    {
+      "name": "Dymka",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0.1, "smoke": 0, "sweet": 2.3, "umami": 35},
+      "estimated": ["acid", "sweet"]
+    },
+    {
+      "name": "Golonka wieprzowa (przednia)",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.2, "acid": 0, "smoke": 0, "sweet": 0, "umami": 110},
+      "estimated": ["salt", "umami"],
+      "note": "Surowa. Peklowana ma ok. 2 g soli."
+    },
+    {
+      "name": "Imbir",
+      "parent": null,
+      "stats": {"heat": 100, "salt": 0, "acid": 0.1, "smoke": 0, "sweet": 1.7, "umami": 20},
+      "estimated": ["heat", "acid", "umami"],
+      "note": "Gingerol piecze słabiej niż chili."
+    },
+    {
+      "name": "Jajka",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.35, "acid": 0, "smoke": 0, "sweet": 0.3, "umami": 20},
+      "estimated": ["salt", "sweet"]
+    },
+    {
+      "name": "Kapusta pekińska",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0.1, "smoke": 0, "sweet": 1.4, "umami": 55},
+      "estimated": ["acid", "sweet"]
+    },
+    {
+      "name": "Kiełbasa",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 2.3, "acid": 0, "smoke": null, "sweet": 0.8, "umami": 110},
+      "estimated": ["umami"],
+      "note": "Dym zależy od rodzaju: surowa nie ma go wcale."
+    },
+    {
+      "name": "Kiełbasa parzona",
+      "parent": "Kiełbasa",
+      "stats": {"salt": 2.1, "smoke": 5},
+      "estimated": ["smoke"]
+    },
+    {
+      "name": "Kiełbasa śląska",
+      "parent": "Kiełbasa parzona",
+      "stats": {"salt": 2}
+    },
+    {
+      "name": "Kiełbasa podsuszana",
+      "parent": "Kiełbasa",
+      "stats": {"salt": 2.8, "smoke": 10, "umami": 140},
+      "estimated": ["salt", "smoke", "umami"]
+    },
+    {
+      "name": "Chorizo",
+      "parent": "Kiełbasa podsuszana",
+      "stats": {"heat": 250, "salt": 3.6, "acid": 0.3, "smoke": 10, "sweet": 1, "umami": 170},
+      "estimated": ["heat", "acid", "smoke", "umami"],
+      "note": "Łagodne prawie nie piecze, ostre wyraźnie."
+    },
+    {
+      "name": "Kabanosy",
+      "parent": "Kiełbasa podsuszana",
+      "stats": {"salt": 3.1, "smoke": 10, "sweet": 1.6},
+      "estimated": ["smoke"]
+    },
+    {
+      "name": "Kiełbasa myśliwska",
+      "parent": "Kiełbasa podsuszana",
+      "stats": {"smoke": 15},
+      "estimated": ["smoke"]
+    },
+    {
+      "name": "Kiełbasa podsuszana z gęsiną",
+      "parent": "Kiełbasa podsuszana",
+      "stats": {}
+    },
+    {
+      "name": "Kiełbasa surowa",
+      "parent": "Kiełbasa",
+      "stats": {"salt": 1.9, "smoke": 0, "sweet": 0.5},
+      "estimated": ["salt", "sweet"]
+    },
+    {
+      "name": "Kiełbasa biała surowa",
+      "parent": "Kiełbasa surowa",
+      "stats": {}
+    },
+    {
+      "name": "Kmin rzymski",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.4, "acid": 0, "smoke": 0, "sweet": 2.3, "umami": 50},
+      "estimated": ["salt", "sweet", "umami"]
+    },
+    {
+      "name": "Korpusy z kurczaka",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.2, "acid": 0, "smoke": 0, "sweet": 0, "umami": 100},
+      "estimated": ["salt", "umami"]
+    },
+    {
+      "name": "Kości wieprzowe (szpikowe)",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.2, "acid": 0, "smoke": 0, "sweet": 0, "umami": 50, "fat": 8},
+      "estimated": ["salt", "umami", "fat"]
+    },
+    {
+      "name": "Krewetki suszone",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 11, "acid": 0, "smoke": 0, "sweet": 0, "umami": 250},
+      "estimated": ["umami"],
+      "note": "Zmierzone są tylko świeże (100 mg), suszenie zagęszcza."
+    },
+    {
+      "name": "Kurczak",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.15, "acid": 0, "smoke": 0, "sweet": 0, "umami": 130},
+      "estimated": ["salt", "umami"]
+    },
+    {
+      "name": "Pierś z kurczaka",
+      "parent": "Kurczak",
+      "stats": {}
+    },
+    {
+      "name": "Kurkuma",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.1, "acid": 0, "smoke": 0, "sweet": 3, "umami": 50},
+      "estimated": ["salt", "sweet", "umami"]
+    },
+    {
+      "name": "Limonka",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 4.6, "smoke": 0, "sweet": 1.7, "umami": 15},
+      "estimated": ["sweet", "umami"],
+      "note": "Liczona jak sok."
+    },
+    {
+      "name": "Łapki kurze",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.2, "acid": 0, "smoke": 0, "sweet": 0, "umami": 50},
+      "estimated": ["salt", "umami"]
+    },
+    {
+      "name": "Łosoś",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.1, "acid": 0, "smoke": 0, "sweet": 0, "umami": 140},
+      "estimated": ["salt", "umami"]
+    },
+    {
+      "name": "Makaron spaghetti",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0, "smoke": 0, "sweet": 2, "umami": 10},
+      "estimated": ["sweet", "umami"],
+      "note": "Bez soli z wody do gotowania."
+    },
+    {
+      "name": "Marchew",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.2, "acid": 0.1, "smoke": 0, "sweet": 4.7, "umami": 50},
+      "estimated": ["acid"]
+    },
+    {
+      "name": "Masło",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0, "smoke": 0, "sweet": 0.2, "umami": 0},
+      "estimated": ["sweet"]
+    },
+    {
+      "name": "Mąka pszenna typ 550",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0, "smoke": 0, "sweet": 0.5, "umami": 10},
+      "estimated": ["sweet", "umami"]
+    },
+    {
+      "name": "Mleko",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.1, "acid": 0.1, "smoke": 0, "sweet": 1.2, "umami": 2},
+      "estimated": ["acid", "sweet"],
+      "note": "Laktoza jest ok. 4 razy mniej słodka od cukru."
+    },
+    {
+      "name": "Ocet",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": null, "smoke": 0, "sweet": 0, "umami": 0},
+      "note": "Kwas zależy od rodzaju: od 4 do 10%."
+    },
+    {
+      "name": "Ocet ryżowy",
+      "parent": "Ocet",
+      "stats": {"acid": 4.5, "sweet": 1, "umami": 5},
+      "estimated": ["sweet", "umami"]
+    },
+    {
+      "name": "Ocet spirytusowy",
+      "parent": "Ocet",
+      "stats": {"acid": 10}
+    },
+    {
+      "name": "Ocet winny",
+      "parent": "Ocet",
+      "stats": {"acid": 6}
+    },
+    {
+      "name": "Olej roślinny",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0, "smoke": 0, "sweet": 0, "umami": 0}
+    },
+    {
+      "name": "Olej sezamowy",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0, "smoke": 0, "sweet": 0, "umami": 0}
+    },
+    {
+      "name": "Oliwa z oliwek",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0, "smoke": 0, "sweet": 0, "umami": 0}
+    },
+    {
+      "name": "Oregano",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0, "smoke": 0, "sweet": 0.5, "umami": 20, "fat": 2},
+      "estimated": ["sweet", "umami", "fat"]
+    },
+    {
+      "name": "Pancetta",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 3.4, "acid": 0, "smoke": 0, "sweet": 0.3, "umami": 200},
+      "estimated": ["umami"]
+    },
+    {
+      "name": "Papryczka chili",
+      "parent": null,
+      "stats": {"heat": 1300, "salt": 0, "acid": 0.2, "smoke": 0, "sweet": 5.3, "umami": 15},
+      "estimated": ["heat", "acid", "umami"],
+      "note": "Świeża, zwykła ze sklepu. SHU podaje się dla suchej masy, a świeża papryczka to w ok. 88% woda. Odmiany różnią się nawet 10 razy, cayenne ma ok. 4000."
+    },
+    {
+      "name": "Papryka",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0.2, "smoke": 0, "sweet": 3.8, "umami": 15},
+      "estimated": ["acid", "sweet", "umami"]
+    },
+    {
+      "name": "Papryka czerwona",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0.2, "smoke": 0, "sweet": 4.2, "umami": 15},
+      "estimated": ["acid", "umami"]
+    },
+    {
+      "name": "Papryka słodka",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.2, "acid": 0.5, "smoke": 0, "sweet": 10, "umami": 60},
+      "estimated": ["salt", "acid", "sweet", "umami"]
+    },
+    {
+      "name": "Papryka wędzona",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.2, "acid": 0.5, "smoke": 60, "sweet": 10, "umami": 60},
+      "estimated": ["salt", "acid", "smoke", "sweet", "umami"]
+    },
+    {
+      "name": "Passata pomidorowa",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.3, "acid": 0.45, "smoke": 0, "sweet": 3.9, "umami": 230},
+      "estimated": ["salt", "acid", "umami"]
+    },
+    {
+      "name": "Peperoncino (małe suszone papryczki)",
+      "parent": null,
+      "stats": {"heat": 30000, "salt": 0.1, "acid": 0.5, "smoke": 0, "sweet": 8, "umami": 60},
+      "estimated": ["heat", "salt", "acid", "sweet", "umami"],
+      "note": "Źródła podają od 15 do 50 tys. SHU."
+    },
+    {
+      "name": "Pędy bambusa (z puszki)",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0.1, "smoke": 0, "sweet": 0.8, "umami": 45},
+      "estimated": ["acid"]
+    },
+    {
+      "name": "Pieprz",
+      "parent": null,
+      "stats": {"heat": 10000, "salt": 0.1, "acid": 0, "smoke": 0, "sweet": 0.6, "umami": 20},
+      "estimated": ["heat", "salt", "sweet", "umami"],
+      "note": "Piperyna 5–10%, ok. 150 tys. SHU w czystej postaci."
+    },
+    {
+      "name": "Pieprz biały",
+      "parent": "Pieprz",
+      "stats": {}
+    },
+    {
+      "name": "Pieprz czarny",
+      "parent": "Pieprz",
+      "stats": {}
+    },
+    {
+      "name": "Pieprz syczuański",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.1, "acid": 0, "smoke": 0, "sweet": 1, "umami": 20, "fat": 5},
+      "estimated": ["salt", "sweet", "umami", "fat"],
+      "note": "Mrowienie to nie ostrość, więc go nie liczymy."
+    },
+    {
+      "name": "Pietruszka (nać)",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.1, "acid": 0, "smoke": 0, "sweet": 0.9, "umami": 20},
+      "estimated": ["salt", "sweet", "umami"]
+    },
+    {
+      "name": "Pomidor",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0.4, "smoke": 0, "sweet": 2.6, "umami": 190}
+    },
+    {
+      "name": "Pomidory krojone (z puszki)",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.1, "acid": 0.45, "smoke": 0, "sweet": 3.6, "umami": 190},
+      "estimated": ["acid", "umami"]
+    },
+    {
+      "name": "Por",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.1, "acid": 0.1, "smoke": 0, "sweet": 3.9, "umami": 35},
+      "estimated": ["acid", "sweet", "umami"]
+    },
+    {
+      "name": "Przyprawa 5 smaków",
+      "parent": null,
+      "stats": {"heat": 500, "salt": 0.1, "acid": 0, "smoke": 0, "sweet": 3, "umami": 20},
+      "estimated": ["heat", "salt", "sweet", "umami"]
+    },
+    {
+      "name": "Rozmaryn",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.1, "acid": 0, "smoke": 0, "sweet": 0.5, "umami": 20},
+      "estimated": ["salt", "sweet", "umami"]
+    },
+    {
+      "name": "Seler naciowy",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.2, "acid": 0.1, "smoke": 0, "sweet": 1.3, "umami": 25},
+      "estimated": ["acid"]
+    },
+    {
+      "name": "Ser twardy",
+      "parent": null,
+      "stats": {"heat": 0, "salt": null, "acid": 0.3, "smoke": 0, "sweet": 0, "umami": null},
+      "estimated": ["acid"],
+      "note": "Od 1,5 g soli w granie do 5 g w pecorino."
+    },
+    {
+      "name": "Grana Padano",
+      "parent": "Ser twardy",
+      "stats": {"salt": 1.5, "umami": 1000},
+      "estimated": ["umami"]
+    },
+    {
+      "name": "Parmigiano Reggiano",
+      "parent": "Ser twardy",
+      "stats": {"salt": 1.6, "umami": 1500}
+    },
+    {
+      "name": "Pecorino Romano",
+      "parent": "Ser twardy",
+      "stats": {"salt": 4.8, "umami": 500},
+      "estimated": ["umami"],
+      "note": "Umami niepewne: znalezione badania dotyczą innych pecorino."
+    },
+    {
+      "name": "Sezam",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0, "smoke": 0, "sweet": 0.3, "umami": 20},
+      "estimated": ["sweet", "umami"]
+    },
+    {
+      "name": "Skrobia ziemniaczana",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0, "smoke": 0, "sweet": 0, "umami": 0}
+    },
+    {
+      "name": "Słonina",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.1, "acid": 0, "smoke": 0, "sweet": 0, "umami": 20},
+      "estimated": ["salt", "umami"]
+    },
+    {
+      "name": "Sos rybny",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 23.8, "acid": 0.5, "smoke": 0, "sweet": 4, "umami": 1000},
+      "estimated": ["acid"]
+    },
+    {
+      "name": "Sos sojowy",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 14.5, "acid": 1, "smoke": 0, "sweet": 1.9, "umami": 900},
+      "estimated": ["acid"]
+    },
+    {
+      "name": "Sól",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 100, "acid": 0, "smoke": 0, "sweet": 0, "umami": 0, "fat": 0}
+    },
+    {
+      "name": "Szpinak",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.2, "acid": 0.1, "smoke": 0, "sweet": 0.4, "umami": 60},
+      "estimated": ["salt", "acid", "sweet"]
+    },
+    {
+      "name": "Śmietana 30%",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.1, "acid": 0.1, "smoke": 0, "sweet": 0.9, "umami": 2},
+      "estimated": ["acid", "sweet", "umami"]
+    },
+    {
+      "name": "Tymianek",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.1, "acid": 0, "smoke": 0, "sweet": 1, "umami": 20},
+      "estimated": ["salt", "sweet", "umami"]
+    },
+    {
+      "name": "Wieprzowina",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.15, "acid": 0, "smoke": 0, "sweet": 0, "umami": 125},
+      "estimated": ["salt", "umami"]
+    },
+    {
+      "name": "Wino bezalkoholowe",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0.55, "smoke": 0, "sweet": 4.3, "umami": 5},
+      "estimated": ["acid", "umami"]
+    },
+    {
+      "name": "Woda",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0, "smoke": 0, "sweet": 0, "umami": 0}
+    },
+    {
+      "name": "Wołowina",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0.15, "acid": 0, "smoke": 0, "sweet": 0, "umami": 60},
+      "estimated": ["salt", "umami"]
+    },
+    {
+      "name": "Ziemniaki",
+      "parent": null,
+      "stats": {"heat": 0, "salt": 0, "acid": 0.1, "smoke": 0, "sweet": 0.8, "umami": 65},
+      "estimated": ["acid", "sweet"]
+    }
+  ]
+}

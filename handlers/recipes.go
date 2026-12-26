@@ -208,7 +208,7 @@ func RecipeGet(w http.ResponseWriter, r *http.Request) {
 		resp.Error(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	services.FillRecipeTraits(&dto, tix)
+	services.FillRecipeTraits(&dto, tix, ix)
 	services.FillGramsPerUnit(dto.Ingredients, ix)
 	services.FillPieces(dto.Ingredients, ix)
 	services.FillLineNutrition(dto.Ingredients, entity, ix)

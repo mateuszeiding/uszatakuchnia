@@ -8,11 +8,11 @@ import (
 	"gorm.io/gorm"
 )
 
-// LoadTraits loads own traits of the whole ingredient tree (the tables are small).
+// LoadTraits loads own traits and stats of the whole ingredient tree (the tables are small).
 func LoadTraits(tx *gorm.DB) (*traits.Index, error) {
 	var ings []entities.Ingredient
 	if err := tx.Select("id", "parent_id", "name", "origin", "animal_rennet", "lactose").
-		Preload("Allergens").Order("name").Find(&ings).Error; err != nil {
+		Preload("Allergens").Preload("Stats").Order("name").Find(&ings).Error; err != nil {
 		return nil, err
 	}
 	return traits.NewIndex(ings), nil
@@ -38,6 +38,28 @@ func saveTraits(tx *gorm.DB, id uint, own traits.Own) error {
 		}
 	}
 	return nil
+}
+
+// saveStats replaces all own stats of the ingredient.
+func saveStats(tx *gorm.DB, id uint, own traits.OwnStats) error {
+	if err := tx.Where("ingredient_id = ?", id).Delete(&entities.IngredientStat{}).Error; err != nil {
+		return err
+	}
+	for code, v := range own {
+		if err := tx.Create(&entities.IngredientStat{IngredientID: id, Code: code, Value: v}).Error; err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// resolveStats: inherited strengths, with fat from the macros when there are any (own or from sub-ingredients).
+func resolveStats(id uint, ix *traits.Index, nix *NutritionIndex) traits.Stats {
+	s := ix.Stats(id)
+	if fat, ok := nix.ResolveMacros(id)["fat"]; ok {
+		s[entities.StatFat] = (fat.Min + fat.Upper()) / 2
+	}
+	return s
 }
 
 // addContained handles the plain "allergens" list: each code becomes "contains" unless the ingredient already
@@ -88,24 +110,34 @@ func KeepInheritedTraits(tx *gorm.DB, id uint) error {
 		if err := saveTraits(tx, child, own); err != nil {
 			return err
 		}
+		stats := ix.OwnStats[child]
+		for code, v := range ix.Stats(child) {
+			stats[code] = &v
+		}
+		if err := saveStats(tx, child, stats); err != nil {
+			return err
+		}
 	}
 	return nil
 }
 
-// FillIngredientTraits sets own and resolved traits, and the plain list of contained allergens.
-func FillIngredientTraits(d *dtos.IngredientDto, ix *traits.Index) {
+// FillIngredientTraits sets own and resolved traits and stats, and the plain list of contained allergens.
+func FillIngredientTraits(d *dtos.IngredientDto, ix *traits.Index, nix *NutritionIndex) {
 	d.OwnTraits = ix.Own[d.ID]
 	d.Traits = ix.Resolve(d.ID)
 	d.Allergens = d.Traits.Contains()
+	d.OwnStats = ix.OwnStats[d.ID]
+	d.Stats = resolveStats(d.ID, ix, nix)
 }
 
-// FillRecipeTraits sets traits on the rows and substitutes and the allergens that follow from them.
-func FillRecipeTraits(d *dtos.RecipeDto, ix *traits.Index) {
+// FillRecipeTraits sets traits and stats on the rows and substitutes and the allergens that follow from them.
+func FillRecipeTraits(d *dtos.RecipeDto, ix *traits.Index, nix *NutritionIndex) {
 	present := map[string]bool{}
 	for i := range d.Ingredients {
 		row := &d.Ingredients[i]
 		row.Traits = ix.Resolve(row.IngredientID)
 		row.Allergens = row.Traits.Contains()
+		row.Stats = resolveStats(row.IngredientID, ix, nix)
 		for _, c := range row.Allergens {
 			present[c] = true
 		}
@@ -113,6 +145,7 @@ func FillRecipeTraits(d *dtos.RecipeDto, ix *traits.Index) {
 			s := &row.Substitutes[j]
 			s.Traits = ix.Resolve(s.IngredientID)
 			s.Allergens = s.Traits.Contains()
+			s.Stats = resolveStats(s.IngredientID, ix, nix)
 		}
 	}
 	d.Allergens = []string{}

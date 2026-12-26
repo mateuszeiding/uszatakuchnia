@@ -3,8 +3,10 @@
 
 import type { IIngredientPayload } from '@/data/api/ingredients/fetch';
 import type { IngredientDto } from '@/data/dtos/ingredients/IngredientDto';
+import type { IOwnStats, StatCode } from '@/data/dtos/ingredients/StatsDto';
 import type { IOwnTraits } from '@/data/dtos/ingredients/TraitsDto';
 import type { IUnit } from '@/data/dtos/taxonomy/DictionariesDto';
+import { FEATURES } from '@/shared/stats/features';
 import { MAX_SUMMARY } from '@/shared/utils/ingredientTree';
 import { type Macros, type NutrientKey, NUTRIENTS, type Range } from '@/shared/utils/nutrition';
 import type { IPiece, IPieceSize } from '@/shared/utils/pieces';
@@ -28,6 +30,12 @@ export interface ISizeRow extends IRangeInput {
     isDefault: boolean;
 }
 
+/** One strength for the dish stats: '' = from the parent, unknown = own "nie wiadomo". */
+export interface IStatInput {
+    value: string;
+    unknown: boolean;
+}
+
 export interface IIngredientForm {
     name: string;
     typeCode: string;
@@ -36,6 +44,7 @@ export interface IIngredientForm {
     summary: string;
     /** Only the ingredient's own values; what's missing comes from the parent. */
     traits: IOwnTraits;
+    stats: Record<StatCode, IStatInput>;
     skipShopping: boolean;
     nutrition: Record<NutrientKey, IRangeInput>;
     conversions: IConvRow[];
@@ -167,6 +176,12 @@ export function formFromIngredient(ing?: IngredientDto): IIngredientForm {
             ...ing?.ownTraits,
             allergens: { ...ing?.ownTraits?.allergens },
         },
+        stats: Object.fromEntries(
+            FEATURES.map(({ code }) => {
+                const v = ing?.ownStats?.[code];
+                return [code, { value: str(v), unknown: v === null }];
+            })
+        ) as IIngredientForm['stats'],
         skipShopping: ing?.skipShopping ?? false,
         nutrition,
         conversions: (ing?.conversions ?? [])
@@ -181,7 +196,7 @@ export function formFromIngredient(ing?: IngredientDto): IIngredientForm {
     };
 }
 
-/** Form errors: keys `name`, `typeCode`, `nutrition.<key>`, `conversions[<i>]`, `pieceSizes[<i>].forms[<k>]` /
+/** Form errors: keys `name`, `typeCode`, `nutrition.<key>`, `stats.<code>`, `conversions[<i>]`, `pieceSizes[<i>].forms[<k>]` /
  *  `.gramsMin` / `.gramsMax`. pieceUnitId = the "sztuka" unit. */
 export function validateForm(
     f: IIngredientForm,
@@ -196,6 +211,8 @@ export function validateForm(
         const st = rowState(f.nutrition[key]);
         if ('err' in st) errs[`nutrition.${key}`] = st.err;
     }
+    for (const { code } of FEATURES)
+        if (Number.isNaN(parseNum(f.stats[code].value))) errs[`stats.${code}`] = 'Wpisz liczbę ≥ 0';
     const seen = new Set<number>();
     f.conversions.forEach((c, i) => {
         const st = rowState(c);
@@ -224,6 +241,20 @@ export function mapServerErrors(
     return out;
 }
 
+const ownStats = (f: IIngredientForm): IOwnStats =>
+    Object.fromEntries(
+        FEATURES.flatMap(({ code }) => {
+            const v = parseNum(f.stats[code].value);
+            return f.stats[code].unknown || v != null ? [[code, v]] : [];
+        })
+    );
+
+/** What the nearest ancestor says (null = "nie wiadomo") and which one it is; null = nobody says anything. */
+export function inheritedStat(above: { name: string; ownStats: IOwnStats }[], code: StatCode) {
+    const from = above.find((n) => n.ownStats[code] !== undefined);
+    return from ? { value: from.ownStats[code]!, from: from.name } : null;
+}
+
 /** withSummary: false = the ingredient's card says it, so the stored text is left alone. */
 export function toPayload(
     f: IIngredientForm,
@@ -239,6 +270,7 @@ export function toPayload(
         name: f.name.trim(),
         typeCode: f.typeCode,
         traits: f.traits,
+        stats: ownStats(f),
         parentId: f.parentId,
         ...(withSummary ? { summary: f.summary.trim() || null } : {}),
         skipShopping: f.skipShopping,

@@ -1,6 +1,6 @@
 # Koncepcja: profil składnika i skutki zamiany
 
-Pomysł właściciela z 26.12.2026, wyszedł przy gotowaniu leczo. Status: próba na papierze zrobiona 26.12.2026 (wyniki niżej), nic nie jest wdrożone.
+Pomysł właściciela z 26.12.2026, wyszedł przy gotowaniu leczo. Status: próba na papierze zrobiona 26.12.2026 (wyniki niżej), „Statystyki dania” wdrożone tego samego dnia na gałęzi (opis na końcu), czekają na zatwierdzenie tabel przez właściciela.
 
 ## Pomysł
 
@@ -84,8 +84,45 @@ Na później, osobno:
 - Efekty specjalne, np. mrowienie pieprzu syczuańskiego.
 - Dokładność wyboru określa przepis przez drzewko: czasem konkretny składnik (biały pieprz), czasem cała gałąź („dowolny makaron”).
 
-## Do ustalenia
+## Wdrożenie (26.12.2026)
 
-- Jak ustawić progi skali 0–10 dla każdej cechy, żeby typowe dania nie lądowały wszystkie w tym samym miejscu?
-- „Do smaku” (sól, ser): przepis nie podaje ilości, więc słoności nie da się policzyć wprost. Pomijamy cechę czy zakładamy ilość?
-- Co, gdy składnik nie ma jeszcze wpisanych cech?
+**Dane.** Każdy składnik ma moc siedmiu cech w 100 g: `content/ingredients/2026-12-26-statystyki.json` (źródła, szacunki oznaczone w `estimated`). Tłustość bierzemy z wartości odżywczych. Słodyczy nie, bo mamy tam węglowodany razem, bez cukrów.
+
+**Skala.** Moc w 100 g dania (surowa waga, bez odparowania) razy mnożnik:
+
+| Cecha | Stopnie | 10 stopni to | Próg słowa |
+|---|---|---|---|
+| Ostrość | 3,9 × log10(1 + SHU / 8) | ok. 2900 SHU | 0,7 |
+| Słoność | g soli × 4 | 2,5 g soli | 0,7 |
+| Kwaśność | g kwasów × 20 | 0,5 g kwasów | 0,5 |
+| Dym | punkty × 3 | 1/3 dania to boczek wędzony | 0,7 |
+| Słodycz | g cukrów × 0,5 | 20 g cukrów | 1,5 |
+| Umami | mg × 0,04 | 250 mg glutaminianu | 1,5 |
+| Tłustość | g tłuszczu × 0,5 | 20 g tłuszczu | 1,5 |
+
+Próg kwaśności jest niższy niż w designie (0,7), bo przy 0,7 wino zastąpione wodą w ragù przechodziło bez słowa, a próba na papierze i zdrowy rozsądek mówią „mniej kwaśne”.
+
+Ostrość ustawiona pod przeciętną osobę, nie pod właściciela, który prawie jej nie czuje. Peperoncino → świeża papryczka: aplikacja milczy. Na gram peperoncino jest dużo ostrzejsze, ale świeża sztuka waży prawie 40 razy więcej, a odmiany różnią się nawet 10 razy, więc kierunku nie znamy (próba na papierze mówiła „ostrzej”, to było za pewne).
+
+**Przepisy przy tej skali** (+ = „do smaku”):
+
+| Przepis | Ostrość | Słoność | Kwaśność | Dym | Słodycz | Umami | Tłustość |
+|---|---|---|---|---|---|---|---|
+| Leczo | 2 | 2 | 5+ | 4 | 2 | 4 | 3 |
+| Spaghetti all'ubriaco | 2 | 0+ | 8 | 0 | 0 | 0 | 5 |
+| Kurczak 5 smaków | 2 | 5 | 5 | 0 | 1 | 6 | 3 |
+| Ragù alla bolognese | 0 | 2+ | 4 | 3 | 1 | 4 | 5 |
+| Bułki do burgerów | 0 | 3 | 0 | 0 | 2 | 0 | 4 |
+| Ciasto na pizzę New York | 0 | 6 | 0 | 0 | 0 | 0 | 2 |
+| Bulion do ramenu | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Bulion nie ma bloku: prawie wszystko jest odcedzane, a tego, co przechodzi do wywaru, nie liczymy.
+
+**Czego nie wiemy.**
+
+- „Do smaku”: liczymy to, co ma ilość, i dopisujemy „+ do smaku”. Dotyczy soli, kwasu, ostrości i cukru, gdy składnik jest dość mocny.
+- Zamiana składnika „do smaku”: po 40 g obu, sam kierunek.
+- Składnik bez kompletu siedmiu cech nie wchodzi do liczenia, jest w „Nie policzone”. Powyżej jednej czwartej wagi dania bloku nie ma.
+- Ilość, której nie da się zważyć („1 garść” bez przelicznika), wymieniamy tylko wtedy, gdy mogłaby coś zmienić.
+
+**Czego model nadal nie widzi:** odparowania, przysmażenia, aromatu, kleistości wywaru.

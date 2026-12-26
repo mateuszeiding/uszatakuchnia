@@ -108,7 +108,7 @@ func validateSummary(s, field string, add func(field, msg string)) {
 }
 
 // AddVarieties creates sub-ingredients under parentID and moves loose ingredients there: all of them or none.
-// New ones take the parent's type and inherit its allergens and other traits; everything else is filled in later.
+// New ones take the parent's type and inherit its allergens, other traits and stats; everything else is filled in later.
 func AddVarieties(conn *gorm.DB, parentID uint, req dtos.AddVarietiesRequest) UpsertResult {
 	var parent entities.Ingredient
 	if res := conn.Limit(1).Find(&parent, parentID); res.Error != nil {
@@ -130,7 +130,7 @@ func AddVarieties(conn *gorm.DB, parentID uint, req dtos.AddVarietiesRequest) Up
 			row := entities.Ingredient{
 				Name: oneLine(it.Name), ParentID: &parentID, TypeID: parent.TypeID, Summary: cleanSummary(it.Summary),
 			}
-			if err := tx.Omit("Type", "Parent", "Image", "Allergens", "Conversions", "PieceSizes").Create(&row).Error; err != nil {
+			if err := tx.Omit("Type", "Parent", "Image", "Allergens", "Stats", "Conversions", "PieceSizes").Create(&row).Error; err != nil {
 				return err
 			}
 			created = append(created, row.ID)

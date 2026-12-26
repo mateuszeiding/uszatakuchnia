@@ -34,6 +34,7 @@ type Ingredient struct {
 	Lactose      *string `gorm:"type:varchar(16);check:chk_ingredients_lactose,lactose IN ('yes', 'traces', 'no', 'unknown')"`
 
 	Allergens   []IngredientAllergen       `gorm:"foreignKey:IngredientID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE"`
+	Stats       []IngredientStat           `gorm:"foreignKey:IngredientID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE"`
 	Conversions []IngredientUnitConversion `gorm:"foreignKey:IngredientID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE"`
 
 	// Named sizes of one piece, in the author's order; none = the hint uses the "sztuka" conversion alone.

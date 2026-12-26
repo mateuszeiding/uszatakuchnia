@@ -51,7 +51,7 @@ func IngredientList(w http.ResponseWriter, r *http.Request) {
 	for i := range dtos {
 		dtos[i].UsedIn = usedIn[dtos[i].ID]
 		services.FillIngredientNutrition(&dtos[i], ix)
-		services.FillIngredientTraits(&dtos[i], tix)
+		services.FillIngredientTraits(&dtos[i], tix, ix)
 	}
 	if err := services.FillIngredientCards(conn, dtos); err != nil {
 		resp.JSON(w, http.StatusInternalServerError, map[string]any{"error": err.Error()})

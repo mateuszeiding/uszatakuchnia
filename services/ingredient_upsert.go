@@ -74,7 +74,7 @@ func UpsertIngredient(conn *gorm.DB, id uint, req dtos.IngredientRequest, okStat
 	if err != nil {
 		return fail(http.StatusInternalServerError, err.Error())
 	}
-	FillIngredientTraits(&out[0], tix)
+	FillIngredientTraits(&out[0], tix, ix)
 	if err := FillIngredientCards(conn, out); err != nil {
 		return fail(http.StatusInternalServerError, err.Error())
 	}

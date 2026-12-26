@@ -185,6 +185,16 @@ Alergeny i diety muszą być prawdziwe: brak danych to zawsze „nie wiadomo”,
 - **Cztery diety wynikają ze składników:** wegetariańskie, wegańskie, bez glutenu, bez laktozy (`taxonomy_values.code`). API pomija je przy zapisie przepisu i nie pozwala ich usunąć (409); w `content/recipes` w `taxonomy.diet` wpisuj tylko pozostałe.
 - Tekst „Masz alergię?” (`ALLERGY_NOTICE`) zostaje przy każdej liście alergenów, także pustej.
 
+## Statystyki dania
+
+Orientacyjny dodatek: ostrość, słoność, kwaśność, dym, słodycz, umami, tłustość w skali 0–10. Nie wpływa na alergeny, diety, makro, oceny zamienników ani zakupy i stoi pod nimi. Skala, progi i ograniczenia: `docs/koncepcja-profil-skladnikow.md`.
+
+- **Zapis** (`POST` / `PUT /api/ingredients`): `stats` = własne moce w 100 g składnika: `{ "heat": 1300, "salt": 0, "acid": 0.2, "smoke": 0, "sweet": 5.3, "umami": 15 }`. Jednostki: `heat` SHU w świeżej masie, `salt` g soli, `acid` g kwasów, `smoke` punkty (boczek wędzony = 10), `sweet` g cukrów, `umami` mg glutaminianu z nukleotydami, `fat` g (tylko gdy składnik nie ma tłuszczu w wartościach odżywczych, bo te wygrywają).
+- **Brak klucza = z nadrzędnego**, `null` = własne „nie wiadomo”, `0` = sprawdzone, nie ma. Brak całego pola w `PUT` = bez zmian, obiekt zastępuje wszystkie własne. Złe dane = 422 `stats.<kod>`. Składnik wchodzi do liczenia dopiero z kompletem siedmiu, więc przy nowym podaj wszystkie.
+- **Odczyt:** składnik ma `ownStats` i `stats` (po dziedziczeniu, brak = nie wiadomo), wiersz przepisu i zamiennik `stats`. Tabela `ingredient_stats`, lista kodów w `db/entities/ingredient_stat.go`.
+- **Jeden silnik:** `web/src/shared/stats/engine.ts` (`dishStats`, `swapEffects`), cechy ze słowami, skalą i progiem w `features.ts`. Backend niczego nie ocenia. Nowa cecha = wpis w obu listach i ikona w `StatIcon.vue`.
+- W `content/ingredients/` pole `stats` jak w API. `2026-12-26-statystyki.json` to dane startowe wszystkich składników we własnym formacie, ze źródłami i oznaczonymi szacunkami (`estimated`); wczytała je migracja 0018, tylko tam, gdzie nic nie było.
+
 ## Mise en place z czasem
 
 Co może poczekać i ile jest na to czasu, liczy tylko frontend, z czasów kroków. Backend sprawdza i przechowuje dane.

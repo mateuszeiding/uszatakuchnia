@@ -1,3 +1,4 @@
+import type { IStats } from '@/data/dtos/ingredients/StatsDto';
 import { type ITraits, unknownTraits } from '@/data/dtos/ingredients/TraitsDto';
 import type { IKnowledgeCardRef } from '@/data/dtos/knowledge/KnowledgeDto';
 import type { IRecipeNutrition } from '@/shared/utils/nutrition';
@@ -26,6 +27,8 @@ export interface IRecipeSubstitute {
     unit: string | null;
     allergens: string[];
     traits: ITraits;
+    /** Strengths per 100 g for the dish stats (shared/stats/engine.ts). */
+    stats: IStats;
     ingredientType: { code: string; label: string };
     skipShopping: boolean;
     /** Grams per 1 unit, in the substitute's own unit when it has one (else the row's); null = can't convert. */
@@ -65,6 +68,8 @@ export class RecipeIngredientDto {
     /** Allergens it certainly contains; what may be in it or isn't known is only in `traits`. */
     allergens: string[] = [];
     traits: ITraits = unknownTraits();
+    /** Strengths per 100 g for the dish stats (shared/stats/engine.ts). */
+    stats: IStats = {};
     /** Store aisle (ingredient type), for the shopping list. */
     ingredientType: { code: string; label: string } = { code: 'OTHER', label: 'inne' };
     skipShopping: boolean = false;
@@ -87,13 +92,14 @@ export class RecipeIngredientDto {
     constructor(obj: Partial<RecipeIngredientDto>) {
         Object.assign(this, obj);
         // an API older than these fields: no own amount = like the row, no pieces = no hint, no card = plain name,
-        // no traits = nothing is known
+        // no traits or stats = nothing is known
         this.substitutes = (obj.substitutes ?? []).map((s) => ({
             ...s,
             quantity: s.quantity ?? null,
             unitId: s.unitId ?? null,
             unit: s.unit ?? null,
             traits: s.traits ?? unknownTraits(),
+            stats: s.stats ?? {},
             piece: s.piece ?? null,
             card: s.card ?? null,
             about: s.about ?? null,

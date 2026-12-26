@@ -63,6 +63,9 @@ func ValidateIngredientRequest(req dtos.IngredientRequest, ix *NutritionIndex, s
 			add("traits."+field, msg)
 		}
 	}
+	for code, msg := range req.Stats.Validate() {
+		add("stats."+code, msg)
+	}
 	if req.ParentID != nil {
 		if msg := ix.parentError(selfID, *req.ParentID); msg != "" {
 			add("parentId", msg)
@@ -94,7 +97,7 @@ func (ix *NutritionIndex) isSelfOrDescendant(id, root uint) bool {
 	return false
 }
 
-// SaveIngredient saves the ingredient from the request (fields, parent, macros, traits, conversions, piece sizes) and
+// SaveIngredient saves the ingredient from the request (fields, parent, macros, traits, stats, conversions, piece sizes) and
 // recomputes macros of all recipes. Call inside a transaction, after validation.
 func SaveIngredient(tx *gorm.DB, ing *entities.Ingredient, req dtos.IngredientRequest, typeID uint) error {
 	ing.Name = strings.TrimSpace(req.Name)
@@ -111,7 +114,7 @@ func SaveIngredient(tx *gorm.DB, ing *entities.Ingredient, req dtos.IngredientRe
 			ing.SetMacro(k, nil)
 		}
 	}
-	if err := tx.Omit("Type", "Parent", "Image", "Allergens", "Conversions", "PieceSizes").Save(ing).Error; err != nil {
+	if err := tx.Omit("Type", "Parent", "Image", "Allergens", "Stats", "Conversions", "PieceSizes").Save(ing).Error; err != nil {
 		return err
 	}
 
@@ -121,6 +124,11 @@ func SaveIngredient(tx *gorm.DB, ing *entities.Ingredient, req dtos.IngredientRe
 		}
 	} else if err := addContained(tx, ing.ID, req.Allergens); err != nil {
 		return err
+	}
+	if req.Stats != nil {
+		if err := saveStats(tx, ing.ID, req.Stats); err != nil {
+			return err
+		}
 	}
 
 	if err := tx.Where("ingredient_id = ?", ing.ID).Delete(&entities.IngredientUnitConversion{}).Error; err != nil {

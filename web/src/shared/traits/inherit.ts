@@ -36,8 +36,11 @@ export const sameTraits = (a: ITraits, b: ITraits) =>
     a.lactose === b.lactose;
 
 /** The ingredient and its ancestors, nearest first. */
-export function chainOf(nodes: Map<number, ITraitNode>, id: number | null): ITraitNode[] {
-    const out: ITraitNode[] = [];
+export function chainOf<T extends { parentId: number | null }>(
+    nodes: Map<number, T>,
+    id: number | null
+): T[] {
+    const out: T[] = [];
     for (let n = id == null ? undefined : nodes.get(id); n && !out.includes(n); ) {
         out.push(n);
         n = n.parentId == null ? undefined : nodes.get(n.parentId);
