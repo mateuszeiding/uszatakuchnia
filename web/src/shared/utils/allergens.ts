@@ -89,3 +89,7 @@ export function allergenSummary(
 /** "gluten · mleko" — the allergens that are in (removed ones left out). */
 export const presentLabels = (items: IAllergenItem[]) =>
     items.filter((a) => a.state !== 'removed').map((a) => a.label);
+
+/** Shown wherever a recipe lists its allergens, also when the list is empty: entered data can be incomplete. */
+export const ALLERGY_NOTICE =
+    'Masz alergię? Sprawdź etykiety wszystkich składników. Ta lista może być niepełna.';

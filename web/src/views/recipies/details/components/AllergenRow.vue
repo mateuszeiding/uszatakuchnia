@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 
 import SwapIcon from '@/components/SwapIcon.vue';
-import { type IAllergenSummary, presentLabels } from '@/shared/utils/allergens';
+import { ALLERGY_NOTICE, type IAllergenSummary, presentLabels } from '@/shared/utils/allergens';
 
 // Hero: allergens right under the meta line, before Uwagi. "skąd ↓" leads to the list with sources at the bottom of
 // the ingredients panel (#alergeny).
@@ -93,6 +93,7 @@ function toSources(e: MouseEvent) {
                 {{ summary.optionalOnly.map((a) => a.label).join(' · ') }}
             </span>
         </p>
+        <p class="alg__notice">{{ ALLERGY_NOTICE }}</p>
         <div
             v-if="subsCount"
             class="alg__variant"
@@ -176,6 +177,12 @@ function toSources(e: MouseEvent) {
 }
 .alg__opt-names {
     font-weight: 500;
+}
+.alg__notice {
+    margin: 4px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink-dim);
 }
 .alg__variant {
     margin-top: 6px;

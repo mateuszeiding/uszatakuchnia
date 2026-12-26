@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { computed } from 'vue';
 
-import { type IAllergenSummary, presentLabels } from '@/shared/utils/allergens';
+import { ALLERGY_NOTICE, type IAllergenSummary, presentLabels } from '@/shared/utils/allergens';
 
 // One short line (cooking mode sheet, shopping list and its printout): what the chosen variant contains.
 const props = defineProps<{ summary: IAllergenSummary }>();
@@ -21,6 +21,7 @@ const opt = computed(() => props.summary.optionalOnly.map((a) => a.label));
         >
             Tylko w składnikach opcjonalnych: {{ opt.join(' · ') }}
         </p>
+        <p class="alline__notice">{{ ALLERGY_NOTICE }}</p>
     </div>
 </template>
 
@@ -30,7 +31,8 @@ const opt = computed(() => props.summary.optionalOnly.map((a) => a.label));
     font-size: 13px;
     line-height: 1.5;
 }
-.alline__main {
+.alline__main,
+.alline__notice {
     color: var(--ink-dim);
 }
 .alline__label {
