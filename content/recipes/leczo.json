@@ -130,9 +130,7 @@
     },
     {
       "text": "Pokrój czosnek {{ing:czosnek}} w plasterki, a kiełbasę myśliwską {{ing:mysliwska}} i podsuszaną {{ing:podsuszana}} w grube półplasterki. Dorzuć do cebuli i smaż 10 minut bez przykrywki, mieszając co jakiś czas.",
-      "hints": [
-        "Lubisz bardziej mięsne leczo? Daj więcej kiełbasy."
-      ],
+      "hints": [],
       "timeMin": 10,
       "timeMax": null
     },
