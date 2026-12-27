@@ -12,23 +12,18 @@ beforeEach(() => {
 });
 
 describe('the Mise en place switch', () => {
-    it('is on without a record', async () => {
-        expect((await load()).miseOn.value).toBe(true);
+    it('is off without a record', async () => {
+        expect((await load()).miseOn.value).toBe(false);
     });
 
-    it('ignores the choice made for the earlier list', async () => {
-        store.set('uk:mise', '0');
-        expect((await load()).miseOn.value).toBe(true);
-    });
-
-    it('stays off after a conscious choice, and on again after turning it back on', async () => {
-        (await load()).setMise(false);
-        expect(store.get('uk:mise-plan')).toBe('0');
+    it('stays on after turning it on, and off again after turning it off', async () => {
+        (await load()).setMise(true);
+        expect(store.get('uk:mise-plan')).toBe('1');
         vi.resetModules();
         const again = await load();
-        expect(again.miseOn.value).toBe(false);
-        again.setMise(true);
+        expect(again.miseOn.value).toBe(true);
+        again.setMise(false);
         vi.resetModules();
-        expect((await load()).miseOn.value).toBe(true);
+        expect((await load()).miseOn.value).toBe(false);
     });
 });
