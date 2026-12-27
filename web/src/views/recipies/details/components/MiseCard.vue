@@ -55,6 +55,7 @@ const emit = defineEmits<{ 'update:on': [on: boolean]; toggle: [key: string] }>(
     border-radius: var(--r-2xl);
 }
 .mise__head {
+    position: relative;
     min-height: 48px;
     display: flex;
     align-items: center;
@@ -66,7 +67,6 @@ const emit = defineEmits<{ 'update:on': [on: boolean]; toggle: [key: string] }>(
     font-weight: 600;
     letter-spacing: -0.2px;
 }
-/* the 46 × 28 track sits in a 44 px touch target */
 .mise__switch {
     width: 52px;
     height: 44px;
@@ -78,6 +78,17 @@ const emit = defineEmits<{ 'update:on': [on: boolean]; toggle: [key: string] }>(
     background: none;
     border: none;
     cursor: pointer;
+}
+/* the whole row is the switch, up to the card's edges: a closed card opens wherever you click it */
+.mise__switch::before {
+    content: '';
+    position: absolute;
+    inset: -6px -18px;
+}
+@media (hover: hover) {
+    .mise__head:hover .mise__title {
+        color: var(--accent);
+    }
 }
 .mise__track {
     position: relative;
@@ -111,6 +122,9 @@ const emit = defineEmits<{ 'update:on': [on: boolean]; toggle: [key: string] }>(
 @media (max-width: 900px) {
     .mise {
         padding: 4px 12px;
+    }
+    .mise__switch::before {
+        inset: -4px -12px;
     }
     .mise__plan {
         margin: 4px 0 10px;
