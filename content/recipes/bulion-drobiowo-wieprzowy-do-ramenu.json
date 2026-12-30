@@ -58,7 +58,7 @@
       "key": "wieprzowina",
       "substitutes": [
         {
-          "ingredient": "Golonka wieprzowa (przednia)",
+          "ingredient": "Golonka wieprzowa",
           "quantity": "0,5",
           "unit": "sztuka",
           "rating": "medium"
